@@ -641,53 +641,9 @@ class HomeworkLibraryManager {
     }
 
     ensureSeedData() {
-        const groups = this.loadJson(this.STORAGE_GROUPS, null);
-        const items = this.loadJson(this.STORAGE_ITEMS, null);
-        const folders = this.loadJson(this.STORAGE_FOLDERS, null);
-        if (Array.isArray(groups) && Array.isArray(items) && Array.isArray(folders)) {
-            this.groups = groups;
-            this.items = items;
-            this.folders = folders;
-            return;
-        }
-        this.groups = [
-            { id: 0, name: '未分组', children: [] },
-            { id: 100, name: 'photoshop', children: [] },
-            { id: 200, name: '测试', children: [{ id: 210, name: '子目录', children: [] }] }
-        ];
-        const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        const base = new Date();
-        const today = fmt(base);
-        const d1 = fmt(new Date(base.getTime() - 1 * 86400000));
-        const d5 = fmt(new Date(base.getTime() - 5 * 86400000));
-        const d9 = fmt(new Date(base.getTime() - 9 * 86400000));
-        const d13 = fmt(new Date(base.getTime() - 13 * 86400000));
-        const d15 = fmt(new Date(base.getTime() - 15 * 86400000));
-        const mk = (name, updatedAt, refCount = 0, questionCount = 0, groupId = 200) => ({
-            id: `hw-${Date.now()}-${Math.floor(Math.random() * 9000 + 1000)}`,
-            groupId,
-            folderId: null,
-            name,
-            questionCount,
-            totalScore: 100,
-            refCount,
-            updatedAt,
-            creator: 'admin'
-        });
-        this.items = [
-            mk('1', today),
-            mk('11', d1),
-            mk('11', d5),
-            mk('测试', d5),
-            mk('ces1', d9, 1),
-            mk('qq', d13, 1),
-            mk('厕所', d15, 1),
-            mk('photoshop', d15, 1, 10, 100)
-        ];
+        this.groups = [];
+        this.items = [];
         this.folders = [];
-        this.saveJson(this.STORAGE_GROUPS, this.groups);
-        this.saveJson(this.STORAGE_ITEMS, this.items);
-        this.saveJson(this.STORAGE_FOLDERS, this.folders);
     }
 
     loadState() {
@@ -740,10 +696,6 @@ class HomeworkLibraryManager {
     }
 
     persistAll() {
-        // 数据源优先以后端为准：当 /api/homeworks 或 /api/library 可用时，不再写入本地 groups/items/folders，
-        // 仅保留 UI 状态（当前分组、关键词、筛选、排序、当前文件夹）以提升体验。
-        if (!this.libraryBackendReady) this.saveJson(this.STORAGE_GROUPS, this.groups);
-        if (!this.backendReady) this.saveJson(this.STORAGE_ITEMS, this.items);
         this.saveJson(this.STORAGE_STATE, {
             currentGroup: this.currentGroup,
             keyword: this.keyword,
@@ -751,7 +703,6 @@ class HomeworkLibraryManager {
             sortKey: this.sortKey,
             sortDir: this.sortDir
         });
-        if (!this.libraryBackendReady) this.saveJson(this.STORAGE_FOLDERS, this.folders);
         this.saveJson(this.STORAGE_FOLDER_STATE, { folderId: this.currentFolderId });
     }
 
@@ -760,16 +711,10 @@ class HomeworkLibraryManager {
         if (!this.inited) {
             this.inited = true;
             this.ensureSeedData();
-            this.loadState();
             this.bindEvents();
-        } else {
-            this.groups = this.loadJson(this.STORAGE_GROUPS, this.groups);
-            this.items = this.loadJson(this.STORAGE_ITEMS, this.items);
-            this.folders = this.loadJson(this.STORAGE_FOLDERS, this.folders);
-            this.loadState();
         }
+        this.loadState();
         this.ensureUngroupedGroup();
-        this.ensureAllRootSamples();
         this.ensureTableHeadFilters();
         this.renderGroupTree();
         this.renderList();
@@ -784,29 +729,6 @@ class HomeworkLibraryManager {
             this.renderGroupTree();
             this.renderList();
         });
-    }
-
-    ensureAllRootSamples() {
-        if (!Array.isArray(this.items)) this.items = [];
-        if (!Array.isArray(this.folders)) this.folders = [];
-        const hasDemo = this.items.some(it => String(it?.id || '') === 'hw-demo-001') || this.items.some(it => String(it?.name || '').startsWith('演示作业：'));
-        if (hasDemo) return;
-        const fmt = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-        const base = new Date();
-        const today = fmt(base);
-        const d2 = fmt(new Date(base.getTime() - 2 * 86400000));
-        const d4 = fmt(new Date(base.getTime() - 4 * 86400000));
-        const folderId = 'hwfd-demo-a';
-        const hasFolder = this.folders.some(f => String(f?.id || '') === folderId);
-        if (!hasFolder) {
-            this.folders.push({ id: folderId, name: '演示文件夹', parentId: null, groupId: Number(this.ALL_GROUP_ID), createdAt: Date.now(), updatedAt: Date.now() });
-        }
-        this.items.unshift(
-            { id: 'hw-demo-001', groupId: Number(this.ALL_GROUP_ID), folderId: null, name: '演示作业：Python 基础练习（第 1 周）', questionCount: 10, totalScore: 100, refCount: 2, updatedAt: today, creator: 'admin' },
-            { id: 'hw-demo-002', groupId: Number(this.ALL_GROUP_ID), folderId: folderId, name: '演示作业：Web 安全综合测验', questionCount: 15, totalScore: 100, refCount: 0, updatedAt: d2, creator: 'admin' },
-            { id: 'hw-demo-003', groupId: Number(this.ALL_GROUP_ID), folderId: null, name: '演示作业：数学微积分训练', questionCount: 8, totalScore: 100, refCount: 1, updatedAt: d4, creator: 'admin' }
-        );
-        this.persistAll();
     }
 
     ensureUngroupedGroup() {

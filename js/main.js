@@ -794,17 +794,11 @@ function initAssessmentManagement() {
     };
 
     const loadStore = () => {
-        try {
-            const raw = sessionStorage.getItem('amDemoAssessments');
-            if (!raw) return null;
-            const parsed = JSON.parse(raw);
-            return Array.isArray(parsed) ? parsed : null;
-        } catch {
-            return null;
-        }
+        return null;
     };
     const saveStore = (items) => {
-        try { sessionStorage.setItem('amDemoAssessments', JSON.stringify(items || [])); } catch { }
+    };
+    try { sessionStorage.removeItem('amDemoAssessments'); } catch { }
     };
 
     const API_BASE = (location.protocol === 'file:' || location.origin === 'null') ? 'http://localhost:8080' : '';
@@ -836,9 +830,7 @@ function initAssessmentManagement() {
         return json;
     };
 
-    // 试卷选项（用于“新建测评”选择试卷）：
-    // - 优先从后端 /api/papers 拉取，保证“题库→试卷库→测评管理”按顺序验收可复现
-    // - 后端不可用时，降级使用原有内置演示选项
+    // 试卷选项（用于“新建测评”选择试卷）：仅使用后端 /api/papers。
     let paperOptionsLoaded = false;
     let paperOptionsJob = [];
     let paperOptionsRegular = [];
@@ -857,107 +849,12 @@ function initAssessmentManagement() {
             paperOptionsRegular = Array.isArray(normalList) ? normalList.map(mapPaperOption).filter(x => x.id) : [];
             paperOptionsLoaded = true;
         } catch {
-            paperOptionsLoaded = false;
+            paperOptionsLoaded = true;
+            paperOptionsJob = [];
+            paperOptionsRegular = [];
         }
     };
-
-    const demoPeople = [
-        { id: 'stu-001', name: '张三', className: '计应2301' },
-        { id: 'stu-002', name: '李四', className: '计应2301' },
-        { id: 'stu-003', name: '王五', className: '计应2302' },
-        { id: 'stu-004', name: '赵六', className: '计应2302' },
-        { id: 'stu-005', name: '钱七', className: '大数据2301' },
-        { id: 'stu-006', name: '孙八', className: '大数据2301' }
-    ];
-
-    const demoGraders = [
-        { id: 'tch-001', name: '刘老师', className: '教务处', code: 'T001' },
-        { id: 'tch-002', name: '周老师', className: '信息工程学院', code: 'T002' },
-        { id: 'tch-003', name: '吴老师', className: '经济管理学院', code: 'T003' }
-    ];
-
-    const makeDefault = () => ([
-        {
-            id: 'am-001',
-            name: '岗位技能测评-数据分析（必测）',
-            type: 'job',
-            required: true,
-            runStatus: 'in_progress',
-            scoreStatus: 'unpublished',
-            status: 'in_progress',
-            startAt: `${fmtYmd(new Date(Date.now() - 2 * 86400000))} 08:00`,
-            endAt: `${fmtYmd(new Date(Date.now() + 3 * 86400000))} 23:59`,
-            maxAttempts: 1,
-            attemptStrategy: 'last',
-            content: { testType: 'job', testId: 'demo-model-completed', testName: '数据分析岗位模型' },
-            needMarking: true,
-            markingCompleted: false,
-            createdAt: fmtNow(),
-            people: demoPeople.slice(0, 4).map((p, idx) => ({ ...p, status: idx === 0 ? 'submitted' : (idx === 1 ? 'in_progress' : 'not_started') }))
-        },
-        {
-            id: 'am-002',
-            name: '性格测评（非必测）',
-            type: 'personality',
-            required: false,
-            runStatus: 'not_started',
-            scoreStatus: 'unpublished',
-            status: 'not_started',
-            startAt: `${fmtYmd(new Date(Date.now() + 1 * 86400000))} 08:00`,
-            endAt: `${fmtYmd(new Date(Date.now() + 7 * 86400000))} 23:59`,
-            maxAttempts: 1,
-            attemptStrategy: 'last',
-            content: { testType: 'personality', testId: 'personality-001', testName: '性格测评测试' },
-            needMarking: false,
-            markingCompleted: true,
-            createdAt: fmtNow(),
-            people: demoPeople.slice(2, 6).map(p => ({ ...p, status: 'not_started' }))
-        },
-        {
-            id: 'am-003',
-            name: '常规测评-期中测评（草稿）',
-            type: 'regular',
-            required: true,
-            runStatus: 'draft',
-            scoreStatus: 'unpublished',
-            status: 'draft',
-            startAt: `${fmtYmd(new Date(Date.now() + 5 * 86400000))} 08:00`,
-            endAt: `${fmtYmd(new Date(Date.now() + 10 * 86400000))} 23:59`,
-            maxAttempts: 1,
-            attemptStrategy: 'last',
-            content: { testType: 'job', testId: 'demo-model-ended', testName: 'Web 前端开发岗位模型' },
-            needMarking: true,
-            markingCompleted: false,
-            createdAt: fmtNow(),
-            people: []
-        },
-        {
-            id: 'am-004',
-            name: '岗位技能测评-网络安全（可发布成绩）',
-            type: 'job',
-            required: true,
-            runStatus: 'ended',
-            scoreStatus: 'unpublished',
-            status: 'can_publish',
-            startAt: `${fmtYmd(new Date(Date.now() - 12 * 86400000))} 08:00`,
-            endAt: `${fmtYmd(new Date(Date.now() - 6 * 86400000))} 23:59`,
-            maxAttempts: 2,
-            attemptStrategy: 'best',
-            content: { testType: 'job', testId: 'demo-model-completed', testName: '数据分析岗位模型' },
-            needMarking: true,
-            markingCompleted: true,
-            createdAt: fmtNow(),
-            people: demoPeople.slice(0, 6).map((p, idx) => ({ ...p, status: idx % 2 === 0 ? 'submitted' : 'to_mark' }))
-        }
-    ]);
-
-    let items = loadStore();
-    if (!items) {
-        items = makeDefault();
-        saveStore(items);
-    }
-    items = (Array.isArray(items) ? items : []).map(normalizeAssessmentItem);
-    saveStore(items);
+    let items = [];
 
     const refreshAssessmentsFromBackend = async ({ keepActive = true } = {}) => {
         try {
@@ -976,127 +873,10 @@ function initAssessmentManagement() {
         }
     };
 
-    // 初始化：拉取后端测评列表覆盖演示数据；并预加载试卷选项供“新建测评”使用
+    // 初始化：拉取后端测评列表；并预加载试卷选项供“新建测评”使用
     refreshAssessmentsFromBackend({ keepActive: true });
     loadPaperOptions();
-    try {
-        const seeded = sessionStorage.getItem('amListSeeded:v1') === '1';
-        if (!seeded) {
-            const existing = new Set(items.map(x => String(x?.id || '')));
-            const mkId = (base) => {
-                let n = Number(base) || 1;
-                let id = `am-demo-${String(n).padStart(3, '0')}`;
-                while (existing.has(id)) {
-                    n += 1;
-                    id = `am-demo-${String(n).padStart(3, '0')}`;
-                }
-                existing.add(id);
-                return id;
-            };
-            const mkPeople = (count, statuses) => demoPeople.slice(0, count).map((p, idx) => ({ ...p, status: statuses[idx] || statuses[statuses.length - 1] || 'not_started' }));
-            const now = Date.now();
-            const extra = [
-                {
-                    id: mkId(10),
-                    name: '岗位技能测评-网络安全提升训练',
-                    type: 'job',
-                    required: true,
-                    runStatus: 'not_started',
-                    scoreStatus: 'unpublished',
-                    status: 'not_started',
-                    startAt: `${fmtYmd(new Date(now + 2 * 86400000))} 08:00`,
-                    endAt: `${fmtYmd(new Date(now + 5 * 86400000))} 23:59`,
-                    maxAttempts: 1,
-                    attemptStrategy: 'last',
-                    content: { testType: 'job', testId: 'demo-model-completed', testName: '网络安全岗位模型' },
-                    needMarking: true,
-                    markingCompleted: false,
-                    graders: ['tch-001'],
-                    createdAt: fmtNow(),
-                    people: mkPeople(6, ['not_started', 'not_started', 'not_started', 'not_started', 'not_started', 'not_started'])
-                },
-                {
-                    id: mkId(11),
-                    name: '常规测评-专项训练（Python 基础）',
-                    type: 'regular',
-                    required: false,
-                    runStatus: 'in_progress',
-                    scoreStatus: 'unpublished',
-                    status: 'in_progress',
-                    startAt: `${fmtYmd(new Date(now - 1 * 86400000))} 08:00`,
-                    endAt: `${fmtYmd(new Date(now + 1 * 86400000))} 23:59`,
-                    maxAttempts: 2,
-                    attemptStrategy: 'last',
-                    content: { testType: 'job', testId: 'demo-model-ended', testName: 'Python 基础模型' },
-                    needMarking: true,
-                    markingCompleted: false,
-                    graders: ['tch-002'],
-                    createdAt: fmtNow(),
-                    people: mkPeople(6, ['submitted', 'to_mark', 'in_progress', 'not_started', 'not_started', 'submitted'])
-                },
-                {
-                    id: mkId(12),
-                    name: '性格测评（霍兰德）',
-                    type: 'personality',
-                    required: false,
-                    runStatus: 'in_progress',
-                    scoreStatus: 'unpublished',
-                    status: 'in_progress',
-                    startAt: `${fmtYmd(new Date(now - 1 * 86400000))} 08:00`,
-                    endAt: `${fmtYmd(new Date(now + 6 * 86400000))} 23:59`,
-                    maxAttempts: 1,
-                    attemptStrategy: 'last',
-                    content: { testType: 'personality', testId: 'personality-001', testName: '霍兰德职业兴趣测评' },
-                    needMarking: false,
-                    markingCompleted: true,
-                    createdAt: fmtNow(),
-                    people: mkPeople(6, ['submitted', 'submitted', 'not_started', 'not_started', 'submitted', 'in_progress'])
-                },
-                {
-                    id: mkId(13),
-                    name: '常规测评-期末复习测评',
-                    type: 'regular',
-                    required: true,
-                    runStatus: 'ended',
-                    scoreStatus: 'unpublished',
-                    status: 'can_publish',
-                    startAt: `${fmtYmd(new Date(now - 10 * 86400000))} 08:00`,
-                    endAt: `${fmtYmd(new Date(now - 7 * 86400000))} 23:59`,
-                    maxAttempts: 1,
-                    attemptStrategy: 'last',
-                    content: { testType: 'job', testId: 'demo-model-completed', testName: '综合能力模型' },
-                    needMarking: true,
-                    markingCompleted: true,
-                    graders: ['tch-003'],
-                    createdAt: fmtNow(),
-                    people: mkPeople(6, ['submitted', 'submitted', 'to_mark', 'submitted', 'to_mark', 'submitted'])
-                },
-                {
-                    id: mkId(14),
-                    name: '岗位技能测评-数据分析（已发布成绩）',
-                    type: 'job',
-                    required: true,
-                    runStatus: 'ended',
-                    scoreStatus: 'published',
-                    status: 'score_published',
-                    startAt: `${fmtYmd(new Date(now - 20 * 86400000))} 08:00`,
-                    endAt: `${fmtYmd(new Date(now - 16 * 86400000))} 23:59`,
-                    maxAttempts: 1,
-                    attemptStrategy: 'last',
-                    content: { testType: 'job', testId: 'demo-model-completed', testName: '数据分析岗位模型' },
-                    needMarking: true,
-                    markingCompleted: true,
-                    graders: ['tch-001'],
-                    createdAt: fmtNow(),
-                    people: mkPeople(6, ['submitted', 'submitted', 'submitted', 'submitted', 'submitted', 'submitted'])
-                }
-            ];
-            items = extra.concat(items).map(normalizeAssessmentItem);
-            saveStore(items);
-            sessionStorage.setItem('amListSeeded:v1', '1');
-        }
-    } catch {
-    }
+    try { sessionStorage.removeItem('amListSeeded:v1'); } catch { }
 
     window.addEventListener('amStoreUpdated', () => {
         const next = loadStore();
@@ -1887,114 +1667,7 @@ function initAssessmentManagement() {
         if (resultsQuestionState.loadedForId === String(it?.id || '') && Array.isArray(resultsQuestionState.questions) && resultsQuestionState.questions.length) {
             return resultsQuestionState.questions.map(q => ({ ...q, no: Number(q.no || 0) || 0 }));
         }
-        try {
-            const raw = sessionStorage.getItem('paperLibraryPaperMap');
-            const map = raw ? JSON.parse(raw) : null;
-            const paperId = String(it?.content?.paperId || it?.content?.testId || it?.contentId || '').trim();
-            const paper = map && paperId ? map[paperId] : null;
-            const qs = Array.isArray(paper?.questions) ? paper.questions : [];
-            if (qs.length) return qs.map((q, idx) => ({ ...q, no: idx + 1, id: String(q?.id || `q${idx + 1}`) }));
-        } catch {
-        }
-        const seed = hashNum(`${it?.id || ''}|${it?.type || ''}|${it?.content?.paperId || it?.contentId || ''}|${it?.content?.testId || ''}`);
-        const pick = (arr, i) => arr[i % arr.length];
-        const diff = ['简单', '中等', '困难'];
-        const abilitiesPool = ['问题分析', '方案设计', '安全意识', '沟通表达', '代码规范', '数据处理'];
-        const pickAbilities = (n, s) => {
-            const res = [];
-            for (let i = 0; i < n; i += 1) res.push(pick(abilitiesPool, (s + i * 3) % abilitiesPool.length));
-            return Array.from(new Set(res));
-        };
-        const topics = ['网络安全基础', '数据分析基础', 'Web 前端', '数据库设计', 'Python 基础', 'Linux 运维', '职业素养'];
-        const t = pick(topics, seed % topics.length);
-        const options = [
-            { k: 'A', t: `强化输入校验与边界检查（${t}）` },
-            { k: 'B', t: `忽略异常并继续执行以提升吞吐（${t}）` },
-            { k: 'C', t: `建立监控告警与指标看板（${t}）` },
-            { k: 'D', t: `仅在出现事故后再补齐流程（${t}）` }
-        ];
-        const qs = [
-            { id: 'q1', type: 'single', score: 5, difficulty: pick(diff, (seed >>> 2) % diff.length), abilities: pickAbilities(2, seed), source: '系统', stem: `关于「${t}」的描述，以下哪项是正确的？`, options, answer: 'A', explain: '选择符合规范与最佳实践的选项。' },
-            { id: 'q2', type: 'judge', score: 5, difficulty: pick(diff, (seed >>> 3) % diff.length), abilities: pickAbilities(1, seed >>> 3), source: '系统', stem: `【判断】在实际项目中，所有输入都可以默认可信。`, answer: '错误', explain: '所有外部输入都应被视为不可信，需校验与防护。' },
-            { id: 'q3', type: 'multi', score: 10, difficulty: pick(diff, (seed >>> 4) % diff.length), abilities: pickAbilities(2, seed >>> 4), source: '系统', stem: `【多选】下列哪些做法有助于提升「${t}」的质量？`, options, answer: 'A,C', explain: '选择能提升质量与可观测性的做法。' },
-            { id: 'q4', type: 'blank', score: 10, difficulty: pick(diff, (seed >>> 5) % diff.length), abilities: pickAbilities(1, seed >>> 5), source: '系统', stem: `【填空】请写出一个你熟悉的「${t}」相关关键指标/概念（1 个即可）。`, answer: '可用性', explain: '示例：可用性/延迟/吞吐/错误率/覆盖率等。' },
-            { id: 'q5', type: 'essay', score: 20, difficulty: pick(diff, (seed >>> 6) % diff.length), abilities: pickAbilities(3, seed >>> 6), source: '系统', stem: `【问答】请结合场景说明你会如何完成「${t}」相关任务，并给出关键步骤。`, answer: '参考要点：明确目标与约束、拆解步骤、关键指标、风险与验证方案。', explain: '评分关注：结构化表达、关键步骤完整性、验证可行性。', rubric: '结构与条理、关键点覆盖、可执行性、表达质量' },
-            { id: 'q6', type: 'essay', score: 20, difficulty: pick(diff, (seed >>> 7) % diff.length), abilities: pickAbilities(2, seed >>> 7), source: '系统', stem: `【问答】请说明你的方案如何验证正确性，并如何做复盘改进。`, answer: '参考要点：验证维度、用例设计、监控与回归、复盘记录与改进闭环。', explain: '评分关注：验证覆盖、复盘闭环、可执行性。', rubric: '验证覆盖、复盘闭环、可执行性' },
-            { id: 'q7', type: 'material', score: 30, difficulty: pick(diff, (seed >>> 8) % diff.length), abilities: pickAbilities(3, seed >>> 8), source: '系统', materialText: `材料：某系统在高峰期出现响应变慢与错误率上升。请结合监控数据与日志分析思路，给出定位步骤与改进方案。`, stem: `【材料题】给定一段业务材料，请提取关键信息并输出分析结论与理由（不少于 80 字）。`, answer: '参考要点：关键现象、可能原因假设、验证路径、改进措施与风险控制。', explain: '评分关注：信息提取、逻辑链条、方案合理性。' }
-        ];
-        return qs.map((q, idx) => ({ ...q, no: idx + 1 }));
-    };
-
-    const buildDemoAnswerValue = (it, person, q) => {
-        const s = hashNum(`${it?.id || ''}|${q?.id || ''}|${person?.id || ''}`);
-        const type = String(q?.type || '');
-        if (type === 'single') {
-            const keys = (q.options || []).map(o => String(o.k || o.label || '')).filter(Boolean);
-            const pickKey = keys[s % keys.length] || 'A';
-            return pickKey;
-        }
-        if (type === 'multi') {
-            const keys = (q.options || []).map(o => String(o.k || o.label || '')).filter(Boolean);
-            const a = keys[s % keys.length] || 'A';
-            const b = keys[(s >>> 3) % keys.length] || 'C';
-            return Array.from(new Set([a, b])).sort().join(',');
-        }
-        if (type === 'judge') return s % 2 === 0 ? '正确' : '错误';
-        if (type === 'blank') {
-            const pool = ['可用性', '延迟', '吞吐', '错误率', '覆盖率'];
-            return pool[s % pool.length] || '可用性';
-        }
-        const stem = String(q?.stem || '').replace(/\s+/g, ' ').trim();
-        return `作答要点：${stem.slice(0, 18)}...`;
-    };
-
-    const computeDemoScore = (it, q, value) => {
-        const type = String(q?.type || '');
-        const max = Number(q?.score || 0);
-        if (type === 'single' || type === 'judge' || type === 'blank' || type === 'multi') {
-            try {
-                return window.ScoringEngine?.scoreObjectiveQuestion?.(q, value) || 0;
-            } catch {
-                return 0;
-            }
-        }
-        const got = String(value || '').trim();
-        const s = hashNum(`${it?.id || ''}|${q?.id || ''}|${got}`) % 1000;
-        const pct = 0.45 + (s / 1000) * 0.5;
-        return Math.max(0, Math.min(max, Math.round(max * pct)));
-    };
-
-    const exportPeopleAnswerRecords = (it, people, filenameBase) => {
-        const qs = getQuestionsForAnswerExport(it);
-        const rows = [];
-        people.forEach(p => {
-            qs.forEach(q => {
-                const ans = buildDemoAnswerValue(it, p, q);
-                const score = computeDemoScore(it, q, ans);
-                const stem = String(q?.stem || '');
-                const materialText = String(q?.materialText || '');
-                const questionText = (materialText ? `${materialText}\n\n` : '') + stem;
-                const abilityText = Array.isArray(q?.abilities) ? q.abilities.map(String).filter(Boolean).join('、') : '';
-                const materialRefs = Array.isArray(q?.materials) ? q.materials.map(m => `${m?.course || ''}${m?.course ? '·' : ''}${m?.name || ''}`).filter(s => s.trim()).join('、') : '';
-                rows.push([
-                    String(p?.name || ''),
-                    String(p?.code || ''),
-                    String(p?.className || ''),
-                    String(p?.majorName || ''),
-                    String(q?.no || ''),
-                    String(q?.type || ''),
-                    questionText,
-                    abilityText,
-                    materialRefs,
-                    String(q?.score ?? ''),
-                    String(q?.answer ?? ''),
-                    String(ans ?? ''),
-                    String(score ?? '')
-                ]);
-            });
-        });
-        const safeName = String(filenameBase || '作答记录').replace(/[\\/:*?"<>|]/g, '_');
-        downloadExcel(`${safeName}.xls`, ['姓名', '学号', '班级', '专业', '题号', '题型', '题目内容', '能力点关联', '素材关联', '题目分值', '正确答案', '作答内容', '得分'], rows);
+        return [];
     };
 
     const exportPeopleAnswerRecordsFromBackend = async (it, people, filenameBase) => {
@@ -2232,8 +1905,7 @@ function initAssessmentManagement() {
             if (!p) return;
             exportPeopleAnswerRecordsFromBackend(it, [p], `${String(it?.name || '测评')}-${String(p?.name || '考生')}-作答记录`)
                 .catch((e2) => {
-                    toast(`后端导出失败，已使用演示导出：${e2?.message || e2}`, 'warning');
-                    exportPeopleAnswerRecords(it, [p], `${String(it?.name || '测评')}-${String(p?.name || '考生')}-作答记录`);
+                    toast(`导出失败：${e2?.message || e2}`, 'error');
                 });
         }
     });
@@ -2307,8 +1979,7 @@ function initAssessmentManagement() {
         }
         exportPeopleAnswerRecordsFromBackend(it, targets, `${String(it?.name || '测评')}-批量作答记录`)
             .catch((e2) => {
-                toast(`后端导出失败，已使用演示导出：${e2?.message || e2}`, 'warning');
-                exportPeopleAnswerRecords(it, targets, `${String(it?.name || '测评')}-批量作答记录`);
+                toast(`导出失败：${e2?.message || e2}`, 'error');
             });
     });
 
@@ -2367,30 +2038,8 @@ function initAssessmentManagement() {
     };
 
     const getPaperTotalScoreByItem = (it) => {
-        try {
-            const raw = sessionStorage.getItem('paperLibraryPaperMap');
-            if (!raw) return null;
-            const map = JSON.parse(raw);
-            const paperId = String(it?.content?.paperId || it?.content?.testId || it?.contentId || '').trim();
-            if (!paperId) return null;
-            const paper = map && map[paperId];
-            const qs = Array.isArray(paper?.questions) ? paper.questions : [];
-            if (!qs.length) return null;
-            const scorable = [];
-            qs.forEach(q => {
-                if (!q) return;
-                if (q.type === 'material') {
-                    (Array.isArray(q.subQuestions) ? q.subQuestions : []).forEach(sq => { if (sq) scorable.push(sq); });
-                    return;
-                }
-                scorable.push(q);
-            });
-            const totalScore = scorable.reduce((s, q) => s + (Number(q?.score) || 0), 0);
-            const v = Math.round(totalScore * 10) / 10;
-            return Number.isFinite(v) ? v : null;
-        } catch {
-            return null;
-        }
+        const v = Number(it?.totalScore ?? it?.content?.totalScore ?? NaN);
+        return Number.isFinite(v) ? v : null;
     };
 
     const renderDetail = (it) => {
@@ -3589,14 +3238,14 @@ function initAssessmentManagement() {
     const openAddPeople = (it) => {
         if (!addPeopleModal || !addPeopleBody) return;
         addPeopleSelection = new Set();
-        const existing = new Set((it.people || []).map(p => p.id));
-        const candidates = demoPeople.filter(p => !existing.has(p.id));
+        const existing = new Set((it.people || []).map(p => String(p.id)));
+        const candidates = Array.from(orgPeopleById.values()).filter(p => !existing.has(String(p.id)));
         addPeopleBody.innerHTML = candidates.length ? `
             <div style="display:grid;gap:8px;">
                 ${candidates.map(p => `
                     <label class="checkbox-label" style="display:flex;align-items:center;gap:8px;">
-                        <input type="checkbox" data-am-add-person="${p.id}">
-                        <span>${p.className} · ${p.name}</span>
+                        <input type="checkbox" data-am-add-person="${escapeHtml(String(p.id))}">
+                        <span>${escapeHtml(String(p.className || ''))} · ${escapeHtml(String(p.name || ''))}</span>
                     </label>
                 `).join('')}
             </div>
@@ -4067,67 +3716,17 @@ function initAssessmentManagement() {
             }
             await refreshAssessmentsFromBackend({ keepActive: false });
         } catch (e) {
-            // 后端不可用时，保留原型可用性：落到 sessionStorage 演示数据中
-            items.unshift(it);
-            persist();
-            showToast(`已保存到本地，但后端同步失败：${e?.message || e}`, 'warning');
+            showToast(`保存失败：${e?.message || e}`, 'error');
+            return null;
         }
         return it;
     };
 
-    const buildOrgTree = () => {
-        const byClass = new Map();
-        demoPeople.forEach(p => {
-            const cls = String(p.className || '未分班');
-            if (!byClass.has(cls)) byClass.set(cls, []);
-            byClass.get(cls).push(p);
-        });
-
-        const nodes = [
-            { id: 'college-it', name: '信息工程学院', children: [] },
-            { id: 'college-econ', name: '经济管理学院', children: [] }
-        ];
-
-        const majors = new Map();
-        const getMajorNode = (collegeId, majorId, majorName) => {
-            const key = `${collegeId}:${majorId}`;
-            if (majors.has(key)) return majors.get(key);
-            const node = { id: majorId, name: majorName, children: [] };
-            majors.set(key, node);
-            const college = nodes.find(n => n.id === collegeId);
-            if (college) college.children.push(node);
-            return node;
-        };
-
-        const classToMajor = (cls) => {
-            if (cls.includes('计应')) return { collegeId: 'college-it', majorId: 'major-se', majorName: '软件工程' };
-            if (cls.includes('大数据')) return { collegeId: 'college-it', majorId: 'major-bd', majorName: '大数据技术' };
-            return { collegeId: 'college-econ', majorId: 'major-ecom', majorName: '电子商务' };
-        };
-
-        Array.from(byClass.entries()).forEach(([cls, people]) => {
-            const { collegeId, majorId, majorName } = classToMajor(cls);
-            const major = getMajorNode(collegeId, majorId, majorName);
-            major.children.push({
-                id: `class:${cls}`,
-                name: cls,
-                people: people.map((p, idx) => ({
-                    id: p.id,
-                    name: p.name,
-                    className: p.className,
-                    code: `2026${String(idx + 1).padStart(4, '0')}`
-                }))
-            });
-        });
-
-        return nodes;
-    };
-
-    let orgTree = buildOrgTree();
+    let orgTree = [];
     let orgGroupToPeople = new Map();
     let orgGroupMeta = new Map();
-    let orgAllPeople = new Set(demoPeople.map(p => p.id));
-    let orgPeopleById = new Map(demoPeople.map(p => [String(p.id), { id: String(p.id), name: p.name, className: p.className, majorName: p.majorName, code: p.code }]));
+    let orgAllPeople = new Set();
+    let orgPeopleById = new Map();
     let orgBackendReady = false;
 
     const normalizeBackendOrgTree = (nodes) => {
@@ -4408,24 +4007,7 @@ function initAssessmentManagement() {
     };
 
     const buildGraderOrgTree = () => {
-        if (graderBackendReady && Array.isArray(graderOrgTree) && graderOrgTree.length) return graderOrgTree;
-        const byDept = new Map();
-        demoGraders.forEach(p => {
-            const dept = String(p.className || '未分组');
-            if (!byDept.has(dept)) byDept.set(dept, []);
-            byDept.get(dept).push(p);
-        });
-        return [
-            {
-                id: 'graders',
-                name: '阅卷人',
-                children: Array.from(byDept.entries()).map(([dept, people]) => ({
-                    id: `dept:${dept}`,
-                    name: dept,
-                    people: people.map(p => ({ id: p.id, name: p.name, className: p.className, code: p.code }))
-                }))
-            }
-        ];
+        return graderBackendReady && Array.isArray(graderOrgTree) ? graderOrgTree : [];
     };
 
     let graderBackendReady = false;
@@ -5726,56 +5308,28 @@ function initTeacherMarking() {
     }
 
     const loadAssessmentStore = () => {
-        try {
-            const raw = sessionStorage.getItem('amDemoAssessments');
-            if (!raw) return [];
-            const parsed = JSON.parse(raw);
-            return Array.isArray(parsed) ? parsed : [];
-        } catch {
-            return [];
-        }
+        return [];
     };
     const saveAssessmentStore = (items) => {
-        try { sessionStorage.setItem('amDemoAssessments', JSON.stringify(items || [])); } catch { }
-        window.dispatchEvent(new Event('amStoreUpdated'));
+    };
+    try { sessionStorage.removeItem('amDemoAssessments'); } catch { }
     };
 
     const loadHomeworkItems = () => {
-        try {
-            const raw = sessionStorage.getItem('homeworkLibraryItems:v1');
-            if (!raw) return [];
-            const parsed = JSON.parse(raw);
-            return Array.isArray(parsed) ? parsed : [];
-        } catch {
-            return [];
-        }
+        return [];
     };
 
     const loadPaperMap = () => {
-        try {
-            const raw = sessionStorage.getItem('paperLibraryPaperMap');
-            if (!raw) return {};
-            const parsed = JSON.parse(raw);
-            return parsed && typeof parsed === 'object' ? parsed : {};
-        } catch {
-            return {};
-        }
+        return {};
     };
 
     const STORAGE_HW_TM = 'hwTeacherMarkingTasks:v1';
     const loadHomeworkTaskStore = () => {
-        try {
-            const raw = sessionStorage.getItem(STORAGE_HW_TM);
-            if (!raw) return [];
-            const parsed = JSON.parse(raw);
-            return Array.isArray(parsed) ? parsed : [];
-        } catch {
-            return [];
-        }
+        return [];
     };
     const saveHomeworkTaskStore = (items) => {
-        try { sessionStorage.setItem(STORAGE_HW_TM, JSON.stringify(items || [])); } catch { }
-        window.dispatchEvent(new Event('amStoreUpdated'));
+    };
+    try { sessionStorage.removeItem(STORAGE_HW_TM); } catch { }
     };
 
     const typeLabel = (t) => {
@@ -6032,45 +5586,7 @@ function initTeacherMarking() {
         paper.questions.forEach((q, idx) => {
             const qid = String(q.id || '');
             if (!qid) return;
-            if (!p.tmAnswers[qid]) {
-                const seed = hashNum(`${p.id}|${it.id}|${qid}`);
-                if (isObjectiveType(q.type)) {
-                    const keys = Array.isArray(q.options) ? q.options.map(o => String(o.k || o.label || '')).filter(Boolean) : ['A', 'B', 'C', 'D'];
-                    const pickKey = (i) => keys[i % keys.length] || keys[0] || 'A';
-                    if (String(q.type) === 'multi') {
-                        const a = pickKey(seed);
-                        const b = pickKey(seed >>> 3);
-                        const value = Array.from(new Set([a, b])).sort().join(',');
-                        p.tmAnswers[qid] = { value };
-                    } else if (String(q.type) === 'judge') {
-                        p.tmAnswers[qid] = { value: (seed % 2 === 0) ? '正确' : '错误' };
-                    } else if (String(q.type) === 'blank') {
-                        const pool = ['可用性', '延迟', '吞吐', '错误率', '覆盖率'];
-                        p.tmAnswers[qid] = { value: pool[seed % pool.length] || '可用性' };
-                    } else {
-                        p.tmAnswers[qid] = { value: pickKey(seed) };
-                    }
-                } else {
-                    const txt = [
-                        '我会先明确目标与约束，然后拆解步骤并制定验证方案。',
-                        '重点关注关键指标与异常情况，结合示例进行说明。',
-                        '最后给出复盘要点与可改进项，形成闭环。'
-                    ].join('');
-                    p.tmAnswers[qid] = { value: `第 ${idx + 1} 题作答：${txt}` };
-                    if (String(q.type) === 'essay' && q.allowAttachmentUpload === true && window.AttachmentUtils) {
-                        const attemptKey = `tmAttempt:${String(it.id || '')}`;
-                        const existing = window.AttachmentUtils.getAttachments({ attemptKey, questionId: qid });
-                        if (!existing.length) {
-                            try {
-                                const file = new File([new Blob(['demo'], { type: 'application/pdf' })], '示例附件.pdf', { type: 'application/pdf' });
-                                window.AttachmentUtils.addFiles({ attemptKey, questionId: qid, files: [file] });
-                            } catch {
-                            }
-                        }
-                        p.tmAnswers[qid].attachments = window.AttachmentUtils.getAttachments({ attemptKey, questionId: qid });
-                    }
-                }
-            }
+            if (!p.tmAnswers[qid]) return;
         });
     };
 
@@ -6154,11 +5670,6 @@ function initTeacherMarking() {
             }
 
             const next = Array.from(byAssessmentId.values()).map(normalizeAssessmentItem);
-            try {
-                sessionStorage.setItem('amDemoAssessments', JSON.stringify(next));
-                window.dispatchEvent(new Event('amStoreUpdated'));
-            } catch {
-            }
         } catch {
         }
     };
@@ -6179,12 +5690,6 @@ function initTeacherMarking() {
         return map[String(uiStatus || '')] || '未完成';
     };
 
-    const demoTeachers = [
-        { id: 'tch-001', name: '刘老师' },
-        { id: 'tch-002', name: '周老师' },
-        { id: 'tch-003', name: '吴老师' }
-    ];
-
     const pad2 = (n) => String(n).padStart(2, '0');
     const fmtYmd = (d) => {
         const x = d instanceof Date ? d : new Date(d);
@@ -6197,87 +5702,7 @@ function initTeacherMarking() {
     };
 
     const ensureSeedTasks = () => {
-        try {
-            const seeded = sessionStorage.getItem('tmSeeded:v1') === '1';
-            if (seeded) return;
-        } catch {
-        }
-
-        const items = loadAssessmentStore();
-        const existing = new Set(items.map(it => String(it?.id || '')));
-        const mkId = (base) => {
-            let n = Number(base) || 1;
-            let id = `am-tm-${String(n).padStart(3, '0')}`;
-            while (existing.has(id)) {
-                n += 1;
-                id = `am-tm-${String(n).padStart(3, '0')}`;
-            }
-            existing.add(id);
-            return id;
-        };
-
-        const demoPeople = [
-            { id: 'stu-101', name: '陈一', className: '计应2303' },
-            { id: 'stu-102', name: '周二', className: '计应2303' },
-            { id: 'stu-103', name: '吴三', className: '计应2304' },
-            { id: 'stu-104', name: '郑四', className: '计应2304' },
-            { id: 'stu-105', name: '王五', className: '大数据2302' },
-            { id: 'stu-106', name: '赵六', className: '大数据2302' },
-            { id: 'stu-107', name: '钱七', className: '电商2301' },
-            { id: 'stu-108', name: '孙八', className: '电商2301' }
-        ];
-
-        const buildPeople = (offset) => {
-            const list = demoPeople.slice(offset).concat(demoPeople.slice(0, offset)).slice(0, 6);
-            const st = ['submitted', 'to_mark', 'submitted', 'in_progress', 'not_started', 'not_started'];
-            return list.map((p, idx) => ({ ...p, status: st[idx] || 'not_started' }));
-        };
-
-        const baseNow = Date.now();
-        const candidates = [
-            { name: '岗位技能测评-网络安全（待批阅）', type: 'job', teacher: 'tch-001', offset: 0, dayShift: -1 },
-            { name: '常规测评-Python 基础（待批阅）', type: 'regular', teacher: 'tch-002', offset: 2, dayShift: -3 },
-            { name: '岗位技能测评-数据分析（待批阅）', type: 'job', teacher: 'tch-003', offset: 4, dayShift: -2 },
-            { name: '常规测评-数据库（待批阅）', type: 'regular', teacher: 'tch-001', offset: 1, dayShift: -4 }
-        ];
-
-        const newItems = candidates.map((c, idx) => {
-            const start = new Date(baseNow + (c.dayShift - 1) * 86400000);
-            const end = new Date(baseNow + (c.dayShift + 2) * 86400000);
-            const cleanName = String(c.name || '').replace(/（.*?）/g, '').trim();
-            return {
-                id: mkId(10 + idx),
-                name: cleanName || c.name,
-                type: c.type,
-                required: idx % 2 === 0,
-                runStatus: 'in_progress',
-                scoreStatus: 'unpublished',
-                status: 'in_progress',
-                startAt: `${fmtYmd(start)} 08:00`,
-                endAt: `${fmtYmd(end)} 23:59`,
-                maxAttempts: 1,
-                attemptStrategy: 'last',
-                content: { testType: c.type, testId: `tm-demo-${idx + 1}`, testName: c.name },
-                needMarking: true,
-                markingCompleted: false,
-                graders: [c.teacher],
-                createdAt: fmtNow(),
-                people: buildPeople(c.offset).map(p => {
-                    const s = String(p?.status || '');
-                    if (s === 'submitted' || s === 'to_mark') {
-                        return { ...p, submittedAt: `${fmtYmd(end)} 18:20` };
-                    }
-                    return p;
-                })
-            };
-        });
-
-        items.unshift(...newItems.map(normalizeAssessmentItem));
-        saveAssessmentStore(items);
-        try { sessionStorage.setItem('tmSeeded:v1', '1'); } catch { }
     };
-
-    ensureSeedTasks();
 
     let activeAssessmentId = '';
     let activeStudentId = '';
@@ -6486,71 +5911,6 @@ function initTeacherMarking() {
     };
 
     const ensureHomeworkTasks = () => {
-        const homeworkItems = loadHomeworkItems();
-        const paperMap = loadPaperMap();
-        const store = loadHomeworkTaskStore();
-        const byId = new Map(store.map(x => [String(x?.id || ''), x]));
-        const demoPeople = [
-            { id: 'stu-101', name: '陈一', className: '计应2303' },
-            { id: 'stu-102', name: '周二', className: '计应2303' },
-            { id: 'stu-103', name: '吴三', className: '计应2304' },
-            { id: 'stu-104', name: '郑四', className: '计应2304' },
-            { id: 'stu-105', name: '王五', className: '大数据2302' },
-            { id: 'stu-106', name: '赵六', className: '大数据2302' }
-        ];
-        const buildPeople = (baseDateText) => {
-            const base = String(baseDateText || '').trim();
-            const st = ['submitted', 'to_mark', 'submitted', 'in_progress', 'not_started', 'not_started'];
-            return demoPeople.map((p, idx) => {
-                const status = st[idx] || 'not_started';
-                const submittedAt = (status === 'submitted' || status === 'to_mark') && base ? `${base.replace(/\//g, '-')} 18:10` : '';
-                return { ...p, status, ...(submittedAt ? { submittedAt } : {}) };
-            });
-        };
-
-        const out = [];
-        let changed = false;
-        homeworkItems.forEach(hw => {
-            const hwId = String(hw?.id || '').trim();
-            const paperId = String(hw?.paperId || '').trim();
-            if (!hwId || !paperId) return;
-            const paper = paperMap?.[paperId] || null;
-            const needMarking = paper ? computeNeedMarkingOfPaper(paper) : true;
-            if (!needMarking) return;
-            const id = `hw-tm-${hwId}`;
-            const existing = byId.get(id);
-            const base = existing && typeof existing === 'object' ? existing : {};
-            const next = {
-                ...base,
-                id,
-                homeworkId: hwId,
-                name: String(hw?.name || '作业'),
-                type: 'homework',
-                runStatus: 'in_progress',
-                scoreStatus: 'unpublished',
-                status: 'in_progress',
-                startAt: String(hw?.startAt || '--'),
-                endAt: String(hw?.endAt || '--'),
-                content: { testType: 'homework', testId: hwId, testName: String(hw?.name || ''), paperId },
-                needMarking: true,
-                markingCompleted: Boolean(base?.markingCompleted),
-                graders: Array.isArray(hw?.graderIds) ? hw.graderIds.map(String).filter(Boolean) : [],
-                createdAt: String(hw?.updatedAt || '')
-            };
-            if (!Array.isArray(next.people) || !next.people.length) next.people = buildPeople(hw?.updatedAt);
-            next.tmPaper = paper || next.tmPaper;
-            out.push(next);
-
-            if (!existing) changed = true;
-            if (existing) {
-                const sameName = String(existing.name || '') === String(next.name || '');
-                const samePaper = String(existing?.content?.paperId || '') === String(next?.content?.paperId || '');
-                const sameGraders = JSON.stringify(existing.graders || []) === JSON.stringify(next.graders || []);
-                if (!sameName || !samePaper || !sameGraders) changed = true;
-            }
-        });
-        if (!changed && out.length === store.length) return;
-        saveHomeworkTaskStore(out);
     };
 
     ensureHomeworkTasks();
@@ -7716,87 +7076,11 @@ function initReportCenter() {
         saveReleaseState(state);
     };
 
-    const loadStore = () => {
-        try {
-            const raw = sessionStorage.getItem('rcDemoReports');
-            if (!raw) return null;
-            const parsed = JSON.parse(raw);
-            return Array.isArray(parsed) ? parsed : null;
-        } catch {
-            return null;
-        }
-    };
+    const loadStore = () => [];
     const saveStore = (items) => {
-        try { sessionStorage.setItem('rcDemoReports', JSON.stringify(items || [])); } catch { }
     };
-
-    const demoRecipients = [
-        { id: 'stu-001', name: '张三', className: '计应2301' },
-        { id: 'stu-002', name: '李四', className: '计应2301' },
-        { id: 'stu-003', name: '王五', className: '计应2302' },
-        { id: 'stu-004', name: '赵六', className: '计应2302' }
-    ];
-
-    const makeDefault = () => ([
-        {
-            id: 'rc-001',
-            name: '岗位技能测评综合报告（示例）',
-            type: 'job',
-            status: 'unissued',
-            createdAt: fmtNow(),
-            templateId: 'tpl-job-1',
-            modules: [
-                { key: 'summary', name: '总体概览', enabled: true },
-                { key: 'ability', name: '能力画像', enabled: true },
-                { key: 'ranking', name: '榜单', enabled: false }
-            ],
-            privacy: { includeRanking: false, mask: true },
-            mergePolicy: 'last',
-            selectedAssessmentIds: ['am-001'],
-            orgScope: { type: 'class', value: '计应2301' },
-            targets: [{ testType: 'job', testId: 'demo-model-completed' }],
-            recipients: []
-        },
-        {
-            id: 'rc-002',
-            name: '性格测评报告（已发放）',
-            type: 'personality',
-            status: 'issued',
-            createdAt: fmtNow(),
-            templateId: 'tpl-personality-1',
-            modules: [
-                { key: 'summary', name: '总体概览', enabled: true },
-                { key: 'riasec', name: 'RIASEC 解读', enabled: true }
-            ],
-            privacy: { includeRanking: false, mask: true },
-            mergePolicy: 'last',
-            selectedAssessmentIds: ['am-002'],
-            orgScope: { type: 'class', value: '计应2302' },
-            targets: [{ testType: 'personality', testId: 'personality-001' }],
-            recipients: demoRecipients.slice(0, 2).map(x => x.id)
-        },
-        {
-            id: 'rc-003',
-            name: '常规测评报告（生成失败）',
-            type: 'regular',
-            status: 'failed',
-            createdAt: fmtNow(),
-            templateId: 'tpl-regular-1',
-            modules: [{ key: 'summary', name: '总体概览', enabled: true }],
-            privacy: { includeRanking: false, mask: true },
-            mergePolicy: 'avg',
-            selectedAssessmentIds: ['am-003'],
-            orgScope: { type: 'grade', value: '2023级' },
-            targets: [{ testType: 'job', testId: 'demo-model-ended' }],
-            recipients: []
-        }
-    ]);
-
-    let items = loadStore();
-    if (!items) {
-        items = makeDefault();
-        saveStore(items);
-    }
+    const recipients = [];
+    let items = [];
     let activeId = '';
     let wizard = null;
     let issueSelected = new Set();
@@ -8095,7 +7379,7 @@ function initReportCenter() {
             orgScope: { type: wizard.orgScopeType || 'class', value: wizard.orgScopeValue || '' },
             targets: (() => {
                 if (type === 'personality') return [{ testType: 'personality', testId: 'personality-001' }];
-                return [{ testType: 'job', testId: 'demo-model-completed' }];
+                return [];
             })(),
             recipients: []
         };
@@ -8107,7 +7391,7 @@ function initReportCenter() {
     const openIssue = (it) => {
         if (!issueModal || !issueBody) return;
         issueSelected = new Set(it.recipients || []);
-        const rows = demoRecipients.map(r => {
+        const rows = recipients.map(r => {
             const checked = issueSelected.has(r.id);
             return `
                 <label class="checkbox-label" style="display:flex;align-items:center;gap:8px;">
@@ -8134,7 +7418,7 @@ function initReportCenter() {
             </div>
         `;
         const all = issueBody.querySelector('#rc-recipient-all');
-        if (all) all.checked = issueSelected.size === demoRecipients.length;
+        if (all) all.checked = issueSelected.size === recipients.length;
         issueModal.classList.remove('hidden');
     };
 
@@ -8265,7 +7549,7 @@ function initReportCenter() {
         const t = e.target;
         if (!t) return;
         if (t.id === 'rc-recipient-all') {
-            if (t.checked) issueSelected = new Set(demoRecipients.map(r => r.id));
+            if (t.checked) issueSelected = new Set(recipients.map(r => r.id));
             else issueSelected = new Set();
             const it = getItemById(activeId);
             if (it) openIssue(it);

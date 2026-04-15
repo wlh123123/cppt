@@ -1,0 +1,440 @@
+spring:
+  profiles:
+    active: ${ENV:dev}
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 200MB
+      max-request-size: 200MB
+  redis:
+    host: localhost
+    port: 6379
+    database: 0
+    timeout: 10s
+    lettuce:
+      pool:
+        min-idle: 0
+        max-idle: 8
+        max-active: 8
+        max-wait: -1ms
+  # 2026/01/01 添加多数据源：动态数据源配置（新增部分）
+#  datasource:
+#    dynamic:
+#      primary: master  # 默认数据源（对应原来的 application-dev.yml）
+#      strict: false    # 未匹配到数据源时使用默认数据源
+#      datasource:
+#        master:  # 对应原来的 application-dev.yml
+#          url: jdbc:mysql://8.138.3.0:3306/zjq?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true
+#          username: zjq
+#          password: RbP6WeFnKha7dyAw
+#          driver-class-name: com.mysql.cj.jdbc.Driver
+#          type: com.alibaba.druid.pool.DruidDataSource
+#          druid:
+#            initialSize: 5
+#            minIdle: 10
+#            maxActive: 20
+#            maxWait: 60000
+#            connectTimeout: 30000
+#            socketTimeout: 60000
+#            timeBetweenEvictionRunsMillis: 60000
+#            minEvictableIdleTimeMillis: 300000
+#            maxEvictableIdleTimeMillis: 900000
+#            validationQuery: SELECT 1 FROM DUAL
+#            testWhileIdle: true
+#            testOnBorrow: false
+#            testOnReturn: false
+#            connection-error-retry-attempts: 3
+#            break-after-acquire-failure: true
+#            validation-query-timeout: 10
+#            fail-fast: true
+#
+#        slave_1:  # 对应原来的 application-dev2.yml
+#          url: jdbc:mysql://8.138.3.0:3306/zjq2?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true
+#          username: zjq2
+#          password: ir2FbEYxpr2HGYbN
+#          driver-class-name: com.mysql.cj.jdbc.Driver
+#          type: com.alibaba.druid.pool.DruidDataSource
+#          druid:
+#            initialSize: 5
+#            minIdle: 10
+#            maxActive: 20
+#            maxWait: 60000
+#            connectTimeout: 30000
+#            socketTimeout: 60000
+#            timeBetweenEvictionRunsMillis: 60000
+#            minEvictableIdleTimeMillis: 300000
+#            maxEvictableIdleTimeMillis: 900000
+#            validationQuery: SELECT 1 FROM DUAL
+#            testWhileIdle: true
+#            testOnBorrow: false
+#            testOnReturn: false
+#            connection-error-retry-attempts: 3
+#            break-after-acquire-failure: true
+#            validation-query-timeout: 10
+#            fail-fast: true
+
+server:
+  port: ${PORT:8089}
+  servlet:
+    context-path: /
+  tomcat:
+    uri-encoding: UTF-8
+    accept-count: 1000
+    threads:
+      max: 800
+      min-spare: 100
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: info,health
+  endpoint:
+    health:
+      show-details: never
+  health:
+    db:
+      enabled: false
+    redis:
+      enabled: false
+    elasticsearch:
+      enabled: false
+
+logging:
+  level:
+    com.airp: debug
+    org.springframework: warn
+    com.alibaba.druid: debug
+    com.zaxxer.hikari: debug
+    org.springframework.jdbc: debug
+    # MyBatis-Plus SQL日志
+    com.airp.mapper: warn
+    com.baomidou.mybatisplus: warn
+  config: classpath:logback-spring.xml
+
+# 签名验证配置
+signature:
+  enabled: false
+  appKeyHeader: X-App-Key
+  timestampHeader: X-Timestamp
+  nonceHeader: X-Nonce
+  signHeader: X-Sign
+  expireTime: 300000
+  nonceExpireTime: 300000
+
+sa-token:
+  # SS0-相关配置
+  sso-client:
+    server-url: https://aigc.zhijiaoqiao.cn/iedu-sso-api2
+    #server-url: https://aigc.zhijiaoqiao.cn  # 改为基础地址
+    is-http: true
+    client: resourceLibrary
+    # 明确指定验票接口
+    # check-ticket-url: /iedu-user-api2/sso/doLoginByTicket
+  sign:
+    secret-key: zjq_r3oijv09uadskjfjlkj3l2jfljslkdjf
+#  sso:
+#    isHttp: true
+#    server-url: https://aigc.zhijiaoqiao.cn
+#    is-slo: true
+    # 这里也要指定
+    # check-ticket-url: /iedu-user-api2/sso/doLoginByTicket
+  token-name: Access-Token
+  is-read-header: true
+  is-read-cookie: false
+  token-prefix: ""
+  timeout: 2592000
+  active-timeout: -1
+  is-concurrent: true
+  is-share: false
+  token-style: uuid
+  is-log: false
+
+token:
+  header: Access-Token
+  secret: abcdefghijklmnopqrstuvwxyz
+  expireTime: 30
+
+## 文件存储配置
+#storage:
+#  # ============================================
+#  # 存储类型：obs(华为云OBS) 或 minio
+#  # 这个type做为一级type，只用于对象存储。资源库用此配置。
+#  # ============================================
+#  type: minio
+#  # 华为云OBS配置
+#  obs:
+#    endpoint: https://obs.cn-south-1.myhuaweicloud.com
+#    accessKeyId: HPUA5AIX6P0KOTSKASSC
+#    secretAccessKey: vCAaUir3oQxaKCdELpWfRcAkw3GcfllTsYjchmxp
+#    bucketName: zhizhengqiao
+#    region: cn-north-4
+#    urlExpirationSeconds: 604800  # URL有效期（秒），默认7天（７*24*60*60=604800秒）
+#  # MinIO配置
+#  minio:
+#    # endpoint: http://8.138.44.192:9000
+#    endpoint: http://8.138.3.0:19000
+#    accessKey: admin
+#    secretKey: minio_L001
+#    bucketName: zhizhengqiao
+#    secure: false
+#    # 超时配置（毫秒）
+#    connectTimeout: 10000    # 连接超时10秒
+#    readTimeout: 30000       # 读取超时30秒
+#    writeTimeout: 30000      # 写入超时30秒
+#    urlExpirationSeconds: 604800  # URL有效期（秒），默认7天（７*24*60*60=604800秒）
+#  # ============================================
+#  # 这个common用于非资源库文件的存储，它可能存储在本地或者对象存储，如果是对象存储，则根据一级type来
+#  # 存储类型：local(本地) 或 oss
+#  # ============================================
+#  common:
+#    # type=local or oss
+#    type: oss
+#    # 对象存储配置（type=oss时生效，会继承上面的 obs/minio 配置）
+#    # 可以和资源库相同或不同桶
+#    bucketName: zhizhengqiao
+#    # 在bucket中的根目录，避免和资源库混淆
+#    rootName: common
+#    # 本地存储配置（type=local时生效）
+#    # 上传根位置
+#    basePath: /data/zjq/files
+#    # 下载基础Url
+#    urlPrefix: http://localhost:8089/files
+
+
+mybatis-plus:
+  typeAliasesPackage: com.airp.model.entity
+  mapperLocations: classpath:mapper/**/*Mapper.xml
+  configuration:
+    mapUnderscoreToCamelCase: true
+    cacheEnabled: true
+    lazyLoadingEnabled: true
+    aggressiveLazyLoading: false
+    # 打印SQL日志（开发调试时启用，生产环境建议关闭）
+    # log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+# 对外接口对接配置
+external:
+  # 组织信息接口对接
+  org:
+    base-url: https://aigc.zhijiaoqiao.cn/iedu-user-api2
+    x-tenant-key: jxzy
+    saToken: INTERNAL_INTERNAL_TOKEN_123
+  # 统一认证对接
+  sso:
+    enabled: true
+    base-url: https://aigc.zhijiaoqiao.cn/iedu-sso
+    validate-base-url: https://aigc.zhijiaoqiao.cn/iedu-sso-api2
+    validate-path: /sso/doLoginByTicket
+    # 新的验票地址（用于 Sa-Token 框架验票，会带上签名）
+    check-ticket-url: https://aigc.zhijiaoqiao.cn/iedu-user-api2/sso/doLoginByTicket
+    login-path: /loginApi
+    user-path: /sso/getUser
+    login-token: INTERNAL_INTERNAL_TOKEN_123
+    tenant-code: jxzy
+    client: resourceLibrary
+  # 智能体API配置
+  agent:
+    base-chat-url: https://aigc.zhijiaoqiao.cn/zjqAI/api/v1/chat/completions
+    material-search-token: fastgpt-tNedTw6QtDjJe13eOjT0fTRam5oJ46l5pes9LwDiRqn2XqOZIjHHx
+    fill-blank-grading-token: fastgpt-eu63MQVMyMvICHivT8DdSmwA2os5ETV5RVlQa2sAYpXSriEOyU5NLoe4UltVa
+    qa-grading-token: fastgpt-hgEmAxNjU1fmujAydD9WQ2J0F4McDkn52shtFrcvMylNxBifPGnYcx0mVRLJ
+    generate-question-token: fastgpt-wEnVMN2wHRaCt99J7JRJbIrdACNdS6QqFcS9yYaoVj0Qtd1twq4Ua0Qh4uS
+    modify-question-token: fastgpt-tVTFuJFusG6hFUS1eDo2V8PTckvFzAlb8GtYUOBzIJGDs9oakbDCR
+    timeout: 600000
+    connection-timeout: 600000
+    read-timeout: 600000
+  # 知识库API配置
+  knowledge-base:
+    upload-url: https://aigc.zhijiaoqiao.cn/zjqAI/api/core/dataset/collection/create/localFile
+    auth-token: fastgpt-yjnUkOYaEa8wREZgiMgzgI0jt4PD0iqR9UJZDBrn7ZO7LQJkoDwdmQftkI7AGgw
+    default-dataset-id: 68db8f2b6b94560e3188fa22
+    training-type: chunk
+    chunk-size: 512
+    connection-timeout: 600000
+    read-timeout: 600000
+  # 流程引擎配置
+  workflow-engine:
+    base-url: https://aigc.zhijiaoqiao.cn/bff-gateway/dfe-api # 流程引擎基础地址，请根据实际情况修改
+    tenant-key: jxzy  # 租户Key（X-Tenant-Key请求头）
+    default-deploy-id: 2005961308654014465  # 默认流程部署ID
+    connection-timeout: 30000  # 连接超时时间（毫秒）
+    read-timeout: 60000  # 读取超时时间（毫秒）
+
+# 任务配置
+task:
+  knowledge-sync:
+    enabled: true
+    cron: "0 */1 * * * ?"
+    batch-size: 100
+    thread-pool-size: 10
+    max-retry: 3
+    retry-interval: 60000
+    temp-dir: ${java.io.tmpdir}/knowledge-sync
+    auto-clean: true
+    clean-interval: 3600000
+    file-timeout: 300000
+
+# AIRP系统配置
+airp:
+  file:
+    upload:
+      resumable:
+        temp-dir: ${user.dir}/tmp
+        scheduler:
+          enabled: true
+          cron: "0 */1 * * * ?"
+          batch-size: 10
+      allowed-extensions:
+        - pdf
+        - doc
+        - docx
+        - xls
+        - xlsx
+        - ppt
+        - pptx
+        - txt
+        - md
+        - log
+        - jpg
+        - jpeg
+        - png
+        - gif
+        - bmp
+        - webp
+        - mp4
+        - avi
+        - mov
+        - wmv
+        - flv
+        - mp3
+        - wav
+        - flac
+        - aac
+        - zip
+        - rar
+        - 7z
+        - tar
+        - gz
+      max-file-size: 100
+      max-batch-count: 10
+    preview:
+      enabled-extensions:
+        - pdf
+        - txt
+        - md
+        - log
+        - jpg
+        - jpeg
+        - png
+        - gif
+        - bmp
+        - webp
+        - mp4
+        - avi
+        - mov
+        - wmv
+        - flv
+        - mp3
+        - wav
+        - flac
+        - aac
+      document-extensions:
+        - doc
+        - docx
+        - xls
+        - xlsx
+        - ppt
+        - pptx
+      text-extensions:
+        - txt
+        - md
+        - csv
+        - log
+        - json
+        - xml
+        - html
+        - css
+        - js
+        - java
+        - py
+        - sql
+        - sh
+        - yaml
+        - yml
+        - properties
+  file-types:
+    - name: PDF文档
+      code: pdf
+      extensions:
+        - pdf
+      category: document
+    - name: Word文档
+      code: word
+      extensions:
+        - doc
+        - docx
+      category: document
+    - name: Excel表格
+      code: excel
+      extensions:
+        - xls
+        - xlsx
+        - csv
+      category: document
+    - name: PPT演示
+      code: powerpoint
+      extensions:
+        - ppt
+        - pptx
+      category: document
+    - name: 文本文档
+      code: text
+      extensions:
+        - txt
+        - md
+        - log
+      category: document
+    - name: 图片
+      code: image
+      extensions:
+        - jpg
+        - jpeg
+        - png
+        - gif
+        - bmp
+        - webp
+      category: image
+    - name: 视频
+      code: video
+      extensions:
+        - mp4
+        - avi
+        - mov
+        - wmv
+        - flv
+      category: video
+    - name: 音频
+      code: audio
+      extensions:
+        - mp3
+        - wav
+        - flac
+        - aac
+      category: audio
+    - name: 压缩包
+      code: archive
+      extensions:
+        - zip
+        - rar
+        - 7z
+        - tar
+        - gz
+      category: archive
+
+# 文件上传配置
+upload:
+  path: /upload/resources
+  maxSize: 2048MB
+  allowedTypes: jpg,jpeg,png,gif,bmp,webp,svg,ico,tiff,psd,pdf,doc,docx,ppt,pptx,xls,xlsx,txt,rtf,odt,ods,odp,pages,numbers,key,iso,dmg,mp3,wav,flac,aac,ogg,m4a,mp4,avi,mov,wmv,flv,webm,mkv,mpeg,mpg,3gp,epub,chm,csv,xml,html,css,js,json,psd,ai,eps,ttf,otf,woff,woff2
+

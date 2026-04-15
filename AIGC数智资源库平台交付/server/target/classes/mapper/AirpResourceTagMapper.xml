@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpResourceTagMapper">
+
+	<!-- 结果映射：AirpResourceTag + 关联 AirpTag（使用列前缀 tag_） -->
+	<resultMap id="AirpResourceTagWithTagMap" type="com.airp.model.entity.resource.AirpResourceTag">
+		<id property="relationId" column="relation_id"/>
+		<result property="resourceId" column="resource_id"/>
+		<result property="tagId" column="tag_id"/>
+		<result property="status" column="status"/>
+		<result property="createBy" column="create_by"/>
+		<result property="createUser" column="create_user"/>
+		<result property="createTime" column="create_time"/>
+		<result property="updateBy" column="update_by"/>
+		<result property="updateUser" column="update_user"/>
+		<result property="updateTime" column="update_time"/>
+		<result property="remark" column="remark"/>
+
+		<association property="tag" javaType="com.airp.model.entity.resource.AirpTag" columnPrefix="tag_">
+			<id property="tagId" column="tag_id"/>
+			<result property="tagName" column="tag_name"/>
+			<result property="description" column="description"/>
+			<result property="tagColor" column="tag_color"/>
+			<result property="status" column="status"/>
+			<result property="delFlag" column="del_flag"/>
+			<!-- 其余字段如未选择将保持默认空值 -->
+		</association>
+	</resultMap>
+
+    <select id="selectResourceTagsByResourceId" parameterType="Long" resultType="com.airp.model.entity.resource.AirpResourceTag">
+        select 
+            art.relation_id,
+            art.resource_id,
+            art.tag_id,
+            art.status,
+            art.create_by,
+            art.create_user,
+            art.create_time,
+            art.update_by,
+            art.update_user,
+            art.update_time,
+            art.remark
+        from airp_resource_tag art
+        where art.resource_id = #{resourceId} and art.status = '0'
+        order by art.create_time desc
+    </select>
+
+	<!-- 实体映射查询：资源标签关联 + 标签信息 -->
+	<select id="selectResourceTagsWithTagInfoEntity" parameterType="Long" resultMap="AirpResourceTagWithTagMap">
+		select
+			art.relation_id,
+			art.resource_id,
+			art.tag_id,
+			art.status,
+			art.create_by,
+			art.create_user,
+			art.create_time,
+			art.update_by,
+			art.update_user,
+			art.update_time,
+			art.remark,
+			-- 标签列加前缀 tag_
+			at.tag_id        as tag_tag_id,
+			at.tag_name      as tag_tag_name,
+			at.description   as tag_description,
+			at.tag_color     as tag_tag_color,
+			at.status        as tag_status,
+			at.del_flag      as tag_del_flag
+		from airp_resource_tag art
+		left join airp_tag at on art.tag_id = at.tag_id
+		where art.resource_id = #{resourceId}
+		  and art.status = '0'
+		  and at.status = '0'
+		  and at.del_flag = '0'
+		order by art.create_time desc
+	</select>
+
+    <select id="selectResourceTagsWithTagInfo" parameterType="Long" resultType="map">
+        select 
+            art.relation_id as relationId,
+            art.tag_id as tagId,
+            art.resource_id as resourceId,
+            art.status,
+            art.create_by as createBy,
+            art.create_user as createUser,
+            art.create_time as createTime,
+            art.update_by as updateBy,
+            art.update_user as updateUser,
+            art.update_time as updateTime,
+            art.remark,
+            at.tag_name as tagName,
+            at.tag_color as tagColor,
+            at.description
+        from airp_resource_tag art
+        left join airp_tag at on art.tag_id = at.tag_id
+        where art.resource_id = #{resourceId} 
+          and art.status = '0' 
+          and at.status = '0' 
+          and at.del_flag = '0'
+        order by art.create_time desc
+    </select>
+
+    <insert id="insertResourceTag" parameterType="com.airp.model.entity.resource.AirpResourceTag" useGeneratedKeys="true" keyProperty="relationId">
+        insert into airp_resource_tag
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="resourceId != null">resource_id,</if>
+            <if test="tagId != null">tag_id,</if>
+            <if test="status != null">status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createUser != null and createUser != ''">create_user,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateUser != null and updateUser != ''">update_user,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="resourceId != null">#{resourceId},</if>
+            <if test="tagId != null">#{tagId},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createUser != null and createUser != ''">#{createUser},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateUser != null and updateUser != ''">#{updateUser},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <insert id="batchInsertResourceTags" parameterType="java.util.List">
+        insert into airp_resource_tag (resource_id, tag_id, status, create_by, create_user, create_time, update_by, update_user, update_time, remark)
+        values
+        <foreach collection="resourceTags" item="item" separator=",">
+            (#{item.resourceId}, #{item.tagId}, #{item.status}, #{item.createBy}, #{item.createUser}, #{item.createTime}, #{item.updateBy}, #{item.updateUser}, #{item.updateTime}, #{item.remark})
+        </foreach>
+    </insert>
+
+    <delete id="deleteResourceTagByRelationId" parameterType="Long">
+        delete from airp_resource_tag where relation_id = #{relationId}
+    </delete>
+
+    <delete id="batchDeleteResourceTagsByRelationIds" parameterType="java.util.List">
+        delete from airp_resource_tag where relation_id in
+        <foreach collection="relationIds" item="relationId" open="(" separator="," close=")">
+            #{relationId}
+        </foreach>
+    </delete>
+
+    <update id="softDeleteResourceTagByRelationId">
+        update airp_resource_tag set status = '1', update_by = #{updateBy}, update_user = #{updateUser}, update_time = now()
+        where relation_id = #{relationId}
+    </update>
+
+    <update id="batchSoftDeleteResourceTagsByRelationIds">
+        update airp_resource_tag set status = '1', update_by = #{updateBy}, update_user = #{updateUser}, update_time = now()
+        where relation_id in
+        <foreach collection="relationIds" item="relationId" open="(" separator="," close=")">
+            #{relationId}
+        </foreach>
+    </update>
+
+    <select id="existsResourceTagRelation" resultType="int">
+        select count(1) from airp_resource_tag 
+        where resource_id = #{resourceId} and tag_id = #{tagId} and status = '0'
+    </select>
+
+    <select id="existsResourceTagRelationAll" resultType="int">
+        select count(1) from airp_resource_tag 
+        where resource_id = #{resourceId} and tag_id = #{tagId}
+    </select>
+
+    <update id="restoreResourceTagRelation">
+        update airp_resource_tag set status = '0', update_by = #{updateBy}, update_user = #{updateUser}, update_time = now()
+        where resource_id = #{resourceId} and tag_id = #{tagId} and status = '1'
+    </update>
+
+    <update id="deleteResourceTagsByResourceId">
+        update airp_resource_tag set status = '1', update_by = #{updateBy}, update_user = #{updateUser}, update_time = now()
+        where resource_id = #{resourceId}
+    </update>
+    
+    <!-- 物理删除资源的所有标签关联（用于覆盖模式） -->
+    <!-- 删除所有记录，不管status是什么 -->
+    <delete id="physicalDeleteAllByResourceId">
+        DELETE FROM airp_resource_tag
+        WHERE resource_id = #{resourceId}
+    </delete>
+    
+    <select id="getTagIdByRelationId" parameterType="Long" resultType="Long">
+        select tag_id from airp_resource_tag where relation_id = #{relationId}
+    </select>
+
+</mapper>

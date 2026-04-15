@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpCourseCatalogHomeworkSettingMapper">
+
+  <resultMap id="BaseResultMap" type="com.airp.model.entity.course.AirpCourseCatalogHomeworkSetting">
+    <id column="id" property="id"/>
+    <result column="catalog_id" property="catalogId"/>
+    <result column="deadline" property="deadline"/>
+    <result column="task_unit" property="taskUnit"/>
+    <result column="allow_resubmission" property="allowResubmission"/>
+    <result column="remind_before_end_enabled" property="remindBeforeEndEnabled"/>
+    <result column="remind_before_end_hours" property="remindBeforeEndHours"/>
+    <result column="remind_interval_enabled" property="remindIntervalEnabled"/>
+    <result column="remind_interval_hours" property="remindIntervalHours"/>
+    <result column="passing_score" property="passingScore"/>
+    <result column="allow_redo_before_deadline" property="allowRedoBeforeDeadline"/>
+    <result column="redo_times" property="redoTimes"/>
+    <result column="best_score_highest" property="bestScoreHighest"/>
+    <result column="allow_view_answers_before_grade" property="allowViewAnswersBeforeGrade"/>
+    <result column="allow_view_score" property="allowViewScore"/>
+    <result column="show_correctness_on_redo" property="showCorrectnessOnRedo"/>
+    <result column="shuffle_questions" property="shuffleQuestions"/>
+    <result column="del_flag" property="delFlag"/>
+    <result column="create_by" property="createBy"/>
+    <result column="create_time" property="createTime"/>
+    <result column="update_by" property="updateBy"/>
+    <result column="update_time" property="updateTime"/>
+    <result column="remark" property="remark"/>
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, catalog_id, deadline, task_unit, allow_resubmission,
+    remind_before_end_enabled, remind_before_end_hours,
+    remind_interval_enabled, remind_interval_hours, passing_score,
+    allow_redo_before_deadline, redo_times, best_score_highest,
+    allow_view_answers_before_grade, allow_view_score,
+    show_correctness_on_redo, shuffle_questions,
+    del_flag, create_by, create_time, update_by, update_time, remark
+  </sql>
+
+  <select id="selectByCatalogId" resultMap="BaseResultMap">
+    SELECT <include refid="Base_Column_List"/>
+    FROM airp_course_catalog_homework_setting
+    WHERE catalog_id = #{catalogId}
+      AND (del_flag IS NULL OR del_flag = '0')
+    LIMIT 1
+  </select>
+
+  <!-- MySQL upsert -->
+  <insert id="upsert">
+    INSERT INTO airp_course_catalog_homework_setting (
+      catalog_id, deadline, task_unit, allow_resubmission,
+      remind_before_end_enabled, remind_before_end_hours,
+      remind_interval_enabled, remind_interval_hours, passing_score,
+      allow_redo_before_deadline, redo_times, best_score_highest,
+      allow_view_answers_before_grade, allow_view_score,
+      show_correctness_on_redo, shuffle_questions,
+      del_flag, create_by, create_time, update_by, update_time, remark
+    ) VALUES (
+      #{catalogId}, #{deadline}, #{taskUnit}, #{allowResubmission},
+      #{remindBeforeEndEnabled}, #{remindBeforeEndHours,jdbcType=INTEGER},
+      #{remindIntervalEnabled}, #{remindIntervalHours,jdbcType=INTEGER}, #{passingScore,jdbcType=INTEGER},
+      #{allowRedoBeforeDeadline}, #{redoTimes,jdbcType=INTEGER}, #{bestScoreHighest},
+      #{allowViewAnswersBeforeGrade}, #{allowViewScore},
+      #{showCorrectnessOnRedo}, #{shuffleQuestions},
+      '0', #{createBy}, NOW(), #{updateBy}, NOW(), #{remark}
+    )
+    ON DUPLICATE KEY UPDATE
+      deadline = VALUES(deadline),
+      task_unit = VALUES(task_unit),
+      allow_resubmission = VALUES(allow_resubmission),
+      remind_before_end_enabled = VALUES(remind_before_end_enabled),
+      remind_before_end_hours = VALUES(remind_before_end_hours),
+      remind_interval_enabled = VALUES(remind_interval_enabled),
+      remind_interval_hours = VALUES(remind_interval_hours),
+      passing_score = VALUES(passing_score),
+      allow_redo_before_deadline = VALUES(allow_redo_before_deadline),
+      redo_times = VALUES(redo_times),
+      best_score_highest = VALUES(best_score_highest),
+      allow_view_answers_before_grade = VALUES(allow_view_answers_before_grade),
+      allow_view_score = VALUES(allow_view_score),
+      show_correctness_on_redo = VALUES(show_correctness_on_redo),
+      shuffle_questions = VALUES(shuffle_questions),
+      update_by = VALUES(update_by),
+      update_time = NOW(),
+      remark = VALUES(remark)
+  </insert>
+
+  <!-- 根据目录ID批量删除作业基础设置 -->
+  <delete id="deleteByCatalogIds">
+    DELETE FROM airp_course_catalog_homework_setting
+    WHERE catalog_id IN
+    <foreach collection="catalogIds" item="cid" open="(" separator="," close=")">
+      #{cid}
+    </foreach>
+  </delete>
+
+</mapper>
+

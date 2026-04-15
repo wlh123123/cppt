@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.direct.DirectCourseUploadMapper">
+
+    <update id="updateCourseCover">
+        UPDATE airp_course_base
+        SET course_cover = #{courseCover},
+            update_by = #{updateBy},
+            update_user = #{updateUser},
+            update_time = #{updateTime}
+        WHERE course_id = #{courseId}
+    </update>
+
+    <update id="updatePromoVideo">
+        UPDATE airp_course_base
+        SET promo_video = #{promoVideo},
+            update_by = #{updateBy},
+            update_user = #{updateUser},
+            update_time = #{updateTime}
+        WHERE course_id = #{courseId}
+    </update>
+
+</mapper>
+
+

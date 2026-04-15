@@ -1,0 +1,198 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpQuestionBaseMapper">
+
+    <resultMap id="QuestionResult" type="com.airp.model.entity.evaluate.AirpQuestionBase">
+        <id property="questionId" column="question_id"/>
+        <result property="questionTitle" column="question_title"/>
+        <result property="questionContent" column="question_content"/>
+        <result property="questionType" column="question_type"/>
+        <result property="difficulty" column="difficulty"/>
+        <result property="totalScore" column="total_score"/>
+        <result property="analysisContent" column="analysis_content"/>
+        <result property="referenceCount" column="reference_count"/>
+        <result property="status" column="status"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createUser" column="create_user"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateUser" column="update_user"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+        <result property="categoryId" column="category_id"/>
+        <result property="categoryName" column="category_name"/>
+    </resultMap>
+
+    <sql id="columns">
+        question_id, question_title, question_content, question_type, difficulty,
+        total_score, analysis_content, reference_count, status, del_flag,
+        create_by, create_user, create_time, update_by, update_user, update_time, remark
+    </sql>
+
+    <select id="selectQuestionList" resultMap="QuestionResult">
+        SELECT qb.question_id, qb.question_title, qb.question_content, qb.question_type, qb.difficulty, 
+               qb.total_score, qb.analysis_content,
+               <!-- 计算引用数量：统计在 airp_homework_question_relation 表中的记录数 -->
+               COALESCE(ref_stats.ref_count, 0) AS reference_count,
+               qb.status, qb.del_flag,
+               qb.create_by, qb.create_user, qb.create_time, qb.update_by, qb.update_user, qb.update_time, qb.remark,
+               MIN(qgr.group_id) as category_id, MIN(qg.group_name) as category_name
+        FROM airp_question_base qb
+        <!-- 左关联引用统计：统计每个题目被作业引用的次数（只统计未删除的作业） -->
+        <!-- 注意：需要关联 airp_homework 表过滤已删除的作业，确保引用数量与展示列表一致 -->
+        LEFT JOIN (
+            SELECT r.question_id, COUNT(*) AS ref_count
+            FROM airp_homework_question_relation r
+            INNER JOIN airp_homework h ON r.homework_id = h.homework_id
+            WHERE h.del_flag = '0'
+            GROUP BY r.question_id
+        ) ref_stats ON qb.question_id = ref_stats.question_id
+        <if test="categoryIds != null and categoryIds.size() > 0">
+            INNER JOIN airp_question_group_relation qgr ON qb.question_id = qgr.question_id
+            AND qgr.group_id IN
+            <foreach collection="categoryIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+            LEFT JOIN airp_question_group qg ON qgr.group_id = qg.group_id
+        </if>
+        <if test="categoryIds == null or categoryIds.size() == 0">
+            LEFT JOIN airp_question_group_relation qgr ON qb.question_id = qgr.question_id
+            LEFT JOIN airp_question_group qg ON qgr.group_id = qg.group_id
+        </if>
+        WHERE qb.del_flag = 0
+        <if test="keyword != null and keyword != ''">
+            AND qb.question_title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <if test="questionTypes != null and questionTypes.length > 0">
+            AND qb.question_type IN
+            <foreach collection="questionTypes" item="type" open="(" separator="," close=")">
+                #{type}
+            </foreach>
+        </if>
+        <if test="difficulties != null and difficulties.length > 0">
+            AND qb.difficulty IN
+            <foreach collection="difficulties" item="diff" open="(" separator="," close=")">
+                #{diff}
+            </foreach>
+        </if>
+        GROUP BY qb.question_id, qb.question_title, qb.question_content, qb.question_type, qb.difficulty,
+                 qb.total_score, qb.analysis_content, ref_stats.ref_count, qb.status, qb.del_flag,
+                 qb.create_by, qb.create_user, qb.create_time, qb.update_by, qb.update_user, qb.update_time, qb.remark
+        <choose>
+            <when test="sortField != null and sortField != ''">
+                <!-- 如果排序字段是 reference_count，需要按计算后的值排序 -->
+                <choose>
+                    <when test="sortField == 'reference_count' or sortField == 'referenceCount' or sortField == 'qb.reference_count'">
+                        ORDER BY COALESCE(ref_stats.ref_count, 0)
+                        <if test="sortOrder != null and sortOrder == 1">DESC</if>
+                        <if test="sortOrder == null or sortOrder == 0">ASC</if>
+                    </when>
+                    <!-- 按更新时间排序 -->
+                    <when test="sortField == 'updateTime' or sortField == 'update_time' or sortField == 'qb.update_time'">
+                        ORDER BY qb.update_time
+                        <if test="sortOrder != null and sortOrder == 1">DESC</if>
+                        <if test="sortOrder == null or sortOrder == 0">ASC</if>
+                    </when>
+                    <otherwise>
+                        ORDER BY ${sortField}
+                        <if test="sortOrder != null and sortOrder == 1">DESC</if>
+                        <if test="sortOrder == null or sortOrder == 0">ASC</if>
+                    </otherwise>
+                </choose>
+            </when>
+            <otherwise>
+                ORDER BY qb.create_time DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="selectQuestionById" resultMap="QuestionResult">
+        SELECT qb.question_id, qb.question_title, qb.question_content, qb.question_type, qb.difficulty,
+               qb.total_score, qb.analysis_content,
+               <!-- 计算引用数量：统计在 airp_homework_question_relation 表中的记录数 -->
+               COALESCE(ref_stats.ref_count, 0) AS reference_count,
+               qb.status, qb.del_flag,
+               qb.create_by, qb.create_user, qb.create_time, qb.update_by, qb.update_user, qb.update_time, qb.remark
+        FROM airp_question_base qb
+        <!-- 左关联引用统计：统计该题目被作业引用的次数（只统计未删除的作业） -->
+        <!-- 注意：需要关联 airp_homework 表过滤已删除的作业，确保引用数量与展示列表一致 -->
+        LEFT JOIN (
+            SELECT r.question_id, COUNT(*) AS ref_count
+            FROM airp_homework_question_relation r
+            INNER JOIN airp_homework h ON r.homework_id = h.homework_id
+            WHERE h.del_flag = '0'
+            GROUP BY r.question_id
+        ) ref_stats ON qb.question_id = ref_stats.question_id
+        WHERE qb.question_id = #{questionId} AND qb.del_flag = 0
+    </select>
+
+    <select id="selectQuestionByIdAll" resultMap="QuestionResult">
+        SELECT qb.question_id, qb.question_title, qb.question_content, qb.question_type, qb.difficulty,
+               qb.total_score, qb.analysis_content,
+               COALESCE(ref_stats.ref_count, 0) AS reference_count,
+               qb.status, qb.del_flag,
+               qb.create_by, qb.create_user, qb.create_time, qb.update_by, qb.update_user, qb.update_time, qb.remark
+        FROM airp_question_base qb
+        LEFT JOIN (
+            SELECT r.question_id, COUNT(*) AS ref_count
+            FROM airp_homework_question_relation r
+            INNER JOIN airp_homework h ON r.homework_id = h.homework_id
+            WHERE h.del_flag = '0'
+            GROUP BY r.question_id
+        ) ref_stats ON qb.question_id = ref_stats.question_id
+        WHERE qb.question_id = #{questionId}
+    </select>
+
+    <update id="deleteQuestionById">
+        UPDATE airp_question_base SET del_flag = 2 WHERE question_id = #{questionId}
+    </update>
+
+    <update id="deleteQuestionByIds">
+        UPDATE airp_question_base SET del_flag = 2 
+        WHERE question_id IN
+        <foreach collection="questionIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <select id="selectRandomQuestions" resultMap="QuestionResult">
+        SELECT <include refid="columns"/>
+        FROM airp_question_base
+        WHERE del_flag = 0
+        <if test="categoryIds != null and categoryIds.size() > 0">
+            AND question_id IN (
+                SELECT question_id FROM airp_question_group_relation 
+                WHERE group_id IN
+                <foreach collection="categoryIds" item="categoryId" open="(" separator="," close=")">
+                    #{categoryId}
+                </foreach>
+            )
+        </if>
+        <if test="questionType != null and questionType != ''">
+            AND question_type = #{questionType}
+        </if>
+        ORDER BY RAND()
+        LIMIT #{count}
+    </select>
+
+    <select id="countQuestionsByType" resultType="com.airp.mapper.AirpQuestionBaseMapper$QuestionTypeCount">
+        SELECT 
+            question_type as questionType,
+            COUNT(*) as count
+        FROM airp_question_base
+        WHERE del_flag = 0
+        <if test="categoryIds != null and categoryIds.size() > 0">
+            AND question_id IN (
+                SELECT question_id FROM airp_question_group_relation 
+                WHERE group_id IN
+                <foreach collection="categoryIds" item="categoryId" open="(" separator="," close=")">
+                    #{categoryId}
+                </foreach>
+            )
+        </if>
+        GROUP BY question_type
+    </select>
+
+</mapper>
+

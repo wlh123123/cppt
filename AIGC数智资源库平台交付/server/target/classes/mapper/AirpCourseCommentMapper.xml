@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpCourseCommentMapper">
+
+    <select id="selectCommentList" resultType="com.airp.model.entity.course.AirpCourseComment">
+        SELECT
+            comment_id,
+            student_id,
+            course_id,
+            catalog_id,
+            resource_id,
+            homework_id,
+            content,
+            open_flag,
+            status,
+            del_flag,
+            root_id,
+            parent_id,
+            reply_to_id,
+            create_by,
+            create_user,
+            create_time,
+            update_by,
+            update_user,
+            update_time
+        FROM airp_course_comment
+        <where>
+            <if test="status != null and status != ''">
+                AND status = #{status}
+            </if>
+            <if test="delFlag != null and delFlag != ''">
+                AND del_flag = #{delFlag}
+            </if>
+            <if test="openFlag != null and openFlag != ''">
+                AND open_flag = #{openFlag}
+            </if>
+            <if test="courseId != null and courseId > 0">
+                AND course_id = #{courseId}
+            </if>
+            <if test="catalogId != null and catalogId > 0">
+                AND catalog_id = #{catalogId}
+            </if>
+            <if test="resourceId != null and resourceId > 0">
+                AND resource_id = #{resourceId}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+</mapper>
+
+
+

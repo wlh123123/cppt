@@ -1,0 +1,165 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpMessageReceiveMapper">
+
+    <resultMap id="MessageReceiveResult" type="com.airp.model.entity.message.AirpMessageReceive">
+        <id property="receiveId" column="receive_id"/>
+        <result property="messageId" column="message_id"/>
+        <result property="receiverId" column="receiver_id"/>
+        <result property="isRead" column="is_read"/>
+        <result property="readTime" column="read_time"/>
+        <result property="delFlag" column="receive_del_flag"/>
+        <result property="deleteTime" column="delete_time"/>
+        <result property="createTime" column="receive_create_time"/>
+        <result property="updateTime" column="receive_update_time"/>
+        <association property="message" javaType="com.airp.model.entity.message.AirpMessage">
+            <id property="messageId" column="message_id"/>
+            <result property="messageType" column="message_type"/>
+            <result property="messageTitle" column="message_title"/>
+            <result property="messageContent" column="message_content"/>
+            <result property="relationType" column="relation_type"/>
+            <result property="relationId" column="relation_id"/>
+            <result property="senderType" column="sender_type"/>
+            <result property="senderId" column="sender_id"/>
+            <result property="senderName" column="sender_name"/>
+            <result property="priority" column="priority"/>
+            <result property="expireTime" column="expire_time"/>
+            <result property="status" column="status"/>
+            <result property="delFlag" column="message_del_flag"/>
+            <result property="createBy" column="create_by"/>
+            <result property="createUser" column="create_user"/>
+            <result property="createTime" column="create_time"/>
+            <result property="updateBy" column="update_by"/>
+            <result property="updateUser" column="update_user"/>
+            <result property="updateTime" column="update_time"/>
+            <result property="remark" column="remark"/>
+        </association>
+    </resultMap>
+
+    <insert id="insertBatch" parameterType="java.util.List">
+        INSERT INTO airp_message_receive (
+            message_id,
+            receiver_id,
+            is_read,
+            read_time,
+            del_flag,
+            delete_time,
+            create_time,
+            update_time
+        )
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.messageId},
+                #{item.receiverId},
+                #{item.isRead},
+                #{item.readTime},
+                #{item.delFlag},
+                #{item.deleteTime},
+                #{item.createTime},
+                #{item.updateTime}
+            )
+        </foreach>
+    </insert>
+
+    <select id="selectUserMessages" resultMap="MessageReceiveResult">
+        SELECT
+            r.receive_id,
+            r.message_id,
+            r.receiver_id,
+            r.is_read,
+            r.read_time,
+            r.del_flag AS receive_del_flag,
+            r.delete_time,
+            r.create_time AS receive_create_time,
+            r.update_time AS receive_update_time,
+            m.message_type,
+            m.message_title,
+            m.message_content,
+            m.relation_type,
+            m.relation_id,
+            m.sender_type,
+            m.sender_id,
+            m.sender_name,
+            m.priority,
+            m.expire_time,
+            m.status,
+            m.del_flag AS message_del_flag,
+            m.create_by,
+            m.create_user,
+            m.create_time,
+            m.update_by,
+            m.update_user,
+            m.update_time,
+            m.remark
+        FROM airp_message_receive r
+        INNER JOIN airp_message m ON r.message_id = m.message_id
+        WHERE r.receiver_id = #{receiverId}
+          AND r.del_flag = '0'
+          AND m.del_flag = '0'
+        <if test="isRead != null">
+            AND r.is_read = #{isRead}
+        </if>
+        ORDER BY m.create_time DESC
+    </select>
+
+    <update id="updateReadStatus">
+        UPDATE airp_message_receive
+        SET is_read = #{isRead},
+            read_time = <choose>
+                <when test="isRead == 1">NOW()</when>
+                <otherwise>null</otherwise>
+            </choose>,
+            update_time = NOW()
+        WHERE del_flag = '0'
+          AND receive_id IN
+          <foreach collection="receiveIds" item="id" open="(" separator="," close=")">
+              #{id}
+          </foreach>
+    </update>
+
+    <update id="updateReadStatusByReceiver">
+        UPDATE airp_message_receive
+        SET is_read = #{isRead},
+            read_time = <choose>
+                <when test="isRead == 1">NOW()</when>
+                <otherwise>null</otherwise>
+            </choose>,
+            update_time = NOW()
+        WHERE del_flag = '0'
+          AND receiver_id = #{receiverId}
+    </update>
+
+    <update id="updateDeleteFlag">
+        UPDATE airp_message_receive
+        SET del_flag = #{delFlag},
+            delete_time = CASE WHEN #{delFlag} = '2' THEN NOW() ELSE delete_time END,
+            update_time = NOW()
+        WHERE del_flag = '0'
+          AND receive_id IN
+          <foreach collection="receiveIds" item="id" open="(" separator="," close=")">
+              #{id}
+          </foreach>
+    </update>
+
+    <update id="updateDeleteFlagByReceiver">
+        UPDATE airp_message_receive
+        SET del_flag = #{delFlag},
+            delete_time = CASE WHEN #{delFlag} = '2' THEN NOW() ELSE delete_time END,
+            update_time = NOW()
+        WHERE del_flag = '0'
+          AND receiver_id = #{receiverId}
+    </update>
+
+    <select id="countUnreadMessages" resultType="long">
+        SELECT COUNT(1)
+        FROM airp_message_receive r
+                 INNER JOIN airp_message m ON r.message_id = m.message_id
+        WHERE r.receiver_id = #{receiverId}
+          AND r.is_read = 0
+          AND r.del_flag = '0'
+          AND m.del_flag = '0'
+    </select>
+
+</mapper>
+

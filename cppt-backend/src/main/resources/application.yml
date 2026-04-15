@@ -31,6 +31,9 @@ cppt:
     cors-origins: "*"
   org:
     seed: true
+  demo:
+    seed:
+      enabled: false
   storage:
     type: minio
     minio:
@@ -58,3 +61,12 @@ cppt:
     downloadUrlBatchPath: ""
     extractedTextBatchPath: ""
     timeoutMs: 15000
+
+---
+spring:
+  profiles: demo
+
+cppt:
+  demo:
+    seed:
+      enabled: true

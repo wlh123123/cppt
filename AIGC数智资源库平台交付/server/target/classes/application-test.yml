@@ -1,0 +1,278 @@
+# 系统配置
+server:
+  port: 8090
+  servlet:
+    context-path: /
+  tomcat:
+    uri-encoding: UTF-8
+    accept-count: 1000
+    threads:
+      max: 800
+      min-spare: 100
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: info,health
+  endpoint:
+    health:
+      show-details: never
+  health:
+    db:
+      enabled: false
+    redis:
+      enabled: false
+    elasticsearch:
+      enabled: false
+
+logging:
+  level:
+    com.airp: debug
+    org.springframework: warn
+    com.alibaba.druid: debug
+    com.zaxxer.hikari: debug
+    org.springframework.jdbc: debug
+  config: classpath:logback-spring.xml
+
+#user:
+#  password:
+#    maxRetryCount: 5
+#    lockTime: 10
+
+# 防止XSS攻击
+#xss:
+#  enabled: false
+#  excludes: /system/notice
+#  urlPatterns: /system/*,/monitor/*,/tool/*
+
+# 文件上传配置
+upload:
+  path: /upload/resources
+  maxSize: 100MB
+  allowedTypes: pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,gif,mp4,avi,mov
+
+# 文件存储配置
+storage:
+  # 存储类型：obs(华为云OBS) 或 minio
+  type: minio
+  # 华为云OBS配置
+  obs:
+    endpoint: https://obs.cn-south-1.myhuaweicloud.com
+    accessKeyId: HPUA5AIX6P0KOTSKASSC
+    secretAccessKey: vCAaUir3oQxaKCdELpWfRcAkw3GcfllTsYjchmxp
+    bucketName: zhizhengqiao
+    region: cn-north-4
+    urlExpirationSeconds: 31536000  # URL有效期（秒），默认1年（365*24*60*60=31536000秒）
+  # MinIO配置
+  minio:
+    # endpoint: http://8.138.44.192:9000
+    endpoint: http://8.138.3.0:19000
+    accessKey: admin
+    secretKey: minio_L001
+    bucketName: zhizhengqiao
+    secure: false
+    # 超时配置（毫秒）
+    connectTimeout: 10000    # 连接超时10秒
+    readTimeout: 30000       # 读取超时30秒
+    writeTimeout: 30000      # 写入超时30秒
+    urlExpirationSeconds: 31536000  # URL有效期（秒），默认1年（365*24*60*60=31536000秒）
+
+# 签名验证配置
+signature:
+  enabled: false
+  appKeyHeader: X-App-Key
+  timestampHeader: X-Timestamp
+  nonceHeader: X-Nonce
+  signHeader: X-Sign
+  expireTime: 300000
+  nonceExpireTime: 300000
+
+spring:
+  redis:
+    host: localhost
+    port: 6379
+    database: 0
+    timeout: 10s
+    lettuce:
+      pool:
+        min-idle: 0
+        max-idle: 8
+        max-active: 8
+        max-wait: -1ms
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driverClassName: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://8.138.3.0:3306/zjq?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true
+    username: zjq
+    password: RbP6WeFnKha7dyAw
+    druid:
+      initialSize: 5
+      minIdle: 10
+      maxActive: 20
+      maxWait: 60000
+      connectTimeout: 30000
+      socketTimeout: 60000
+      timeBetweenEvictionRunsMillis: 60000
+      minEvictableIdleTimeMillis: 300000
+      maxEvictableIdleTimeMillis: 900000
+      validationQuery: SELECT 1 FROM DUAL
+      testWhileIdle: true
+      testOnBorrow: false
+      testOnReturn: false
+      connection-error-retry-attempts: 3
+      break-after-acquire-failure: true
+      validation-query-timeout: 10
+      fail-fast: true
+      fail-fast-timeout: 30
+      webStatFilter:
+        enabled: true
+      statViewServlet:
+        enabled: true
+        allow:
+        url-pattern: /druid/*
+        login-username: admin
+        login-password: 123456
+
+sa-token:
+  # SS0-相关配置
+  sso-client:
+    # SS0-Server端主机地址
+    server-url: https://aigc.zhijiaoqiao.cn/iedu-sso-api2
+    is-http: true
+    client: resourceLibrary
+  sign:
+    # API 接口调用秘钥
+    secret-key: zjq_r3oijv09uadskjfjlkj3l2jfljslkdjf
+  sso:
+    isHttp: true
+    server-url: https://aigc.zhijiaoqiao.cn
+    is-slo: true
+  token-name: Access-Token
+  # 关闭 Cookie 读写，仅使用 Header 方式传递 token
+  is-read-header: true
+  is-read-cookie: false
+  token-prefix: ""
+  timeout: 2592000
+  active-timeout: -1
+  is-concurrent: true
+  is-share: false
+  token-style: uuid
+  is-log: false
+  # 使用内存存储
+  # token-storage: redis
+
+token:
+  header: Access-Token
+  secret: abcdefghijklmnopqrstuvwxyz
+  expireTime: 30
+
+mybatis-plus:
+  typeAliasesPackage: com.airp.model.entity
+  mapperLocations: classpath:mapper/**/*Mapper.xml
+  configuration:
+    mapUnderscoreToCamelCase: true
+    cacheEnabled: true
+    lazyLoadingEnabled: true
+    aggressiveLazyLoading: false
+
+external:
+  org:
+    base-url: https://aigc.zhijiaoqiao.cn/iedu-user-api2
+    x-tenant-key: jxzy
+    saToken: INTERNAL_INTERNAL_TOKEN_123
+  sso:
+    enabled: true
+    base-url: https://aigc.zhijiaoqiao.cn/iedu-sso
+    validate-base-url: https://aigc.zhijiaoqiao.cn/iedu-sso-api2
+    validate-path: /sso/doLoginByTicket
+    tenant-code: jxzy
+    client: resourceLibrary
+  # 智能体API配置
+  agent:
+    # FastGPT基础聊天接口地址
+    base-chat-url: https://aigc.zhijiaoqiao.cn/zjqAI/api/v1/chat/completions
+    # 知识库文件上传接口地址
+    base-collection-url: https://aigc.zhijiaoqiao.cn/zjqAI/api/core/dataset/collection/create/localFile
+    # 资料检索密钥
+    material-search-token: fastgpt-tNedTw6QtDjJe13eOjT0fTRam5oJ46l5pes9LwDiRqn2XqOZIjHHx
+    # 填空题批改密钥
+    fill-blank-grading-token: fastgpt-eu63MQVMyMvICHivT8DdSmwA2os5ETV5RVlQa2sAYpXSriEOyU5NLoe4UltVa
+    # 问答题批改密钥
+    qa-grading-token: fastgpt-hgEmAxNjU1fmujAydD9WQ2J0F4McDkn52shtFrcvMylNxBifPGnYcx0mVRLJ
+    # 题目生成密钥
+    generate-question-token: fastgpt-wEnVMN2wHRaCt99J7JRJbIrdACNdS6QqFcS9yYaoVj0Qtd1twq4Ua0Qh4uS
+    # 题目修改密钥
+    modify-question-token: fastgpt-tVTFuJFusG6hFUS1eDo2V8PTckvFzAlb8GtYUOBzIJGDs9oakbDCR
+    # 超时配置（毫秒）- 默认10分钟
+    timeout: 600000
+    connection-timeout: 600000
+    read-timeout: 600000
+  # 知识库API配置
+  knowledge-base:
+    # 知识库上传文件完整URL
+    upload-url: https://aigc.zhijiaoqiao.cn/zjqAI/api/core/dataset/collection/create/localFile
+    # 授权Token
+    auth-token: fastgpt-yjnUkOYaEa8wREZgiMgzgI0jt4PD0iqR9UJZDBrn7ZO7LQJkoDwdmQftkI7AGgw
+    # 默认知识库ID
+    default-dataset-id: 68db8f2b6b94560e3188fa22
+    # 数据处理方式 (chunk: 按文本长度分割, qa: 问答对提取)
+    training-type: chunk
+    # 分块大小
+    chunk-size: 512
+    # 连接超时时间（毫秒）
+    connection-timeout: 600000
+    # 读取超时时间（毫秒）
+    read-timeout: 600000
+
+# 任务配置
+task:
+  # 知识库同步任务
+  knowledge-sync:
+    # 是否启用定时任务
+    enabled: true
+    # 定时任务cron表达式（测试环境每5分钟执行一次）
+    cron: "0 */5 * * * ?"
+    # 每批处理的数量
+    batch-size: 100
+    # 线程池大小
+    thread-pool-size: 10
+    # 最大重试次数
+    max-retry: 3
+    # 重试间隔（毫秒）
+    retry-interval: 60000
+    # 临时文件目录
+    temp-dir: ${java.io.tmpdir}/knowledge-sync
+    # 是否自动清理临时文件
+    auto-clean: true
+    # 清理临时文件的间隔（毫秒，默认1小时）
+    clean-interval: 3600000
+    # 单个文件处理超时时间（毫秒，默认5分钟）
+    file-timeout: 300000
+
+# AIRP系统配置
+airp:
+  # 文件上传与预览配置
+  file:
+    # 上传文件配置
+    upload:
+      # 断点续传配置
+      resumable:
+        # 临时目录配置（存储分片文件的基础临时目录）
+        # 使用应用程序运行目录下的 tmp 目录，Windows 和 Linux 通用
+        # 代码会自动在此目录下创建 resumable-upload 子目录
+        temp-dir: ${user.dir}/tmp
+        # 或者使用系统临时目录：
+        # temp-dir: ${java.io.tmpdir}
+        # 或者直接指定绝对路径：
+        # temp-dir: /data/tmp  (Linux)
+        # temp-dir: D:/tmp     (Windows)
+        # 实际存储路径会是: {temp-dir}/resumable-upload/{fileHash}/
+        # 定时任务调度配置
+        scheduler:
+          # 是否启用定时任务
+          enabled: true
+          # 定时任务cron表达式（默认每1分钟执行一次）
+          cron: "0 */1 * * * ?"
+          # 每批处理的任务数量
+          batch-size: 10

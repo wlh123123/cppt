@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpEvalSubmissionMapper">
+
+    <resultMap id="EvalSubmissionResultMap" type="com.airp.model.entity.evaluate.AirpEvalSubmission">
+        <id property="submissionId" column="submission_id"/>
+        <result property="studentId" column="student_id"/>
+        <result property="homeworkId" column="homework_id"/>
+        <result property="courseId" column="course_id"/>
+        <result property="catalogId" column="catalog_id"/>
+        <result property="attemptNumber" column="attempt_number"/>
+        <result property="startTime" column="start_time"/>
+        <result property="endTime" column="end_time"/>
+        <result property="submitTime" column="submit_time"/>
+        <result property="timeUsed" column="time_used"/>
+        <result property="totalScore" column="total_score"/>
+        <result property="objectiveScore" column="objective_score"/>
+        <result property="subjectiveScore" column="subjective_score"/>
+        <result property="submissionStatus" column="submission_status"/>
+        <result property="reviewMode" column="review_mode"/>
+        <result property="reviewStatus" column="review_status"/>
+        <result property="gradedQuestionCount" column="graded_question_count"/>
+        <result property="totalQuestionCount" column="total_question_count"/>
+        <result property="reviewTime" column="review_time"/>
+        <result property="reviewBy" column="review_by"/>
+        <result property="reviewUser" column="review_user"/>
+        <result property="teacherComment" column="teacher_comment"/>
+        <result property="homeworkSnapshot" column="homework_snapshot"/>
+        <result property="latestSyncTime" column="latest_sync_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createUser" column="create_user"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateUser" column="update_user"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <select id="selectMaxAttempt" resultType="java.lang.Integer">
+        SELECT COALESCE(MAX(attempt_number), 0)
+        FROM airp_eval_submission
+        WHERE course_id = #{courseId}
+          AND homework_id = #{homeworkId}
+          AND catalog_id = #{catalogId}
+          AND student_id = #{studentId}
+    </select>
+
+    <select id="selectByIdAndStudent" resultMap="EvalSubmissionResultMap">
+        SELECT *
+        FROM airp_eval_submission
+        WHERE submission_id = #{submissionId}
+          AND student_id = #{studentId}
+        LIMIT 1
+    </select>
+
+    <!-- 查询按人批阅列表（学生及其提交记录） -->
+    <select id="selectStudentReviewList" resultType="java.util.HashMap">
+        SELECT
+            r.student_id AS studentId,
+            s.name AS studentName,
+            sub.submission_id AS submissionId,
+            sub.attempt_number AS attemptNumber,
+            sub.total_score AS score,
+            sub.review_status_int AS reviewStatus,
+            sub.has_answers AS hasAnswers,
+            sub.submit_time AS lastSubmitTime,
+            sub.review_time AS reviewTime,
+            sub.homework_id AS homeworkId
+        FROM (
+            SELECT DISTINCT
+                course_id,
+                student_id,
+                MIN(group_id) AS group_id
+            FROM airp_course_student_group_relation
+            WHERE course_id = #{courseId}
+            <if test="groupId != null and groupId != 0">
+                AND group_id = #{groupId}
+            </if>
+            <if test="groupIds != null and groupIds.size() > 0">
+                AND group_id IN
+                <foreach collection="groupIds" item="gid" open="(" separator="," close=")">
+                    #{gid}
+                </foreach>
+            </if>
+            GROUP BY course_id, student_id
+        ) r
+        LEFT JOIN airp_org_student s ON s.user_id = r.student_id
+        LEFT JOIN (
+            SELECT
+                es1.student_id,
+                es1.submission_id,
+                es1.attempt_number,
+                es1.total_score,
+                es1.homework_id,
+                CAST(es1.review_status AS SIGNED) AS review_status_int,
+                CASE WHEN EXISTS (
+                    SELECT 1
+                    FROM airp_eval_answer a
+                    WHERE a.submission_id = es1.submission_id
+                ) THEN 1 ELSE 0 END AS has_answers,
+                es1.submit_time,
+                es1.review_time,
+                es1.submission_status
+            FROM airp_eval_submission es1
+            INNER JOIN (
+                SELECT
+                    student_id,
+                    homework_id,
+                    MAX(CONCAT(COALESCE(submit_time, '1970-01-01'), '-', attempt_number)) AS max_key
+                FROM airp_eval_submission
+                WHERE course_id = #{courseId}
+                <if test="homeworkIds != null and homeworkIds.size() > 0">
+                    AND homework_id IN
+                    <foreach collection="homeworkIds" item="hwId" open="(" separator="," close=")">
+                        #{hwId}
+                    </foreach>
+                </if>
+                <if test="catalogId != null">
+                  AND catalog_id = #{catalogId}
+                </if>
+                <if test="submissionStatus != null">
+                    AND submission_status = #{submissionStatus}
+                </if>
+                <if test="reviewStatusList != null and reviewStatusList.size() > 0">
+                    AND review_status IN
+                    <foreach collection="reviewStatusList" item="st" open="(" separator="," close=")">
+                        #{st}
+                    </foreach>
+                </if>
+                GROUP BY student_id, homework_id
+            ) es2 ON es1.student_id = es2.student_id
+                AND es1.homework_id = es2.homework_id
+                AND CONCAT(COALESCE(es1.submit_time, '1970-01-01'), '-', es1.attempt_number) = es2.max_key
+            WHERE es1.course_id = #{courseId}
+            <if test="homeworkIds != null and homeworkIds.size() > 0">
+                AND es1.homework_id IN
+                <foreach collection="homeworkIds" item="hwId" open="(" separator="," close=")">
+                    #{hwId}
+                </foreach>
+            </if>
+            <if test="catalogId != null">
+              AND es1.catalog_id = #{catalogId}
+            </if>
+            <if test="submissionStatus != null">
+                AND es1.submission_status = #{submissionStatus}
+            </if>
+            <if test="reviewStatusList != null and reviewStatusList.size() > 0">
+                AND es1.review_status IN
+                <foreach collection="reviewStatusList" item="st" open="(" separator="," close=")">
+                    #{st}
+                </foreach>
+            </if>
+        ) sub ON sub.student_id = r.student_id
+        WHERE 1=1
+        <if test="keyword != null and keyword != ''">
+            AND (s.name LIKE CONCAT('%', #{keyword}, '%') OR s.username LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+    </select>
+
+    <!-- 统计按人批阅摘要信息 -->
+    <select id="selectStudentReviewSummary" resultType="java.util.HashMap">
+        SELECT
+            COUNT(DISTINCT r.student_id) AS totalStudents,
+            COUNT(DISTINCT CASE WHEN sub.submission_id IS NOT NULL AND sub.submission_status = 2 THEN r.student_id END) AS submittedCount
+        FROM airp_course_student_group_relation r
+        LEFT JOIN airp_org_student s ON s.user_id = r.student_id
+        LEFT JOIN (
+            SELECT
+                es1.student_id,
+                es1.submission_id,
+                es1.submission_status
+            FROM airp_eval_submission es1
+            INNER JOIN (
+                SELECT
+                    student_id,
+                    MAX(CONCAT(COALESCE(submit_time, '1970-01-01'), '-', attempt_number)) AS max_key
+                FROM airp_eval_submission
+                WHERE homework_id = #{homeworkId}
+                  AND course_id = #{courseId}
+                <if test="catalogId != null">
+                  AND catalog_id = #{catalogId}
+                </if>
+                GROUP BY student_id
+            ) es2 ON es1.student_id = es2.student_id
+                AND CONCAT(COALESCE(es1.submit_time, '1970-01-01'), '-', es1.attempt_number) = es2.max_key
+            WHERE es1.homework_id = #{homeworkId}
+              AND es1.course_id = #{courseId}
+            <if test="catalogId != null">
+              AND es1.catalog_id = #{catalogId}
+            </if>
+        ) sub ON sub.student_id = r.student_id
+        WHERE r.course_id = #{courseId}
+        <if test="groupId != null and groupId != 0">
+            AND r.group_id = #{groupId}
+        </if>
+        <if test="groupIds != null and groupIds.size() > 0">
+            AND r.group_id IN
+            <foreach collection="groupIds" item="gid" open="(" separator="," close=")">
+                #{gid}
+            </foreach>
+        </if>
+    </select>
+
+    <!-- 根据课程ID和学生ID列表删除提交记录 -->
+    <delete id="deleteByCourseIdAndStudentIds">
+        DELETE FROM airp_eval_submission
+        WHERE course_id = #{courseId}
+          AND student_id IN
+        <foreach collection="studentIds" item="studentId" open="(" separator="," close=")">
+            #{studentId}
+        </foreach>
+    </delete>
+
+    <!-- 根据课程ID、目录ID和作业ID列表删除提交记录 -->
+    <delete id="deleteByCourseIdAndCatalogIdAndHomeworkIds">
+        DELETE FROM airp_eval_submission
+        WHERE course_id = #{courseId}
+          AND catalog_id = #{catalogId}
+          AND homework_id IN
+        <foreach collection="homeworkIds" item="homeworkId" open="(" separator="," close=")">
+            #{homeworkId}
+        </foreach>
+    </delete>
+
+</mapper>
+
+
+

@@ -1,0 +1,292 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpCourseCatalogHomeworkMapper">
+
+  <resultMap id="BaseResultMap" type="com.airp.model.entity.course.AirpCourseCatalogHomework">
+    <id column="id" property="id" />
+    <result column="catalog_id" property="catalogId" />
+    <result column="homework_id" property="homeworkId" />
+    <result column="is_required" property="isRequired" />
+    <result column="knowledge_point" property="knowledgePoint" />
+    <result column="group_ids" property="groupIds" />
+    <result column="sort_order" property="sortOrder" />
+    <result column="create_by" property="createBy" />
+    <result column="create_user" property="createUser" />
+    <result column="create_time" property="createTime" />
+    <result column="update_by" property="updateBy" />
+    <result column="update_user" property="updateUser" />
+    <result column="update_time" property="updateTime" />
+    <result column="remark" property="remark" />
+  </resultMap>
+
+  <sql id="Base_Column_List">
+    id, catalog_id, homework_id, is_required, knowledge_point, group_ids, sort_order, create_by, create_user, create_time, update_by, update_user, update_time, remark
+  </sql>
+
+  <!-- 查询目录下的作业（联表作业与题目统计，包含分组信息） -->
+  <select id="selectHomeworksByCatalogId" resultType="map">
+    SELECT
+      ch.id AS relationId,
+      ch.catalog_id AS catalogId,
+      ch.homework_id AS homeworkId,
+      ch.is_required AS isRequired,
+      ch.knowledge_point AS knowledgePoint,
+      ch.group_ids AS groupIds,
+      ch.sort_order AS sortOrder,
+      h.homework_title AS homeworkTitle,
+      COALESCE(q.count_num, 0) AS questionCount,
+      COALESCE(q.total_score, 0) AS totalScore,
+      CASE 
+        WHEN ch.group_ids IS NULL OR ch.group_ids = '' OR ch.group_ids = '[]' THEN JSON_ARRAY()
+        WHEN JSON_CONTAINS(CAST(ch.group_ids AS JSON), '-1') THEN 
+          COALESCE(
+            JSON_MERGE_PRESERVE(
+              JSON_ARRAY(JSON_OBJECT('id', -1, 'name', '全部学生')),
+              COALESCE(
+                JSON_ARRAYAGG(
+                  CASE 
+                    WHEN g.id IS NOT NULL THEN JSON_OBJECT('id', g.id, 'name', g.group_name)
+                    ELSE NULL
+                  END
+                ),
+                JSON_ARRAY()
+              )
+            ),
+            JSON_ARRAY(JSON_OBJECT('id', -1, 'name', '全部学生'))
+          )
+        ELSE COALESCE(
+          JSON_ARRAYAGG(
+            JSON_OBJECT(
+              'id', g.id,
+              'name', g.group_name
+            )
+          ),
+          JSON_ARRAY()
+        )
+      END AS `groups`
+    FROM airp_course_catalog_homework ch
+    JOIN airp_homework h ON h.homework_id = ch.homework_id AND (h.del_flag IS NULL OR h.del_flag = '0')
+    LEFT JOIN (
+      SELECT homework_id, COUNT(*) AS count_num, SUM(homework_score) AS total_score
+      FROM airp_homework_question_relation
+      GROUP BY homework_id
+    ) q ON q.homework_id = ch.homework_id
+    LEFT JOIN airp_course_student_group g ON 
+      ch.group_ids IS NOT NULL 
+      AND ch.group_ids != '' 
+      AND ch.group_ids != '[]'
+      AND JSON_CONTAINS(CAST(ch.group_ids AS JSON), CAST(g.id AS CHAR(50)))
+      AND (g.del_flag IS NULL OR g.del_flag = '0')
+    WHERE ch.catalog_id = #{catalogId}
+    GROUP BY ch.id, ch.catalog_id, ch.homework_id, ch.is_required, ch.knowledge_point, ch.group_ids, ch.sort_order, h.homework_title, q.count_num, q.total_score
+    ORDER BY ch.sort_order ASC, ch.id ASC
+  </select>
+
+  <insert id="insertBatch">
+    INSERT INTO airp_course_catalog_homework(
+      catalog_id, homework_id, is_required, knowledge_point, group_ids, sort_order, create_by, create_user, create_time, update_by, update_user, update_time, remark
+    ) VALUES
+    <foreach collection="list" item="item" separator=",">
+      (#{item.catalogId}, #{item.homeworkId}, #{item.isRequired}, 
+       #{item.knowledgePoint}, 
+       #{item.groupIds}, 
+       #{item.sortOrder},
+       #{item.createBy}, #{item.createUser}, NOW(), #{item.updateBy}, #{item.updateUser}, NOW(), #{item.remark})
+    </foreach>
+    ON DUPLICATE KEY UPDATE
+      is_required = VALUES(is_required),
+      knowledge_point = VALUES(knowledge_point),
+      group_ids = VALUES(group_ids),
+      sort_order = VALUES(sort_order),
+      update_by = VALUES(update_by),
+      update_user = VALUES(update_user),
+      update_time = NOW(),
+      remark = VALUES(remark)
+  </insert>
+
+  <delete id="deleteByCatalogIdAndHomeworkIds">
+    DELETE FROM airp_course_catalog_homework
+    WHERE catalog_id = #{catalogId}
+      AND homework_id IN
+      <foreach collection="homeworkIds" item="hid" open="(" separator="," close=")">#{hid}</foreach>
+  </delete>
+
+  <update id="updateHomeworkSetting">
+    UPDATE airp_course_catalog_homework
+    SET
+      <if test="isRequired != null">is_required = #{isRequired},</if>
+      <if test="knowledgePoint != null">knowledge_point = #{knowledgePoint},</if>
+      <if test="groupIds != null">group_ids = #{groupIds},</if>
+      update_by = #{updateBy},
+      update_user = #{updateUser},
+      update_time = NOW()
+    WHERE id = #{id}
+  </update>
+
+  <select id="selectRelationIdByCatalogIdAndHomeworkId" resultType="long">
+    SELECT id
+    FROM airp_course_catalog_homework
+    WHERE catalog_id = #{catalogId}
+      AND homework_id = #{homeworkId}
+    LIMIT 1
+  </select>
+
+
+  <!-- 根据作业ID查询引用该作业的课程信息 -->
+  <select id="selectCatalogsByHomeworkId" resultType="map">
+    SELECT DISTINCT
+      cb.course_id AS courseId,
+      cb.course_name AS courseName,
+      cb.course_category_id AS courseCategoryId,
+      COALESCE(cg.group_name, cb.course_category) AS courseCategory,
+      cb.subject_category AS subjectCategory,
+      cb.course_cover AS courseCover,
+      cb.course_status AS courseStatus,
+      cb.public_setting AS publicSetting,
+      cb.resource_permission AS resourcePermission,
+      cb.description AS description,
+      cb.status AS status,
+      cb.create_by AS createBy,
+      cb.create_user AS createUser,
+      cb.create_time AS createTime,
+      cb.update_by AS updateBy,
+      cb.update_user AS updateUser,
+      cb.update_time AS updateTime,
+      cb.remark AS remark
+    FROM airp_course_catalog_homework ch
+    LEFT JOIN airp_course_catalog c ON c.id = ch.catalog_id
+    LEFT JOIN airp_course_base cb ON cb.course_id = c.course_id
+    LEFT JOIN airp_course_group cg ON cb.course_category_id = cg.group_id AND cg.del_flag = '0'
+    WHERE ch.homework_id = #{homeworkId}
+      AND c.id IS NOT NULL
+      AND cb.course_id IS NOT NULL
+    ORDER BY cb.create_time DESC
+  </select>
+
+  <!-- 根据课程ID查询所有目录作业关联 -->
+  <select id="selectByCourseId" parameterType="long" resultMap="BaseResultMap">
+    SELECT 
+      ch.id, ch.catalog_id, ch.homework_id, ch.is_required, ch.knowledge_point, ch.group_ids, ch.sort_order,
+      ch.create_by, ch.create_user, ch.create_time, ch.update_by, ch.update_user, ch.update_time, ch.remark
+    FROM airp_course_catalog_homework ch
+    INNER JOIN airp_course_catalog cc ON cc.id = ch.catalog_id AND cc.status = '0'
+    WHERE cc.course_id = #{courseId}
+    ORDER BY ch.catalog_id, ch.sort_order, ch.id
+  </select>
+
+  <!-- 查询课程作业概览列表 -->
+  <select id="selectHomeworkOverview" resultType="java.util.HashMap">
+    SELECT
+      h.homework_id AS homeworkId,
+      h.homework_title AS homeworkTitle,
+      ch.catalog_id AS catalogId,
+      cc.name AS catalogName,
+      h.start_time AS startTime,
+      h.end_time AS endTime,
+      COALESCE(stat.submitted_count, 0) AS submittedCount,
+      COALESCE(student_stat.total_students, 0) AS totalCount,
+      stat.last_submit_time AS lastSubmitTime,
+      stat.review_status AS reviewStatus,
+      stat.review_time AS reviewTime
+    FROM airp_course_catalog_homework ch
+    INNER JOIN airp_course_catalog cc ON cc.id = ch.catalog_id AND cc.status = '0'
+    INNER JOIN airp_homework h ON h.homework_id = ch.homework_id AND (h.del_flag IS NULL OR h.del_flag = '0')
+    LEFT JOIN (
+      SELECT
+        es.homework_id,
+        es.catalog_id,
+        -- submitted_count：统计"已经提交过"的学生数量，包含 submission_status=2(已提交)、3(已批阅)
+        COUNT(DISTINCT CASE WHEN es.submission_status IN (2, 3) THEN es.student_id END) AS submitted_count,
+        MAX(es.submit_time) AS last_submit_time,
+        MAX(CASE WHEN es.review_status IS NOT NULL THEN es.review_status END) AS review_status,
+        MAX(es.review_time) AS review_time
+      FROM airp_eval_submission es
+      WHERE es.course_id = #{courseId}
+      <if test="catalogId != null">
+        AND es.catalog_id = #{catalogId}
+      </if>
+      GROUP BY es.homework_id, es.catalog_id
+    ) stat ON stat.homework_id = h.homework_id AND stat.catalog_id = ch.catalog_id
+    LEFT JOIN (
+      SELECT
+        r.course_id,
+        COUNT(DISTINCT r.student_id) AS total_students
+      FROM airp_course_student_group_relation r
+      WHERE r.course_id = #{courseId}
+      <if test="groupId != null and groupId != 0">
+        AND r.group_id = #{groupId}
+      </if>
+      GROUP BY r.course_id
+    ) student_stat ON student_stat.course_id = cc.course_id
+    WHERE cc.course_id = #{courseId}
+    <if test="catalogId != null">
+      AND ch.catalog_id = #{catalogId}
+    </if>
+    <if test="keyword != null and keyword != ''">
+      AND h.homework_title LIKE CONCAT('%', #{keyword}, '%')
+    </if>
+    <if test="status != null and status != ''">
+      <choose>
+        <when test="status == 'not_started'">
+          AND (h.start_time IS NULL OR h.start_time > NOW())
+        </when>
+        <when test="status == 'in_progress'">
+          AND h.start_time IS NOT NULL AND h.start_time &lt;= NOW() AND (h.end_time IS NULL OR h.end_time > NOW())
+        </when>
+        <when test="status == 'ended'">
+          AND h.end_time IS NOT NULL AND h.end_time &lt;= NOW()
+        </when>
+      </choose>
+    </if>
+    <if test="reviewStatus != null">
+      AND (stat.review_status = #{reviewStatus} OR (stat.review_status IS NULL AND #{reviewStatus} = 0))
+    </if>
+    ORDER BY h.start_time DESC, h.homework_id DESC
+  </select>
+
+  <!-- 批量更新作业排序 -->
+  <update id="updateSortOrderBatch">
+    UPDATE airp_course_catalog_homework
+    SET sort_order = CASE id
+      <foreach collection="relationIds" item="relationId" index="index">
+        WHEN #{relationId} THEN #{index}
+      </foreach>
+    END,
+    update_by = #{updateBy},
+    update_user = #{updateUser},
+    update_time = NOW()
+    WHERE catalog_id = #{catalogId}
+      AND id IN
+      <foreach collection="relationIds" item="relationId" open="(" separator="," close=")">
+        #{relationId}
+      </foreach>
+  </update>
+
+  <!-- 验证关联ID是否属于指定目录 -->
+  <select id="countByCatalogIdAndRelationIds" resultType="int">
+    SELECT COUNT(*)
+    FROM airp_course_catalog_homework
+    WHERE catalog_id = #{catalogId}
+      AND id IN
+      <foreach collection="relationIds" item="relationId" open="(" separator="," close=")">
+        #{relationId}
+      </foreach>
+  </select>
+
+  <select id="countReferencesByHomeworkId" resultType="int">
+    SELECT COUNT(1)
+    FROM airp_course_catalog_homework
+    WHERE homework_id = #{homeworkId}
+  </select>
+
+  <!-- 根据目录ID批量删除目录-作业关联 -->
+  <delete id="deleteByCatalogIds">
+    DELETE FROM airp_course_catalog_homework
+    WHERE catalog_id IN
+    <foreach collection="catalogIds" item="cid" open="(" separator="," close=")">
+      #{cid}
+    </foreach>
+  </delete>
+
+</mapper>
+

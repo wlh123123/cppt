@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpQuestionChoiceScoringMapper">
+
+    <resultMap id="ChoiceScoringResult" type="com.airp.model.entity.evaluate.AirpQuestionChoiceScoring">
+        <id property="scoringId" column="scoring_id"/>
+        <result property="questionId" column="question_id"/>
+        <result property="scoringMode" column="scoring_mode"/>
+        <result property="partialCreditPercentage" column="partial_credit_percentage"/>
+    </resultMap>
+
+    <select id="selectByQuestionId" resultMap="ChoiceScoringResult">
+        SELECT * FROM airp_question_choice_scoring WHERE question_id = #{questionId}
+    </select>
+
+    <delete id="deleteByQuestionId">
+        DELETE FROM airp_question_choice_scoring WHERE question_id = #{questionId}
+    </delete>
+
+</mapper>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

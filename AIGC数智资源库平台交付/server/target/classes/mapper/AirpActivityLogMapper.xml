@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpActivityLogMapper">
+
+  <resultMap id="ActivityLogResult" type="com.airp.model.entity.AirpActivityLog">
+    <result property="id" column="id" />
+    <result property="userId" column="user_id" />
+    <result property="userName" column="user_name" />
+    <result property="action" column="action" />
+    <result property="targetType" column="target_type" />
+    <result property="targetId" column="target_id" />
+    <result property="title" column="title" />
+    <result property="detail" column="detail" />
+    <result property="resourceLibraryType" column="resource_library_type" />
+    <result property="ip" column="ip" />
+    <result property="userAgent" column="user_agent" />
+    <result property="createTime" column="create_time" />
+  </resultMap>
+
+  <insert id="insert" parameterType="com.airp.model.entity.AirpActivityLog" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO airp_activity_log (
+      user_id, user_name, action, target_type, target_id, title, detail, resource_library_type, ip, user_agent, create_time
+    ) VALUES (
+      #{userId}, #{userName}, #{action}, #{targetType}, #{targetId}, #{title}, #{detail}, #{resourceLibraryType}, #{ip}, #{userAgent}, NOW()
+    )
+  </insert>
+
+  <select id="selectRecent" parameterType="java.util.Map" resultType="java.util.Map">
+    SELECT a.id,
+           /* 若为审核通过/拒绝，优先使用资源名称；否则沿用原 title */
+           CASE WHEN a.action IN ('RESOURCE_APPROVE','RESOURCE_REJECT') AND r.resource_name IS NOT NULL AND r.resource_name != ''
+                THEN r.resource_name
+                ELSE a.title
+           END AS title,
+           a.action,
+           a.user_name AS userName,
+           a.create_time AS modifyTime,
+           a.detail
+    FROM airp_activity_log a
+    LEFT JOIN airp_resource r ON (a.target_type = 'RESOURCE' AND a.target_id = r.resource_id)
+    <where>
+      <if test="scope == 'mine' and userId != null">
+        a.user_id = #{userId}
+      </if>
+    </where>
+    ORDER BY a.create_time DESC
+    LIMIT #{limit}
+  </select>
+
+</mapper>
+
+

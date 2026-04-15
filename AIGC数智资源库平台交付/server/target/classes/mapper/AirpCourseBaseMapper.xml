@@ -1,0 +1,894 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpCourseBaseMapper">
+    
+    <resultMap type="AirpCourseBase" id="AirpCourseBaseResult">
+        <result property="courseId"    column="course_id"    />
+        <result property="courseName"    column="course_name"    />
+        <result property="courseCategoryId"    column="course_category_id"    />
+        <result property="courseType"    column="course_type"    />
+        <result property="courseCategory"    column="course_category"    />
+        <result property="subjectCategory"    column="subject_category"    />
+        <result property="courseCover"    column="course_cover"    />
+        <result property="promoVideo"    column="promo_video"    />
+        <result property="startDate"    column="start_date"    />
+        <result property="endDate"    column="end_date"    />
+        <result property="creditSetting"    column="credit_setting"    />
+        <result property="creditHoursSetting"    column="credit_hours_setting"    />
+        <result property="studentCount"    column="student_count"    />
+        <result property="courseStatus"    column="course_status"    />
+        <result property="publicSetting"    column="public_setting"    />
+        <result property="resourcePermission"    column="resource_permission"    />
+        <result property="allowViewAfterEnd"    column="allow_view_after_end"    />
+        <result property="allowReference"    column="allow_reference"    />
+        <result property="publishStatus"    column="publish_status"    />
+        <result property="sourceCourseId"    column="source_course_id"    />
+        <result property="description"    column="description"    />
+        <result property="courseOverview"    column="course_overview"    />
+        <result property="courseKeywords"    column="course_keywords"    />
+        <result property="teachingObjectives"    column="teaching_objectives"    />
+        <result property="prerequisiteKnowledge"    column="prerequisite_knowledge"    />
+        <result property="summaryReferences"    column="summary_references"    />
+        <result property="status"    column="status"    />
+        <result property="delFlag"    column="del_flag"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createUser"  column="create_user"  />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateUser"  column="update_user"  />
+        <result property="updateTime"    column="update_time"    />
+        <result property="remark"    column="remark"    />
+        <result property="homeworkSubmitCount"    column="homework_submit_count"    />
+    </resultMap>
+
+    <sql id="selectAirpCourseBaseVo">
+        SELECT
+            cb.course_id,
+            cb.course_name,
+            cb.course_category_id,
+            cb.course_type,
+            COALESCE(cg.group_name, cb.course_category) AS course_category,
+            cb.subject_category,
+            cb.course_cover,
+            cb.promo_video,
+            cb.start_date,
+            cb.end_date,
+            cb.credit_setting,
+            cb.credit_hours_setting,
+            cb.student_count,
+            cb.course_status,
+            cb.public_setting,
+            cb.resource_permission,
+            cb.allow_view_after_end,
+            cb.allow_reference,
+            cb.publish_status,
+            cb.source_course_id,
+            cb.description,
+            cb.course_overview,
+            cb.course_keywords,
+            cb.teaching_objectives,
+            cb.prerequisite_knowledge,
+            cb.summary_references,
+            cb.status,
+            cb.del_flag,
+            cb.create_by,
+            cb.create_user,
+            cb.create_time,
+            cb.update_by,
+            cb.update_user,
+            cb.update_time,
+            cb.remark
+        FROM airp_course_base cb
+        LEFT JOIN airp_course_group cg ON cb.course_category_id = cg.group_id AND cg.del_flag = '0'
+    </sql>
+
+    <!-- 带作业提交人数统计的 SQL 片段 -->
+    <sql id="selectAirpCourseBaseVoWithHomeworkSubmitCount">
+        SELECT
+            cb.course_id,
+            cb.course_name,
+            cb.course_category_id,
+            cb.course_type,
+            COALESCE(cg.group_name, cb.course_category) AS course_category,
+            cb.subject_category,
+            cb.course_cover,
+            cb.promo_video,
+            cb.start_date,
+            cb.end_date,
+            cb.credit_setting,
+            cb.credit_hours_setting,
+            cb.student_count,
+            cb.course_status,
+            cb.public_setting,
+            cb.resource_permission,
+            cb.allow_view_after_end,
+            cb.allow_reference,
+            cb.publish_status,
+            cb.source_course_id,
+            cb.description,
+            cb.course_overview,
+            cb.course_keywords,
+            cb.teaching_objectives,
+            cb.prerequisite_knowledge,
+            cb.summary_references,
+            cb.status,
+            cb.del_flag,
+            cb.create_by,
+            cb.create_user,
+            cb.create_time,
+            cb.update_by,
+            cb.update_user,
+            cb.update_time,
+            cb.remark,
+            -- 作业提交人数统计（去重学生数）
+            COALESCE((
+                SELECT COUNT(DISTINCT es.student_id)
+                FROM airp_eval_submission es
+                WHERE es.course_id = cb.course_id
+                  AND es.submission_status = 2
+            ), 0) AS homework_submit_count
+        FROM airp_course_base cb
+        LEFT JOIN airp_course_group cg ON cb.course_category_id = cg.group_id AND cg.del_flag = '0'
+    </sql>
+
+    <select id="selectAirpCourseBaseListWithFilters" resultMap="AirpCourseBaseResult">
+        <include refid="selectAirpCourseBaseVo"/>
+        <where>
+            cb.del_flag = '0'
+            <if test="query.courseName != null and query.courseName != ''"> and cb.course_name like concat('%', #{query.courseName}, '%')</if>
+            <if test="query.courseCategory != null  and query.courseCategory != ''"> and (cb.course_category = #{query.courseCategory} or cg.group_name = #{query.courseCategory})</if>
+            <if test="query.subjectCategory != null  and query.subjectCategory != ''"> and cb.subject_category = #{query.subjectCategory}</if>
+            <if test="query.courseType != null  and query.courseType != ''"> and cb.course_type = #{query.courseType}</if>
+            <if test="query.publicSetting != null  and query.publicSetting != ''"> and cb.public_setting = #{query.publicSetting}</if>
+            <if test="query.resourcePermission != null  and query.resourcePermission != ''"> and cb.resource_permission = #{query.resourcePermission}</if>
+            <if test="query.status != null  and query.status != ''"> and cb.status = #{query.status}</if>
+            <if test="query.delFlag != null  and query.delFlag != ''"> and cb.del_flag = #{query.delFlag}</if>
+            <if test="categoryIds != null and categoryIds.length > 0">
+                and cb.course_category_id in
+                <foreach item="categoryId" collection="categoryIds" open="(" separator="," close=")">
+                    #{categoryId}
+                </foreach>
+            </if>
+            <!-- 按开课状态（0未开始/1进行中/2已结束）基于起止日期动态筛选 -->
+            <if test="statuses != null &amp;&amp; statuses.length > 0">
+                AND (
+                <foreach collection="statuses" item="st" separator=" OR ">
+                    /* st=${st} */
+                    <choose>
+                        <!-- 未开始：今天在开始日之前 -->
+                        <when test='st == "0"'>
+                            (
+                            cb.start_date is not null
+                            and DATE(#{currentTime}) &lt; cb.start_date
+                            )
+                        </when>
+                        <!-- 已结束：今天在结束日之后 -->
+                        <when test='st == "2"'>
+                            (
+                            cb.end_date is not null
+                            and DATE(#{currentTime}) &gt; cb.end_date
+                            )
+                        </when>
+                        <!-- 进行中：其他时间落在有效区间内的情况 -->
+                        <otherwise>
+                            (
+                            (
+                            cb.start_date is not null
+                            and cb.end_date is not null
+                            and DATE(#{currentTime}) <![CDATA[>=]]> cb.start_date
+                            and DATE(#{currentTime}) <![CDATA[<=]]> cb.end_date
+                            )
+                            or (
+                            cb.start_date is null
+                            and cb.end_date is not null
+                            and DATE(#{currentTime}) <![CDATA[<=]]> cb.end_date
+                            )
+                            or (
+                            cb.start_date is not null
+                            and cb.end_date is null
+                            and DATE(#{currentTime}) <![CDATA[>=]]> cb.start_date
+                            )
+                            )
+                        </otherwise>
+                    </choose>
+                </foreach>
+                )
+            </if>
+        </where>
+        <!-- 排序由PageHelper.orderBy()控制，如果未设置排序则默认按创建时间降序 -->
+    </select>
+
+    <!-- 查询课程列表（带作业提交人数统计） -->
+    <select id="selectAirpCourseBaseListWithHomeworkSubmitCount" resultMap="AirpCourseBaseResult">
+        <include refid="selectAirpCourseBaseVoWithHomeworkSubmitCount"/>
+        <where>
+            cb.del_flag = '0'
+            <if test="query.courseName != null and query.courseName != ''"> and cb.course_name like concat('%', #{query.courseName}, '%')</if>
+            <if test="query.courseCategory != null  and query.courseCategory != ''"> and (cb.course_category = #{query.courseCategory} or cg.group_name = #{query.courseCategory})</if>
+            <if test="query.subjectCategory != null  and query.subjectCategory != ''"> and cb.subject_category = #{query.subjectCategory}</if>
+            <if test="query.courseType != null  and query.courseType != ''"> and cb.course_type = #{query.courseType}</if>
+            <if test="query.publicSetting != null  and query.publicSetting != ''"> and cb.public_setting = #{query.publicSetting}</if>
+            <if test="query.resourcePermission != null  and query.resourcePermission != ''"> and cb.resource_permission = #{query.resourcePermission}</if>
+            <if test="query.status != null  and query.status != ''"> and cb.status = #{query.status}</if>
+            <if test="query.delFlag != null  and query.delFlag != ''"> and cb.del_flag = #{query.delFlag}</if>
+            <if test="categoryIds != null and categoryIds.length > 0">
+                and cb.course_category_id in
+                <foreach item="categoryId" collection="categoryIds" open="(" separator="," close=")">
+                    #{categoryId}
+                </foreach>
+            </if>
+            <!-- 按开课状态（0未开始/1进行中/2已结束）基于起止日期动态筛选 -->
+            <if test="statuses != null &amp;&amp; statuses.length > 0">
+                AND (
+                <foreach collection="statuses" item="st" separator=" OR ">
+                    <choose>
+                        <!-- 未开始：今天在开始日之前 -->
+                        <when test='st == "0"'>
+                            (
+                            cb.start_date is not null
+                            and DATE(#{currentTime}) &lt; cb.start_date
+                            )
+                        </when>
+                        <!-- 已结束：今天在结束日之后 -->
+                        <when test='st == "2"'>
+                            (
+                            cb.end_date is not null
+                            and DATE(#{currentTime}) &gt; cb.end_date
+                            )
+                        </when>
+                        <!-- 进行中：其他时间落在有效区间内的情况 -->
+                        <otherwise>
+                            (
+                            (
+                            cb.start_date is not null
+                            and cb.end_date is not null
+                            and DATE(#{currentTime}) <![CDATA[>=]]> cb.start_date
+                            and DATE(#{currentTime}) <![CDATA[<=]]> cb.end_date
+                            )
+                            or (
+                            cb.start_date is null
+                            and cb.end_date is not null
+                            and DATE(#{currentTime}) <![CDATA[<=]]> cb.end_date
+                            )
+                            or (
+                            cb.start_date is not null
+                            and cb.end_date is null
+                            and DATE(#{currentTime}) <![CDATA[>=]]> cb.start_date
+                            )
+                            )
+                        </otherwise>
+                    </choose>
+                </foreach>
+                )
+            </if>
+        </where>
+        <!-- 排序由PageHelper.orderBy()控制，如果未设置排序则默认按创建时间降序 -->
+    </select>
+
+    <select id="selectNonPrivateCourseList" resultMap="AirpCourseBaseResult">
+        <include refid="selectAirpCourseBaseVo"/>
+        <where>
+            cb.del_flag = '0'
+            and cb.status = '0'
+            and cb.public_setting in ('1','2')
+            and (
+                (
+                    cb.start_date is not null
+                    and cb.end_date is not null
+                    and DATE(#{currentTime}) <![CDATA[>=]]> cb.start_date
+                    and DATE(#{currentTime}) <![CDATA[<=]]> cb.end_date
+                )
+                or (
+                    cb.end_date is not null
+                    and cb.allow_view_after_end = '1'
+                    and DATE(#{currentTime}) <![CDATA[>]]> cb.end_date
+                )
+            )
+            <if test="query.courseName != null and query.courseName != ''"> and cb.course_name like concat('%', #{query.courseName}, '%')</if>
+            <if test="query.courseCategory != null  and query.courseCategory != ''"> and (cg.group_name = #{query.courseCategory} or (cg.group_name is null and cb.course_category = #{query.courseCategory}))</if>
+            <if test="query.subjectCategory != null  and query.subjectCategory != ''"> and cb.subject_category = #{query.subjectCategory}</if>
+            <if test="query.courseType != null  and query.courseType != ''"> and cb.course_type = #{query.courseType}</if>
+            <if test="query.resourcePermission != null  and query.resourcePermission != ''"> and cb.resource_permission = #{query.resourcePermission}</if>
+            <if test="categoryIds != null and categoryIds.length > 0">
+                and cb.course_category_id in
+                <foreach item="categoryId" collection="categoryIds" open="(" separator="," close=")">
+                    #{categoryId}
+                </foreach>
+            </if>
+            <!-- 按开课状态筛选（基于起止日期和当前时间 currentTime） -->
+            <if test="statuses != null and statuses.length > 0">
+                AND (
+                    <foreach collection="statuses" item="st" separator=" OR ">
+                        <choose>
+                            <!-- 未开始 -->
+                            <when test='st == "0"'>
+                                (
+                                    cb.start_date is not null
+                                    and DATE(#{currentTime}) &lt; cb.start_date
+                                )
+                            </when>
+                            <!-- 已结束 -->
+                            <when test='st == "2"'>
+                                (
+                                    cb.end_date is not null
+                                    and DATE(#{currentTime}) &gt; cb.end_date
+                                )
+                            </when>
+                            <!-- 进行中 -->
+                            <otherwise>
+                                (
+                                    (
+                                        cb.start_date is not null
+                                        and cb.end_date is not null
+                                        and DATE(#{currentTime}) <![CDATA[>=]]> cb.start_date
+                                        and DATE(#{currentTime}) <![CDATA[<=]]> cb.end_date
+                                    )
+                                    or (
+                                        cb.start_date is null
+                                        and cb.end_date is not null
+                                        and DATE(#{currentTime}) <![CDATA[<=]]> cb.end_date
+                                    )
+                                    or (
+                                        cb.start_date is not null
+                                        and cb.end_date is null
+                                        and DATE(#{currentTime}) <![CDATA[>=]]> cb.start_date
+                                    )
+                                )
+                            </otherwise>
+                        </choose>
+                    </foreach>
+                )
+            </if>
+        </where>
+    </select>
+
+    <select id="selectVisitorCourseList" resultMap="AirpCourseBaseResult">
+        <include refid="selectAirpCourseBaseVo"/>
+        <where>
+            cb.del_flag = '0'
+            and cb.status = '0'
+            and cb.public_setting = '2'
+            and (
+                (
+                    cb.start_date is not null
+                    and cb.end_date is not null
+                    and DATE(#{currentTime}) <![CDATA[>=]]> cb.start_date
+                    and DATE(#{currentTime}) <![CDATA[<=]]> cb.end_date
+                )
+                or (
+                    cb.end_date is not null
+                    and cb.allow_view_after_end = '1'
+                    and DATE(#{currentTime}) <![CDATA[>]]> cb.end_date
+                )
+            )
+            <if test="query.courseName != null and query.courseName != ''"> and cb.course_name like concat('%', #{query.courseName}, '%')</if>
+            <if test="query.courseCategory != null  and query.courseCategory != ''"> and (cg.group_name = #{query.courseCategory} or (cg.group_name is null and cb.course_category = #{query.courseCategory}))</if>
+            <if test="query.subjectCategory != null  and query.subjectCategory != ''"> and cb.subject_category = #{query.subjectCategory}</if>
+            <if test="query.courseType != null  and query.courseType != ''"> and cb.course_type = #{query.courseType}</if>
+            <if test="query.resourcePermission != null  and query.resourcePermission != ''"> and cb.resource_permission = #{query.resourcePermission}</if>
+            <if test="query.status != null  and query.status != ''"> and cb.status = #{query.status}</if>
+            <if test="categoryIds != null and categoryIds.length > 0">
+                and cb.course_category_id in
+                <foreach item="categoryId" collection="categoryIds" open="(" separator="," close=")">
+                    #{categoryId}
+                </foreach>
+            </if>
+            <!-- 按开课状态筛选（基于起止日期和当前时间 currentTime） -->
+            <if test="statuses != null and statuses.length > 0">
+                AND (
+                    <foreach collection="statuses" item="st" separator=" OR ">
+                        <choose>
+                            <!-- 未开始 -->
+                            <when test='st == "0"'>
+                                (
+                                    cb.start_date is not null
+                                    and DATE(#{currentTime}) &lt; cb.start_date
+                                )
+                            </when>
+                            <!-- 已结束 -->
+                            <when test='st == "2"'>
+                                (
+                                    cb.end_date is not null
+                                    and DATE(#{currentTime}) &gt; cb.end_date
+                                )
+                            </when>
+                            <!-- 进行中 -->
+                            <otherwise>
+                                (
+                                    (
+                                        cb.start_date is not null
+                                        and cb.end_date is not null
+                                        and DATE(#{currentTime}) <![CDATA[>=]]> cb.start_date
+                                        and DATE(#{currentTime}) <![CDATA[<=]]> cb.end_date
+                                    )
+                                    or (
+                                        cb.start_date is null
+                                        and cb.end_date is not null
+                                        and DATE(#{currentTime}) <![CDATA[<=]]> cb.end_date
+                                    )
+                                    or (
+                                        cb.start_date is not null
+                                        and cb.end_date is null
+                                        and DATE(#{currentTime}) <![CDATA[>=]]> cb.start_date
+                                    )
+                                )
+                            </otherwise>
+                        </choose>
+                    </foreach>
+                )
+            </if>
+        </where>
+        <!-- 排序由PageHelper.orderBy()控制，如果未设置排序则默认按创建时间降序 -->
+    </select>
+
+    <select id="selectStudentVisibleCourseList" resultMap="AirpCourseBaseResult">
+        <include refid="selectAirpCourseBaseVo"/>
+        <where>
+            cb.del_flag = '0'
+            and cb.status = '0'
+            <trim prefix="AND (" suffix=")">
+                (
+                    cb.start_date is not null
+                    and cb.end_date is not null
+                    and DATE(#{currentTime}) <![CDATA[>=]]> cb.start_date
+                    and DATE(#{currentTime}) <![CDATA[<=]]> cb.end_date
+                )
+                or (
+                    cb.end_date is not null
+                    and cb.allow_view_after_end = '1'
+                    and DATE(#{currentTime}) <![CDATA[>]]> cb.end_date
+                )
+            </trim>
+            <trim prefix="AND (" suffix=")" prefixOverrides="OR">
+                <if test="studentId != null and studentId != ''">
+                    OR exists (
+                        select 1 from airp_course_student_group_relation csr
+                        where csr.course_id = cb.course_id
+                          and csr.student_id = #{studentId}
+                    )
+                </if>
+                <if test="deptIds != null and deptIds.size() > 0">
+                    OR exists (
+                        select 1
+                        from airp_course_org_relation cor
+                        where cor.course_id = cb.course_id
+                          and cor.dept_id in
+                          <foreach item="deptId" collection="deptIds" open="(" separator="," close=")">
+                              #{deptId}
+                          </foreach>
+                    )
+                </if>
+                OR cb.public_setting = '2'
+            </trim>
+            <if test="query.courseName != null and query.courseName != ''"> and cb.course_name like concat('%', #{query.courseName}, '%')</if>
+            <if test="query.courseCategory != null  and query.courseCategory != ''"> and (cg.group_name = #{query.courseCategory} or (cg.group_name is null and cb.course_category = #{query.courseCategory}))</if>
+            <if test="query.subjectCategory != null  and query.subjectCategory != ''"> and cb.subject_category = #{query.subjectCategory}</if>
+            <if test="query.courseType != null  and query.courseType != ''"> and cb.course_type = #{query.courseType}</if>
+            <if test="query.publicSetting != null  and query.publicSetting != ''"> and cb.public_setting = #{query.publicSetting}</if>
+            <if test="query.resourcePermission != null  and query.resourcePermission != ''"> and cb.resource_permission = #{query.resourcePermission}</if>
+            <if test="query.status != null  and query.status != ''"> and cb.status = #{query.status}</if>
+            <if test="categoryIds != null and categoryIds.length > 0">
+                and cb.course_category_id in
+                <foreach item="categoryId" collection="categoryIds" open="(" separator="," close=")">
+                    #{categoryId}
+                </foreach>
+            </if>
+            <!-- 按开课状态筛选（基于起止日期和当前时间 currentTime） -->
+            <if test="statuses != null and statuses.length > 0">
+                AND (
+                    <foreach collection="statuses" item="st" separator=" OR ">
+                        <choose>
+                            <!-- 未开始 -->
+                            <when test='st == "0"'>
+                                (
+                                    cb.start_date is not null
+                                    and DATE(#{currentTime}) &lt; cb.start_date
+                                )
+                            </when>
+                            <!-- 已结束 -->
+                            <when test='st == "2"'>
+                                (
+                                    cb.end_date is not null
+                                    and DATE(#{currentTime}) &gt; cb.end_date
+                                )
+                            </when>
+                            <!-- 进行中 -->
+                            <otherwise>
+                                (
+                                    (
+                                        cb.start_date is not null
+                                        and cb.end_date is not null
+                                        and DATE(#{currentTime}) <![CDATA[>=]]> cb.start_date
+                                        and DATE(#{currentTime}) <![CDATA[<=]]> cb.end_date
+                                    )
+                                    or (
+                                        cb.start_date is null
+                                        and cb.end_date is not null
+                                        and DATE(#{currentTime}) <![CDATA[<=]]> cb.end_date
+                                    )
+                                    or (
+                                        cb.start_date is not null
+                                        and cb.end_date is null
+                                        and DATE(#{currentTime}) <![CDATA[>=]]> cb.start_date
+                                    )
+                                )
+                            </otherwise>
+                        </choose>
+                    </foreach>
+                )
+            </if>
+        </where>
+        order by cb.create_time desc
+    </select>
+    
+    <select id="selectCoursesByCategory" parameterType="String" resultMap="AirpCourseBaseResult">
+        <include refid="selectAirpCourseBaseVo"/>
+        where (cg.group_name = #{courseCategory} or (cg.group_name is null and cb.course_category = #{courseCategory}))
+          and cb.del_flag = '0' and cb.status = '0'
+        order by cb.create_time desc
+    </select>
+    
+    <select id="searchCoursesByKeyword" parameterType="String" resultMap="AirpCourseBaseResult">
+        <include refid="selectAirpCourseBaseVo"/>
+        where (cb.course_name like concat('%', #{keyword}, '%') 
+           or cb.description like concat('%', #{keyword}, '%'))
+        and cb.del_flag = '0'
+        order by cb.create_time desc
+    </select>
+    
+    <select id="selectAirpCourseBaseByCourseId" parameterType="Long" resultMap="AirpCourseBaseResult">
+        <include refid="selectAirpCourseBaseVo"/>
+        where cb.course_id = #{courseId}
+    </select>
+
+    <select id="selectAirpCourseBaseByCourseIds" resultMap="AirpCourseBaseResult">
+        <include refid="selectAirpCourseBaseVo"/>
+        where cb.del_flag = '0' and cb.status = '0'
+        <if test="courseIds != null and courseIds.size() > 0">
+            and cb.course_id in
+            <foreach item="courseId" collection="courseIds" open="(" separator="," close=")">
+                #{courseId}
+            </foreach>
+        </if>
+        order by cb.update_time desc
+    </select>
+    
+        
+    <insert id="insertAirpCourseBase" parameterType="AirpCourseBase" useGeneratedKeys="true" keyProperty="courseId">
+        insert into airp_course_base
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="courseName != null and courseName != ''">course_name,</if>
+            <if test="courseCategoryId != null and courseCategoryId != ''">course_category_id,</if>
+            <if test="courseType != null and courseType != ''">course_type,</if>
+            <if test="courseCategory != null and courseCategory != ''">course_category,</if>
+            <if test="subjectCategory != null">subject_category,</if>
+            <if test="courseCover != null">course_cover,</if>
+            <if test="promoVideo != null">promo_video,</if>
+            <if test="startDate != null">start_date,</if>
+            <if test="endDate != null">end_date,</if>
+            <if test="creditSetting != null">credit_setting,</if>
+            <if test="creditHoursSetting != null">credit_hours_setting,</if>
+            <if test="studentCount != null">student_count,</if>
+            <if test="courseStatus != null and courseStatus != ''">course_status,</if>
+            <if test="publicSetting != null and publicSetting != ''">public_setting,</if>
+            <if test="resourcePermission != null and resourcePermission != ''">resource_permission,</if>
+            <if test="allowViewAfterEnd != null and allowViewAfterEnd != ''">allow_view_after_end,</if>
+            <if test="allowReference != null and allowReference != ''">allow_reference,</if>
+            <if test="publishStatus != null and publishStatus != ''">publish_status,</if>
+            <if test="sourceCourseId != null">source_course_id,</if>
+            <if test="description != null">description,</if>
+            <if test="courseOverview != null">course_overview,</if>
+            <if test="courseKeywords != null">course_keywords,</if>
+            <if test="teachingObjectives != null">teaching_objectives,</if>
+            <if test="prerequisiteKnowledge != null">prerequisite_knowledge,</if>
+            <if test="summaryReferences != null">summary_references,</if>
+            <if test="status != null">status,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createUser != null and createUser != ''">create_user,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateUser != null and updateUser != ''">update_user,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="courseName != null and courseName != ''">#{courseName},</if>
+            <if test="courseCategoryId != null and courseCategoryId != ''">#{courseCategoryId},</if>
+            <if test="courseType != null and courseType != ''">#{courseType},</if>
+            <if test="courseCategory != null and courseCategory != ''">#{courseCategory},</if>
+            <if test="subjectCategory != null">#{subjectCategory},</if>
+            <if test="courseCover != null">#{courseCover},</if>
+            <if test="promoVideo != null">#{promoVideo},</if>
+            <if test="startDate != null">#{startDate},</if>
+            <if test="endDate != null">#{endDate},</if>
+            <if test="creditSetting != null">#{creditSetting},</if>
+            <if test="creditHoursSetting != null">#{creditHoursSetting},</if>
+            <if test="studentCount != null">#{studentCount},</if>
+            <if test="courseStatus != null and courseStatus != ''">#{courseStatus},</if>
+            <if test="publicSetting != null and publicSetting != ''">#{publicSetting},</if>
+            <if test="resourcePermission != null and resourcePermission != ''">#{resourcePermission},</if>
+            <if test="allowViewAfterEnd != null and allowViewAfterEnd != ''">#{allowViewAfterEnd},</if>
+            <if test="allowReference != null and allowReference != ''">#{allowReference},</if>
+            <if test="publishStatus != null and publishStatus != ''">#{publishStatus},</if>
+            <if test="sourceCourseId != null">#{sourceCourseId},</if>
+            <if test="description != null">#{description},</if>
+            <if test="courseOverview != null">#{courseOverview},</if>
+            <if test="courseKeywords != null">#{courseKeywords},</if>
+            <if test="teachingObjectives != null">#{teachingObjectives},</if>
+            <if test="prerequisiteKnowledge != null">#{prerequisiteKnowledge},</if>
+            <if test="summaryReferences != null">#{summaryReferences},</if>
+            <if test="status != null">#{status},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createUser != null and createUser != ''">#{createUser},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateUser != null and updateUser != ''">#{updateUser},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateAirpCourseBase" parameterType="AirpCourseBase">
+        update airp_course_base
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="courseName != null and courseName != ''">course_name = #{courseName},</if>
+            <if test="courseCategoryId != null and courseCategoryId != ''">course_category_id = #{courseCategoryId},</if>
+            <if test="courseType != null and courseType != ''">course_type = #{courseType},</if>
+            <if test="courseCategory != null and courseCategory != ''">course_category = #{courseCategory},</if>
+            <if test="subjectCategory != null">subject_category = #{subjectCategory},</if>
+            <if test="courseCover != null">course_cover = #{courseCover},</if>
+            <if test="promoVideo != null">promo_video = #{promoVideo},</if>
+            <if test="startDate != null">start_date = #{startDate},</if>
+            <if test="endDate != null">end_date = #{endDate},</if>
+            <if test="creditSetting != null">credit_setting = #{creditSetting},</if>
+            <if test="creditHoursSetting != null">credit_hours_setting = #{creditHoursSetting},</if>
+            <if test="studentCount != null">student_count = #{studentCount},</if>
+            <if test="courseStatus != null and courseStatus != ''">course_status = #{courseStatus},</if>
+            <if test="publicSetting != null and publicSetting != ''">public_setting = #{publicSetting},</if>
+            <if test="resourcePermission != null and resourcePermission != ''">resource_permission = #{resourcePermission},</if>
+            <if test="allowViewAfterEnd != null and allowViewAfterEnd != ''">allow_view_after_end = #{allowViewAfterEnd},</if>
+            <if test="allowReference != null and allowReference != ''">allow_reference = #{allowReference},</if>
+            <if test="publishStatus != null and publishStatus != ''">publish_status = #{publishStatus},</if>
+            <if test="sourceCourseId != null">source_course_id = #{sourceCourseId},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="courseOverview != null">course_overview = #{courseOverview},</if>
+            <if test="courseKeywords != null">course_keywords = #{courseKeywords},</if>
+            <if test="teachingObjectives != null">teaching_objectives = #{teachingObjectives},</if>
+            <if test="prerequisiteKnowledge != null">prerequisite_knowledge = #{prerequisiteKnowledge},</if>
+            <if test="summaryReferences != null">summary_references = #{summaryReferences},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateUser != null and updateUser != ''">update_user = #{updateUser},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where course_id = #{courseId}
+    </update>
+
+    <delete id="deleteAirpCourseBaseByCourseId" parameterType="Long">
+        update airp_course_base set del_flag = '2' where course_id = #{courseId}
+    </delete>
+
+    <delete id="deleteAirpCourseBaseByCourseIds" parameterType="String">
+        update airp_course_base set del_flag = '2' where course_id in
+        <foreach item="courseId" collection="array" open="(" separator="," close=")">
+            #{courseId}
+        </foreach>
+    </delete>
+
+    <!-- 批量移动课程到分类（一次更新多条） -->
+    <update id="moveCoursesToCategory">
+        update airp_course_base
+        set course_category_id = #{targetCategoryId},
+            <if test="targetCategoryName != null and targetCategoryName != ''">
+            course_category = #{targetCategoryName},
+            </if>
+            update_by = #{updateBy},
+            update_user = #{updateUser},
+            update_time = #{updateTime}
+        where course_id in
+        <foreach item="courseId" collection="courseIds" open="(" separator="," close=")">
+            #{courseId}
+        </foreach>
+    </update>
+
+    <select id="selectCourseIdsByCategoryIds" resultType="long">
+        SELECT course_id
+        FROM airp_course_base
+        WHERE del_flag = '0'
+        <if test="categoryIds != null and categoryIds.size() > 0">
+            AND course_category_id IN
+            <foreach collection="categoryIds" item="categoryId" open="(" separator="," close=")">
+                #{categoryId}
+            </foreach>
+        </if>
+    </select>
+
+    <update id="updateCourseStatusToNotStarted">
+        UPDATE airp_course_base
+        SET course_status = '0',
+            update_time = NOW()
+        WHERE del_flag = '0'
+          AND start_date IS NOT NULL
+          AND start_date &gt; DATE(#{now})
+          AND (course_status IS NULL OR course_status &lt;&gt; '0')
+    </update>
+
+    <update id="updateCourseStatusToFinished">
+        UPDATE airp_course_base
+        SET course_status = '2',
+            update_time = NOW()
+        WHERE del_flag = '0'
+          AND end_date IS NOT NULL
+          AND end_date &lt; DATE(#{now})
+          AND (course_status IS NULL OR course_status &lt;&gt; '2')
+    </update>
+
+    <update id="updateCourseStatusToInProgress">
+        UPDATE airp_course_base
+        SET course_status = '1',
+            update_time = NOW()
+        WHERE del_flag = '0'
+          AND (start_date IS NULL OR start_date &lt;= DATE(#{now}))
+          AND (end_date IS NULL OR end_date &gt;= DATE(#{now}))
+          AND (course_status IS NULL OR course_status &lt;&gt; '1')
+    </update>
+
+    <!-- 批量更新发布状态 -->
+    <update id="batchUpdatePublishStatus">
+        UPDATE airp_course_base
+        SET publish_status = #{publishStatus},
+            update_by = #{userId},
+            update_user = #{username},
+            update_time = NOW()
+        WHERE course_id IN
+              <foreach collection="courseIds" item="courseId" open="(" separator="," close=")">
+                  #{courseId}
+              </foreach>
+          AND del_flag = '0'
+          <if test="publishStatus == '1'">
+              AND publish_status IN ('0', '2')
+          </if>
+          <if test="publishStatus == '2'">
+              AND publish_status = '1'
+          </if>
+    </update>
+
+    <!-- 查询允许被引用且已发布的课程列表（课程资源库） -->
+    <select id="selectReferenceablePublishedCourseList" resultMap="AirpCourseBaseResult">
+        <include refid="selectAirpCourseBaseVo"/>
+        <where>
+            cb.del_flag = '0'
+            and cb.status = '0'
+            and cb.allow_reference = '1'
+            and cb.publish_status = '1'
+            <if test="query.courseName != null and query.courseName != ''"> and cb.course_name like concat('%', #{query.courseName}, '%')</if>
+            <if test="query.courseCategory != null  and query.courseCategory != ''"> and (cg.group_name = #{query.courseCategory} or (cg.group_name is null and cb.course_category = #{query.courseCategory}))</if>
+            <if test="query.subjectCategory != null  and query.subjectCategory != ''"> and cb.subject_category = #{query.subjectCategory}</if>
+            <if test="query.courseType != null  and query.courseType != ''"> and cb.course_type = #{query.courseType}</if>
+            <if test="query.resourcePermission != null  and query.resourcePermission != ''"> and cb.resource_permission = #{query.resourcePermission}</if>
+            <if test="categoryIds != null and categoryIds.length > 0">
+                and cb.course_category_id in
+                <foreach item="categoryId" collection="categoryIds" open="(" separator="," close=")">
+                    #{categoryId}
+                </foreach>
+            </if>
+            <!-- 按开课状态筛选（基于起止日期和当前时间 currentTime） -->
+            <if test="statuses != null and statuses.length > 0">
+                AND (
+                    <foreach collection="statuses" item="st" separator=" OR ">
+                        <choose>
+                            <!-- 未开始 -->
+                            <when test='st == "0"'>
+                                (
+                                    cb.start_date is not null
+                                    and DATE(#{currentTime}) &lt; cb.start_date
+                                )
+                            </when>
+                            <!-- 已结束 -->
+                            <when test='st == "2"'>
+                                (
+                                    cb.end_date is not null
+                                    and DATE(#{currentTime}) &gt; cb.end_date
+                                )
+                            </when>
+                            <!-- 进行中 -->
+                            <otherwise>
+                                (
+                                    (
+                                        cb.start_date is not null
+                                        and cb.end_date is not null
+                                        and DATE(#{currentTime}) <![CDATA[>=]]> cb.start_date
+                                        and DATE(#{currentTime}) <![CDATA[<=]]> cb.end_date
+                                    )
+                                    or (
+                                        cb.start_date is null
+                                        and cb.end_date is not null
+                                        and DATE(#{currentTime}) <![CDATA[<=]]> cb.end_date
+                                    )
+                                    or (
+                                        cb.start_date is not null
+                                        and cb.end_date is null
+                                        and DATE(#{currentTime}) <![CDATA[>=]]> cb.start_date
+                                    )
+                                )
+                            </otherwise>
+                        </choose>
+                    </foreach>
+                )
+            </if>
+        </where>
+        <!-- 排序由PageHelper.orderBy()控制，如果未设置排序则默认按创建时间降序 -->
+    </select>
+
+    <!-- 查询我创建的课程列表 -->
+    <select id="selectMyCreatedCourseList" resultMap="AirpCourseBaseResult">
+        <include refid="selectAirpCourseBaseVo"/>
+        <where>
+            cb.del_flag = '0'
+            and cb.create_by = #{createBy}
+            <if test="query.courseName != null and query.courseName != ''"> and cb.course_name like concat('%', #{query.courseName}, '%')</if>
+            <if test="query.courseCategory != null  and query.courseCategory != ''"> and (cg.group_name = #{query.courseCategory} or (cg.group_name is null and cb.course_category = #{query.courseCategory}))</if>
+            <if test="query.subjectCategory != null  and query.subjectCategory != ''"> and cb.subject_category = #{query.subjectCategory}</if>
+            <if test="query.courseType != null  and query.courseType != ''"> and cb.course_type = #{query.courseType}</if>
+            <if test="query.resourcePermission != null  and query.resourcePermission != ''"> and cb.resource_permission = #{query.resourcePermission}</if>
+            <if test="query.status != null  and query.status != ''"> and cb.status = #{query.status}</if>
+            <if test="categoryIds != null and categoryIds.length > 0">
+                and cb.course_category_id in
+                <foreach item="categoryId" collection="categoryIds" open="(" separator="," close=")">
+                    #{categoryId}
+                </foreach>
+            </if>
+            <!-- 按开课状态筛选（基于起止日期和当前时间 currentTime） -->
+            <if test="statuses != null and statuses.length > 0">
+                AND (
+                    <foreach collection="statuses" item="st" separator=" OR ">
+                        <choose>
+                            <!-- 未开始 -->
+                            <when test='st == "0"'>
+                                (
+                                    cb.start_date is not null
+                                    and DATE(#{currentTime}) &lt; cb.start_date
+                                )
+                            </when>
+                            <!-- 已结束 -->
+                            <when test='st == "2"'>
+                                (
+                                    cb.end_date is not null
+                                    and DATE(#{currentTime}) &gt; cb.end_date
+                                )
+                            </when>
+                            <!-- 进行中 -->
+                            <otherwise>
+                                (
+                                    (
+                                        cb.start_date is not null
+                                        and cb.end_date is not null
+                                        and DATE(#{currentTime}) <![CDATA[>=]]> cb.start_date
+                                        and DATE(#{currentTime}) <![CDATA[<=]]> cb.end_date
+                                    )
+                                    or (
+                                        cb.start_date is null
+                                        and cb.end_date is not null
+                                        and DATE(#{currentTime}) <![CDATA[<=]]> cb.end_date
+                                    )
+                                    or (
+                                        cb.start_date is not null
+                                        and cb.end_date is null
+                                        and DATE(#{currentTime}) <![CDATA[>=]]> cb.start_date
+                                    )
+                                )
+                            </otherwise>
+                        </choose>
+                    </foreach>
+                )
+            </if>
+        </where>
+        <!-- 排序由PageHelper.orderBy()控制，如果未设置排序则默认按创建时间降序 -->
+    </select>
+</mapper>

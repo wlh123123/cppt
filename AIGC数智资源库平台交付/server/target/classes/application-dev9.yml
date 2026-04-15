@@ -1,0 +1,43 @@
+# 文件上传配置
+upload:
+  path: /upload/resources9
+  maxSize: 2048MB
+  allowedTypes: jpg,jpeg,png,gif,bmp,webp,svg,ico,tiff,psd,pdf,doc,docx,ppt,pptx,xls,xlsx,txt,rtf,odt,ods,odp,pages,numbers,key,zip,rar,7z,tar,gz,iso,dmg,mp3,wav,flac,aac,ogg,m4a,mp4,avi,mov,wmv,flv,webm,mkv,mpeg,mpg,3gp,epub,chm,csv,xml,html,css,js,json,psd,ai,eps,ttf,otf,woff,woff2
+
+spring:
+  datasource:
+    type: com.alibaba.druid.pool.DruidDataSource
+    driverClassName: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://8.138.3.0:3306/zjq9?useUnicode=true&characterEncoding=utf8&zeroDateTimeBehavior=convertToNull&useSSL=false&serverTimezone=GMT%2B8&allowPublicKeyRetrieval=true
+    username: zjq9
+    password: 7bWRLdpLjsKN4Aik
+    druid:
+      initialSize: 5
+      minIdle: 10
+      maxActive: 20
+      maxWait: 60000
+      connectTimeout: 30000
+      socketTimeout: 60000
+      timeBetweenEvictionRunsMillis: 60000
+      minEvictableIdleTimeMillis: 300000
+      maxEvictableIdleTimeMillis: 900000
+      validationQuery: SELECT 1 FROM DUAL
+      testWhileIdle: true
+      testOnBorrow: false
+      testOnReturn: false
+      connection-error-retry-attempts: 3
+      break-after-acquire-failure: true
+      validation-query-timeout: 10
+      fail-fast: true
+      fail-fast-timeout: 30
+      webStatFilter:
+        enabled: true
+      statViewServlet:
+        enabled: true
+        allow:
+        url-pattern: /druid/*
+        login-username: admin
+        login-password: 123456
+
+app:
+  server-id: 9

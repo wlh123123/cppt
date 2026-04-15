@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpHomeworkMapper">
+
+    <resultMap id="HomeworkResult" type="com.airp.model.entity.evaluate.AirpHomework">
+        <id property="homeworkId" column="homework_id"/>
+        <result property="homeworkTitle" column="homework_title"/>
+        <result property="homeworkContent" column="homework_content"/>
+        <result property="groupId" column="group_id"/>
+        <result property="totalScore" column="total_score"/>
+        <result property="referenceStatus" column="reference_status"/>
+        <result property="referenceCount" column="reference_count"/>
+        <result property="questionCount" column="question_count"/>
+        <result property="status" column="status"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createUser" column="create_user"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateUser" column="update_user"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <sql id="columns">
+        homework_id, homework_title, homework_content, group_id, total_score, 
+        reference_status, reference_count, question_count, status, del_flag,
+        create_by, create_user, create_time, update_by, update_user, update_time, remark
+    </sql>
+
+    <select id="selectHomeworkList" resultMap="HomeworkResult">
+        SELECT DISTINCT h.homework_id, h.homework_title, h.homework_content, h.group_id, h.total_score, 
+               <!-- 计算引用状态：如果引用数量 > 0，则为 1（已引用），否则为 0（未引用） -->
+               CASE WHEN COALESCE(ref_stats.ref_count, 0) > 0 THEN 1 ELSE 0 END AS reference_status,
+               <!-- 计算引用数量：统计在 airp_course_catalog_homework 表中的记录数 -->
+               COALESCE(ref_stats.ref_count, 0) AS reference_count,
+               h.question_count, h.status, h.del_flag,
+               h.create_by, h.create_user, h.create_time, h.update_by, h.update_user, h.update_time, h.remark
+        FROM airp_homework h
+        <!-- 左关联引用统计：统计每个作业被课程目录引用的次数 -->
+        <!-- 注意：airp_course_catalog_homework 表没有 del_flag 字段，删除操作是物理删除，所以直接统计所有记录 -->
+        LEFT JOIN (
+            SELECT homework_id, COUNT(*) AS ref_count
+            FROM airp_course_catalog_homework
+            GROUP BY homework_id
+        ) ref_stats ON h.homework_id = ref_stats.homework_id
+        <if test="categoryIds != null and categoryIds.size() > 0">
+            INNER JOIN airp_homework_group_relation r ON h.homework_id = r.homework_id
+        </if>
+        WHERE h.del_flag = 0
+        <if test="categoryIds != null and categoryIds.size() > 0">
+            AND r.group_id IN
+            <foreach collection="categoryIds" item="id" open="(" separator="," close=")">
+                #{id}
+            </foreach>
+        </if>
+        <if test="keyword != null and keyword != ''">
+            AND h.homework_title LIKE CONCAT('%', #{keyword}, '%')
+        </if>
+        <choose>
+            <when test="sortField != null and sortField != ''">
+                <!-- 排序字段处理 -->
+                <choose>
+                    <!-- 按引用数量排序：使用计算后的值 -->
+                    <when test="sortField == 'reference_count' or sortField == 'referenceCount'">
+                        ORDER BY COALESCE(ref_stats.ref_count, 0)
+                        <if test="sortOrder != null and sortOrder == 1">DESC</if>
+                        <if test="sortOrder == null or sortOrder == 0">ASC</if>
+                    </when>
+                    <!-- 按题目数量排序 -->
+                    <when test="sortField == 'question_count' or sortField == 'questionCount'">
+                        ORDER BY h.question_count
+                        <if test="sortOrder != null and sortOrder == 1">DESC</if>
+                        <if test="sortOrder == null or sortOrder == 0">ASC</if>
+                    </when>
+                    <!-- 按总分排序 -->
+                    <when test="sortField == 'total_score' or sortField == 'totalScore'">
+                        ORDER BY h.total_score
+                        <if test="sortOrder != null and sortOrder == 1">DESC</if>
+                        <if test="sortOrder == null or sortOrder == 0">ASC</if>
+                    </when>
+                    <!-- 按更新时间排序 -->
+                    <when test="sortField == 'update_time' or sortField == 'updateTime'">
+                        ORDER BY h.update_time
+                        <if test="sortOrder != null and sortOrder == 1">DESC</if>
+                        <if test="sortOrder == null or sortOrder == 0">ASC</if>
+                    </when>
+                    <!-- 其他字段排序 -->
+                    <otherwise>
+                        ORDER BY h.${sortField}
+                        <if test="sortOrder != null and sortOrder == 1">DESC</if>
+                        <if test="sortOrder == null or sortOrder == 0">ASC</if>
+                    </otherwise>
+                </choose>
+            </when>
+            <otherwise>
+                ORDER BY h.create_time DESC
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="selectHomeworkById" resultMap="HomeworkResult">
+        SELECT h.homework_id, h.homework_title, h.homework_content, h.group_id, h.total_score,
+               <!-- 计算引用状态：如果引用数量 > 0，则为 1（已引用），否则为 0（未引用） -->
+               CASE WHEN COALESCE(ref_stats.ref_count, 0) > 0 THEN 1 ELSE 0 END AS reference_status,
+               <!-- 计算引用数量：统计在 airp_course_catalog_homework 表中的记录数 -->
+               COALESCE(ref_stats.ref_count, 0) AS reference_count,
+               h.question_count, h.status, h.del_flag,
+               h.create_by, h.create_user, h.create_time, h.update_by, h.update_user, h.update_time, h.remark
+        FROM airp_homework h
+        <!-- 左关联引用统计：统计该作业被课程目录引用的次数 -->
+        <!-- 注意：airp_course_catalog_homework 表没有 del_flag 字段，删除操作是物理删除，所以直接统计所有记录 -->
+        LEFT JOIN (
+            SELECT homework_id, COUNT(*) AS ref_count
+            FROM airp_course_catalog_homework
+            GROUP BY homework_id
+        ) ref_stats ON h.homework_id = ref_stats.homework_id
+        WHERE h.homework_id = #{homeworkId} AND h.del_flag = 0
+    </select>
+
+    <update id="deleteHomeworkById">
+        UPDATE airp_homework SET del_flag = 2 WHERE homework_id = #{homeworkId}
+    </update>
+
+    <update id="deleteHomeworkByIds">
+        UPDATE airp_homework SET del_flag = 2 
+        WHERE homework_id IN
+        <foreach collection="homeworkIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <select id="selectHomeworkIdsByGroupIds" resultType="long">
+        SELECT homework_id
+        FROM airp_homework
+        WHERE del_flag = 0
+          AND group_id IN
+          <foreach collection="groupIds" item="gid" open="(" separator="," close=")">
+              #{gid}
+          </foreach>
+    </select>
+
+</mapper>
+
+

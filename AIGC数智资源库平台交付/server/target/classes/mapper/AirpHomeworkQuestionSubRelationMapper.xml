@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpHomeworkQuestionSubRelationMapper">
+
+    <resultMap id="SubRelationResult" type="com.airp.model.entity.evaluate.AirpHomeworkQuestionSubRelation">
+        <id property="relationId" column="relation_id" />
+        <result property="homeworkId" column="homework_id" />
+        <result property="questionId" column="question_id" />
+        <result property="questionType" column="question_type" />
+        <result property="questionSubId" column="question_sub_id" />
+        <result property="parentQuestionSubId" column="parent_question_sub_id" />
+        <result property="homeworkOrder" column="homework_order" />
+        <result property="homeworkScore" column="homework_score" />
+        <result property="createBy" column="create_by" />
+        <result property="createUser" column="create_user" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateUser" column="update_user" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <select id="selectByHomeworkIdAndQuestionId" resultMap="SubRelationResult">
+        SELECT *
+        FROM airp_homework_question_sub_relation
+        WHERE homework_id = #{homeworkId}
+          AND question_id = #{questionId}
+        ORDER BY homework_order ASC, relation_id ASC
+    </select>
+
+    <select id="selectByHomeworkId" resultMap="SubRelationResult">
+        SELECT *
+        FROM airp_homework_question_sub_relation
+        WHERE homework_id = #{homeworkId}
+        ORDER BY question_id ASC, homework_order ASC, relation_id ASC
+    </select>
+
+    <delete id="deleteByHomeworkId">
+        DELETE FROM airp_homework_question_sub_relation
+        WHERE homework_id = #{homeworkId}
+    </delete>
+
+    <insert id="batchInsert">
+        INSERT INTO airp_homework_question_sub_relation (
+            homework_id,
+            question_id,
+            question_type,
+            question_sub_id,
+            parent_question_sub_id,
+            homework_order,
+            homework_score,
+            create_by,
+            create_user,
+            create_time,
+            update_by,
+            update_user,
+            update_time
+        ) VALUES
+        <foreach collection="relations" item="relation" separator=",">
+            (
+                #{relation.homeworkId},
+                #{relation.questionId},
+                #{relation.questionType},
+                #{relation.questionSubId},
+                #{relation.parentQuestionSubId},
+                #{relation.homeworkOrder},
+                #{relation.homeworkScore},
+                #{relation.createBy},
+                #{relation.createUser},
+                NOW(),
+                #{relation.updateBy},
+                #{relation.updateUser},
+                NOW()
+            )
+        </foreach>
+    </insert>
+
+</mapper>
+

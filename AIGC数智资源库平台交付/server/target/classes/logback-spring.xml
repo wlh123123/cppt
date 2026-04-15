@@ -1,0 +1,238 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- 日志存放路径 -->
+    <!-- 默认日志存放路径 -->
+    <springProfile name="default">
+        <property name="log.path" value="logs/airp-admin-server" />
+    </springProfile>
+
+    <!-- 为每个实例设置独立的日志路径 -->
+    <springProfile name="dev">
+        <property name="log.path" value="/data/zjq/server/server1/logs/airp-admin-server" />
+    </springProfile>
+
+    <springProfile name="dev2">
+        <property name="log.path" value="/data/zjq/server/server2/logs/airp-admin-server" />
+    </springProfile>
+
+    <springProfile name="dev3">
+        <property name="log.path" value="/data/zjq/server/server3/logs/airp-admin-server" />
+    </springProfile>
+
+    <springProfile name="dev4">
+        <property name="log.path" value="/data/zjq/server/server4/logs/airp-admin-server" />
+    </springProfile>
+
+    <springProfile name="dev5">
+        <property name="log.path" value="/data/zjq/server/server5/logs/airp-admin-server" />
+    </springProfile>
+
+    <springProfile name="dev6">
+        <property name="log.path" value="/data/zjq/server/server6/logs/airp-admin-server" />
+    </springProfile>
+
+    <springProfile name="dev7">
+        <property name="log.path" value="/data/zjq/server/server7/logs/airp-admin-server" />
+    </springProfile>
+
+    <springProfile name="dev8">
+        <property name="log.path" value="/data/zjq/server/server8/logs/airp-admin-server" />
+    </springProfile>
+
+    <springProfile name="test">
+        <property name="log.path" value="logs/airp-admin-server" />
+    </springProfile>
+    <springProfile name="prod">
+        <property name="log.path" value="/home/airp/logs/airp-admin-server" />
+    </springProfile>
+
+    <!-- 彩色日志依赖的渲染类 -->
+    <conversionRule conversionWord="clr" converterClass="org.springframework.boot.logging.logback.ColorConverter" />
+    <conversionRule conversionWord="wex" converterClass="org.springframework.boot.logging.logback.WhitespaceThrowableProxyConverter" />
+    <conversionRule conversionWord="wEx" converterClass="org.springframework.boot.logging.logback.ExtendedWhitespaceThrowableProxyConverter" />
+
+    <!-- 控制台输出（dev和test环境都需要） -->
+    <springProfile name="dev,dev2,dev3,dev4,dev5,dev6,dev7,dev8,test">
+        <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
+            <encoder>
+                <pattern>%clr(%d{yyyy-MM-dd HH:mm:ss.SSS}){faint} %clr([%X{traceId:-NO_TRACE}]){yellow} %clr([%thread]){faint} %clr(%-5level) %clr(%logger{50}){cyan} - %msg%n%wEx</pattern>
+                <charset>UTF-8</charset>
+            </encoder>
+        </appender>
+    </springProfile>
+
+    <!-- 文件输出：dev、test、prod环境都需要 -->
+    <springProfile name="dev,dev2,dev3,dev4,dev5,dev6,dev7,dev8,test,prod">
+        <!-- INFO级别日志 - JSON格式 -->
+        <appender name="FILE_INFO_JSON" class="ch.qos.logback.core.rolling.RollingFileAppender">
+            <file>${log.path}/info.json</file>
+            <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                <fileNamePattern>${log.path}/info.%d{yyyy-MM-dd}.%i.json</fileNamePattern>
+                <maxHistory>60</maxHistory>
+                <maxFileSize>50MB</maxFileSize>
+                <totalSizeCap>2GB</totalSizeCap>
+            </rollingPolicy>
+            <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+                <customFields>{"app":"airp-admin-server","env":"${spring.profiles.active}"}</customFields>
+                <timeZone>Asia/Shanghai</timeZone>
+                <includeMdcKeyName>traceId</includeMdcKeyName>
+                <includeMdcKeyName>userId</includeMdcKeyName>
+                <includeMdcKeyName>userName</includeMdcKeyName>
+                <includeMdcKeyName>methodName</includeMdcKeyName>
+                <includeMdcKeyName>className</includeMdcKeyName>
+                <includeMdcKeyName>inputParams</includeMdcKeyName>
+                <includeMdcKeyName>outputResult</includeMdcKeyName>
+                <includeMdcKeyName>executionTime</includeMdcKeyName>
+            </encoder>
+            <filter class="ch.qos.logback.classic.filter.LevelFilter">
+                <level>INFO</level>
+                <onMatch>ACCEPT</onMatch>
+                <onMismatch>DENY</onMismatch>
+            </filter>
+        </appender>
+
+        <!-- ERROR级别日志 - JSON格式 -->
+        <appender name="FILE_ERROR_JSON" class="ch.qos.logback.core.rolling.RollingFileAppender">
+            <file>${log.path}/error.json</file>
+            <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                <fileNamePattern>${log.path}/error.%d{yyyy-MM-dd}.%i.json</fileNamePattern>
+                <maxHistory>60</maxHistory>
+                <maxFileSize>50MB</maxFileSize>
+                <totalSizeCap>2GB</totalSizeCap>
+            </rollingPolicy>
+            <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+                <customFields>{"app":"airp-admin-server","env":"${spring.profiles.active}"}</customFields>
+                <timeZone>Asia/Shanghai</timeZone>
+                <throwableConverter class="net.logstash.logback.stacktrace.ShortenedThrowableConverter">
+                    <maxDepthPerThrowable>30</maxDepthPerThrowable>
+                    <maxLength>2048</maxLength>
+                    <shortenedClassNameLength>20</shortenedClassNameLength>
+                    <exclude>sun\.reflect\..*</exclude>
+                    <exclude>java\.lang\.reflect\.Method</exclude>
+                    <rootCauseFirst>true</rootCauseFirst>
+                </throwableConverter>
+                <includeMdcKeyName>traceId</includeMdcKeyName>
+                <includeMdcKeyName>userId</includeMdcKeyName>
+                <includeMdcKeyName>userName</includeMdcKeyName>
+                <includeMdcKeyName>methodName</includeMdcKeyName>
+                <includeMdcKeyName>className</includeMdcKeyName>
+                <includeMdcKeyName>inputParams</includeMdcKeyName>
+                <includeMdcKeyName>outputResult</includeMdcKeyName>
+                <includeMdcKeyName>executionTime</includeMdcKeyName>
+            </encoder>
+            <filter class="ch.qos.logback.classic.filter.LevelFilter">
+                <level>ERROR</level>
+                <onMatch>ACCEPT</onMatch>
+                <onMismatch>DENY</onMismatch>
+            </filter>
+        </appender>
+
+        <!-- WARN级别日志 - JSON格式 -->
+        <appender name="FILE_WARN_JSON" class="ch.qos.logback.core.rolling.RollingFileAppender">
+            <file>${log.path}/warn.json</file>
+            <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                <fileNamePattern>${log.path}/warn.%d{yyyy-MM-dd}.%i.json</fileNamePattern>
+                <maxHistory>60</maxHistory>
+                <maxFileSize>50MB</maxFileSize>
+                <totalSizeCap>2GB</totalSizeCap>
+            </rollingPolicy>
+            <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+                <customFields>{"app":"airp-admin-server","env":"${spring.profiles.active}"}</customFields>
+                <timeZone>Asia/Shanghai</timeZone>
+            </encoder>
+            <filter class="ch.qos.logback.classic.filter.LevelFilter">
+                <level>WARN</level>
+                <onMatch>ACCEPT</onMatch>
+                <onMismatch>DENY</onMismatch>
+            </filter>
+        </appender>
+
+        <!-- DEBUG级别日志 - JSON格式 -->
+        <appender name="FILE_DEBUG_JSON" class="ch.qos.logback.core.rolling.RollingFileAppender">
+            <file>${log.path}/debug.json</file>
+            <rollingPolicy class="ch.qos.logback.core.rolling.SizeAndTimeBasedRollingPolicy">
+                <fileNamePattern>${log.path}/debug.%d{yyyy-MM-dd}.%i.json</fileNamePattern>
+                <maxHistory>7</maxHistory>
+                <maxFileSize>50MB</maxFileSize>
+                <totalSizeCap>500MB</totalSizeCap>
+            </rollingPolicy>
+            <encoder class="net.logstash.logback.encoder.LogstashEncoder">
+                <customFields>{"app":"airp-admin-server","env":"${spring.profiles.active}"}</customFields>
+                <timeZone>Asia/Shanghai</timeZone>
+            </encoder>
+            <filter class="ch.qos.logback.classic.filter.LevelFilter">
+                <level>DEBUG</level>
+                <onMatch>ACCEPT</onMatch>
+                <onMismatch>DENY</onMismatch>
+            </filter>
+        </appender>
+    </springProfile>
+
+    <!-- 异步日志 - 提升性能（dev、test、prod环境都使用） -->
+    <springProfile name="dev,dev2,dev3,dev4,dev5,dev6,dev7,dev8,test,prod">
+        <appender name="ASYNC_INFO" class="ch.qos.logback.classic.AsyncAppender">
+            <discardingThreshold>0</discardingThreshold>
+            <queueSize>512</queueSize>
+            <appender-ref ref="FILE_INFO_JSON" />
+        </appender>
+
+        <appender name="ASYNC_ERROR" class="ch.qos.logback.classic.AsyncAppender">
+            <discardingThreshold>0</discardingThreshold>
+            <queueSize>512</queueSize>
+            <appender-ref ref="FILE_ERROR_JSON" />
+        </appender>
+
+        <appender name="ASYNC_WARN" class="ch.qos.logback.classic.AsyncAppender">
+            <discardingThreshold>0</discardingThreshold>
+            <queueSize>512</queueSize>
+            <appender-ref ref="FILE_WARN_JSON" />
+        </appender>
+
+        <appender name="ASYNC_DEBUG" class="ch.qos.logback.classic.AsyncAppender">
+            <discardingThreshold>0</discardingThreshold>
+            <queueSize>256</queueSize>
+            <appender-ref ref="FILE_DEBUG_JSON" />
+        </appender>
+    </springProfile>
+
+    <!-- 系统模块日志级别控制 -->
+    <logger name="com.airp" level="DEBUG" additivity="false">
+        <!-- dev和test环境：控制台 + 文件 -->
+        <springProfile name="dev,dev2,dev3,dev4,dev5,dev6,dev7,dev8,test">
+            <appender-ref ref="CONSOLE" />
+            <appender-ref ref="ASYNC_DEBUG" />
+            <appender-ref ref="ASYNC_INFO" />
+            <appender-ref ref="ASYNC_WARN" />
+            <appender-ref ref="ASYNC_ERROR" />
+        </springProfile>
+        <!-- prod环境：仅文件 -->
+        <springProfile name="prod">
+            <appender-ref ref="ASYNC_DEBUG" />
+            <appender-ref ref="ASYNC_INFO" />
+            <appender-ref ref="ASYNC_WARN" />
+            <appender-ref ref="ASYNC_ERROR" />
+        </springProfile>
+    </logger>
+
+    <!-- Spring日志级别控制 -->
+    <logger name="org.springframework" level="WARN" />
+    <logger name="org.mybatis" level="WARN" />
+    <logger name="com.baomidou" level="WARN" />
+
+    <!-- Root Logger -->
+    <root level="INFO">
+        <!-- dev和test环境：控制台 + 文件 -->
+        <springProfile name="dev,dev2,dev3,dev4,dev5,dev6,dev7,dev8,test">
+            <appender-ref ref="CONSOLE" />
+            <appender-ref ref="ASYNC_INFO" />
+            <appender-ref ref="ASYNC_WARN" />
+            <appender-ref ref="ASYNC_ERROR" />
+        </springProfile>
+        <!-- prod环境：仅文件 -->
+        <springProfile name="prod">
+            <appender-ref ref="ASYNC_INFO" />
+            <appender-ref ref="ASYNC_WARN" />
+            <appender-ref ref="ASYNC_ERROR" />
+        </springProfile>
+    </root>
+</configuration>

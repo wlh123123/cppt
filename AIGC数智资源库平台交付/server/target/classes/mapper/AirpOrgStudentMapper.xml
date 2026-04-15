@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpOrgStudentMapper">
+
+    <select id="selectByUserId" parameterType="String" resultType="com.airp.model.entity.org.AirpOrgStudent">
+        select id, user_id, name, username, phone, email, dept_name, faculty_no, role_name, post_name, type, head_url, 
+               deleted, 
+               create_by, create_user, create_time, update_by, update_user, update_time, remark
+        from airp_org_student where user_id = #{userId}
+    </select>
+
+    <insert id="insertStudent" parameterType="com.airp.model.entity.org.AirpOrgStudent">
+        insert into airp_org_student
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="userId != null and userId != ''">user_id,</if>
+            <if test="name != null and name != ''">name,</if>
+            <if test="username != null">username,</if>
+            <if test="phone != null">phone,</if>
+            <if test="email != null">email,</if>
+            <if test="deptName != null">dept_name,</if>
+            <if test="facultyNo != null">faculty_no,</if>
+            <if test="roleName != null">role_name,</if>
+            <if test="postName != null">post_name,</if>
+            <if test="type != null">type,</if>
+            <if test="headUrl != null">head_url,</if>
+            <if test="status != null">status,</if>
+            <if test="delFlag != null">deleted,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createUser != null">create_user,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateUser != null">update_user,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="userId != null and userId != ''">#{userId},</if>
+            <if test="name != null and name != ''">#{name},</if>
+            <if test="username != null">#{username},</if>
+            <if test="phone != null">#{phone},</if>
+            <if test="email != null">#{email},</if>
+            <if test="deptName != null">#{deptName},</if>
+            <if test="facultyNo != null">#{facultyNo},</if>
+            <if test="roleName != null">#{roleName},</if>
+            <if test="postName != null">#{postName},</if>
+            <if test="type != null">#{type},</if>
+            <if test="headUrl != null">#{headUrl},</if>
+            <if test="status != null">#{status},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createUser != null">#{createUser},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateUser != null">#{updateUser},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateStudent" parameterType="com.airp.model.entity.org.AirpOrgStudent">
+        update airp_org_student
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="name != null and name != ''">name = #{name},</if>
+            <if test="username != null">username = #{username},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="deptName != null">dept_name = #{deptName},</if>
+            <if test="facultyNo != null">faculty_no = #{facultyNo},</if>
+            <if test="roleName != null">role_name = #{roleName},</if>
+            <if test="postName != null">post_name = #{postName},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="headUrl != null">head_url = #{headUrl},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateUser != null">update_user = #{updateUser},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where user_id = #{userId}
+    </update>
+
+    <select id="selectDeptListByUserId" parameterType="String" resultType="String">
+        select dept_list
+        from airp_org_student
+        where user_id = #{userId}
+        limit 1
+    </select>
+
+    <select id="selectByUserIds" resultType="com.airp.model.entity.org.AirpOrgStudent">
+        select id, user_id, name, username, phone, email, dept_name, faculty_no, role_name, post_name, type, head_url,
+               deleted,
+               create_by, create_user, create_time, update_by, update_user, update_time, remark
+        from airp_org_student
+        where user_id in
+        <foreach collection="userIds" item="userId" open="(" separator="," close=")">
+            #{userId}
+        </foreach>
+    </select>
+
+</mapper>
+

@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpMessageTemplateMapper">
+
+    <resultMap id="AirpMessageTemplateResult" type="com.airp.model.entity.message.AirpMessageTemplate">
+        <id property="templateId" column="template_id"/>
+        <result property="messageType" column="message_type"/>
+        <result property="templateName" column="template_name"/>
+        <result property="templateContent" column="template_content"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createUser" column="create_user"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateUser" column="update_user"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <select id="selectByMessageType" parameterType="string" resultMap="AirpMessageTemplateResult">
+        SELECT
+            template_id,
+            message_type,
+            template_name,
+            template_content,
+            del_flag,
+            create_by,
+            create_user,
+            create_time,
+            update_by,
+            update_user,
+            update_time,
+            remark
+        FROM airp_message_template
+        WHERE message_type = #{messageType}
+          AND del_flag = '0'
+        LIMIT 1
+    </select>
+
+</mapper>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

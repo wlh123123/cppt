@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.upload.AirpAttachmentMapper">
+
+    <resultMap id="AttachmentResult" type="com.airp.model.entity.upload.AirpAttachment">
+        <id property="attachmentId" column="attachment_id"/>
+        <result property="fileName" column="file_name"/>
+        <result property="fileSize" column="file_size"/>
+        <result property="fileType" column="file_type"/>
+        <result property="contentType" column="content_type"/>
+        <result property="fileHash" column="file_hash"/>
+        <result property="ossPath" column="oss_path"/>
+        <result property="ossBucket" column="oss_bucket"/>
+        <result property="ossKey" column="oss_key"/>
+        <result property="storageType" column="storage_type"/>
+        <result property="businessType" column="business_type"/>
+        <result property="businessId" column="business_id"/>
+        <result property="uploadTaskId" column="upload_task_id"/>
+        <result property="status" column="status"/>
+        <result property="delFlag" column="del_flag"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createUser" column="create_user"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateUser" column="update_user"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <select id="selectByUploadTaskId" resultMap="AttachmentResult">
+        SELECT * FROM airp_attachment 
+        WHERE upload_task_id = #{uploadTaskId} 
+          AND del_flag = '0'
+        LIMIT 1
+    </select>
+
+    <select id="selectByBusinessTypeAndId" resultMap="AttachmentResult">
+        SELECT * FROM airp_attachment 
+        WHERE business_type = #{businessType} 
+          AND business_id = #{businessId}
+          AND del_flag = '0'
+        ORDER BY create_time DESC
+    </select>
+
+</mapper>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

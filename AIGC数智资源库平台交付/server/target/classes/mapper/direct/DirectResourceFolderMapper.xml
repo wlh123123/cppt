@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.direct.DirectResourceFolderMapper">
+    
+    <resultMap type="com.airp.model.entity.resource.AirpResourceFolder" id="AirpResourceFolderResult">
+        <result property="folderId"           column="folder_id"           />
+        <result property="folderName"         column="folder_name"         />
+        <result property="parentFolderId"     column="parent_folder_id"    />
+        <result property="folderPath"         column="folder_path"         />
+        <result property="folderLevel"        column="folder_level"        />
+        <result property="resourceLibraryId" column="resource_library_id" />
+        <result property="storageId"          column="storage_id"          />
+        <result property="storageType"        column="storage_type"        />
+        <result property="storagePath"        column="storage_path"        />
+        <result property="parentStorageId"    column="parent_storage_id"   />
+        <result property="sortOrder"          column="sort_order"          />
+        <result property="status"             column="status"              />
+        <result property="delFlag"           column="del_flag"            />
+        <result property="createBy"           column="create_by"           />
+        <result property="createUser"         column="create_user"         />
+        <result property="createTime"         column="create_time"         />
+        <result property="updateBy"           column="update_by"           />
+        <result property="updateUser"         column="update_user"         />
+        <result property="updateTime"         column="update_time"         />
+        <result property="remark"             column="remark"              />
+        <result property="parentFolderName"   column="parent_folder_name"  />
+    </resultMap>
+
+    <sql id="selectAirpResourceFolderVo">
+        select f.folder_id, f.folder_name, f.parent_folder_id, f.folder_path, f.folder_level, 
+               f.resource_library_id, f.storage_id, f.storage_type, f.storage_path, f.parent_storage_id,
+               f.sort_order, f.status, f.del_flag, f.create_by, f.create_user, f.create_time, 
+               f.update_by, f.update_user, f.update_time, f.remark,
+               p.folder_name as parent_folder_name
+        from airp_resource_folder f
+        left join airp_resource_folder p on f.parent_folder_id = p.folder_id
+    </sql>
+
+    <select id="selectById" parameterType="Long" resultMap="AirpResourceFolderResult">
+        <include refid="selectAirpResourceFolderVo"/>
+        where f.folder_id = #{folderId}
+    </select>
+
+    <select id="selectRootFolderByLibraryId" parameterType="Long" resultMap="AirpResourceFolderResult">
+        <include refid="selectAirpResourceFolderVo"/>
+        where f.resource_library_id = #{resourceLibraryId}
+        and (f.parent_folder_id IS NULL OR f.parent_folder_id = 0)
+        and f.status = '0'
+        order by f.sort_order, f.create_time asc
+    </select>
+        
+</mapper>
+
+

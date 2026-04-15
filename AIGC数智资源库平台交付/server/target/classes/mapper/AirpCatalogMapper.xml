@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpCatalogMapper">
+
+    <select id="selectCatalogList" resultType="com.airp.model.entity.resource.AirpCatalog">
+        SELECT 
+            c.catalog_id,
+            c.catalog_name,
+            c.catalog_description,
+            c.sort_order,
+            c.status,
+            c.create_by,
+            c.create_user,
+            c.create_time,
+            c.update_by,
+            c.update_user,
+            c.update_time,
+            c.remark,
+            COALESCE(rc.resource_count, 0) as resource_count
+        FROM airp_catalog c
+        LEFT JOIN (
+            SELECT 
+                catalog_id,
+                COUNT(*) as resource_count
+            FROM airp_resource_catalog
+            WHERE status = '0'
+            GROUP BY catalog_id
+        ) rc ON c.catalog_id = rc.catalog_id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (c.catalog_name LIKE CONCAT('%', #{keyword}, '%') 
+                     OR c.catalog_description LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+        </where>
+        <!-- 排序由PageHelper.orderBy()控制，如果未设置排序则默认按sort_order ASC, create_time DESC -->
+    </select>
+
+    <select id="selectCatalogById" parameterType="Long" resultType="com.airp.model.entity.resource.AirpCatalog">
+        SELECT 
+            c.catalog_id,
+            c.catalog_name,
+            c.catalog_description,
+            c.sort_order,
+            c.status,
+            c.create_by,
+            c.create_user,
+            c.create_time,
+            c.update_by,
+            c.update_user,
+            c.update_time,
+            c.remark
+        FROM airp_catalog c
+        WHERE c.catalog_id = #{id}
+    </select>
+
+    <select id="selectResourceCountByCatalogIds" resultType="map">
+        SELECT 
+            catalog_id as catalogId,
+            COUNT(*) as resourceCount
+        FROM airp_resource_catalog
+        WHERE catalog_id IN
+        <foreach collection="catalogIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        AND status = '0'
+        GROUP BY catalog_id
+    </select>
+
+    <select id="checkCatalogNameExists" resultType="int">
+        SELECT COUNT(*)
+        FROM airp_catalog
+        WHERE catalog_name = #{catalogName}
+        <if test="excludeId != null">
+            AND catalog_id != #{excludeId}
+        </if>
+    </select>
+
+</mapper>

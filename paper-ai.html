@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>AI 智能组卷 - 测评中心</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/reset.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/content.css" />
+    <link rel="stylesheet" href="css/paper-ai.css" />
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet" />
+</head>
+<body>
+    <div class="app-container">
+        <div class="main-content">
+            <header class="content-header">
+                <div class="breadcrumb">
+                    <a href="javascript:void(0)" id="paper-ai-return">测评中心</a>
+                    <i class="ri-arrow-right-s-line"></i>
+                    <span class="active">组卷管理</span>
+                    <i class="ri-arrow-right-s-line"></i>
+                    <span class="active">AI 智能组卷</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-outline" id="paper-ai-back">返回列表</button>
+                    <button class="btn btn-primary" id="paper-ai-save">保存</button>
+                </div>
+            </header>
+
+            <div class="content-body paper-ai-page">
+                <div class="paper-ai-top">
+                    <div class="paper-ai-title" id="paper-ai-title">AI 生成试卷</div>
+                    <div class="paper-ai-sub" id="paper-ai-sub">AI 智能组卷 · 未发布</div>
+                </div>
+
+                <div class="paper-ai-shell">
+                    <aside class="paper-ai-nav">
+                        <div class="paper-ai-tabs paper-ai-tabs-in-nav">
+                            <button class="paper-ai-tab active" type="button" data-paper-ai-tab="detail">试卷详情</button>
+                            <button class="paper-ai-tab" type="button" data-paper-ai-tab="settings">试卷设置</button>
+                        </div>
+                        <div id="paper-ai-detail-panel">
+                            <div id="paper-ai-nav-sections" class="paper-ai-nav-sections"></div>
+                        </div>
+                        <div id="paper-ai-settings-panel" class="hidden">
+                            <div class="paper-ai-settings-grid">
+                                <div class="form-group">
+                                    <label>试卷名称</label>
+                                    <input type="text" class="form-input" id="paper-ai-setting-name" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label>岗位模型</label>
+                                    <input type="text" class="form-input" id="paper-ai-setting-model" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label>总分（配置）</label>
+                                    <input type="number" class="form-input" id="paper-ai-setting-total-score" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label>可见范围</label>
+                                    <div class="paper-visibility">
+                                        <label class="paper-radio">
+                                            <input type="radio" name="paper-ai-visibility" value="public" checked>
+                                            共有
+                                        </label>
+                                        <label class="paper-radio">
+                                            <input type="radio" name="paper-ai-visibility" value="private">
+                                            私有
+                                        </label>
+                                    </div>
+                                    <div class="paper-visibility-summary text-secondary" id="paper-ai-visibility-summary"></div>
+                                </div>
+                                <div class="form-group">
+                                    <label>测评时长（分钟）</label>
+                                    <input type="number" class="form-input" id="paper-ai-setting-duration" placeholder="请输入时长">
+                                </div>
+                                <div class="form-group">
+                                    <label>考试开始时间</label>
+                                    <input type="datetime-local" class="form-input" id="paper-ai-setting-exam-start">
+                                </div>
+                                <div class="form-group">
+                                    <label>考试结束时间</label>
+                                    <input type="datetime-local" class="form-input" id="paper-ai-setting-exam-end">
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <main class="paper-ai-main">
+                        <div class="paper-ai-stem-list-header">
+                            <div>
+                                <div class="paper-ai-stem-list-title">试卷详情</div>
+                                <div class="paper-ai-stem-list-hint">点击题干可展开/收起题目详情</div>
+                            </div>
+                            <div class="paper-ai-question-actions">
+                                <button class="btn btn-outline btn-sm" id="paper-ai-move-up">上移</button>
+                                <button class="btn btn-outline btn-sm" id="paper-ai-move-down">下移</button>
+                                <button class="btn btn-outline btn-sm" id="paper-ai-delete">删除题目</button>
+                            </div>
+                        </div>
+                        <div id="paper-ai-stem-list" class="paper-ai-stem-list"></div>
+                    </main>
+                </div>
+
+                <div class="modal-overlay hidden" id="paper-ai-save-confirm-modal">
+                    <div class="modal-container">
+                        <div class="modal-header">
+                            <h3>保存试卷</h3>
+                            <button class="btn-icon" id="paper-ai-save-close"><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="modal-body">
+                            <p style="margin-bottom: 12px;">是否将当前试卷中的题目写入题库管理？</p>
+                            <p class="text-secondary" style="font-size: 13px;">
+                                写入题库时将保留题目来源标记，例如 AI 生成（AI_GENERATED）或 AI 辅助修改（AI_ASSISTED）。
+                            </p>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" id="paper-ai-save-draft-only">仅保存试卷</button>
+                            <button class="btn btn-primary" id="paper-ai-save-with-bank">保存并写入题库</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/paper-org-picker.js"></script>
+    <script src="js/question-schema-adapter.js"></script>
+    <script src="js/paper-ai.js"></script>
+</body>
+</html>

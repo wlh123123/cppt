@@ -1,0 +1,36 @@
+:root {
+    /* Color System - Based on UI Spec */
+    --color-primary: #6C5DD3;
+    --color-primary-hover: #5A4Cb4;
+    --color-primary-light: #F0EFFF;
+    
+    --text-main: #1B1D21;
+    --text-secondary: #808191;
+    --text-placeholder: #B2B3BD;
+    
+    --border-color: #E4E4E4;
+    --bg-white: #FFFFFF;
+    --bg-gray: #F9FAFC;
+    
+    --color-danger: #FF754C;
+    --color-success: #33D69F;
+    --color-warning: #FFAD46;
+
+    /* Spacing */
+    --spacing-xs: 4px;
+    --spacing-sm: 8px;
+    --spacing-md: 16px;
+    --spacing-lg: 24px;
+    --spacing-xl: 32px;
+
+    /* Layout */
+    --sidebar-main-width: 96px; /* Slightly wider for icons + text */
+    --sidebar-sub-width: 240px;
+    --header-height: 64px;
+
+    /* Border Radius */
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 16px;
+    --radius-pill: 999px;
+}

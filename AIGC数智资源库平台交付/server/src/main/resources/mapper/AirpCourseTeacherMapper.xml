@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpCourseTeacherMapper">
+
+    <!-- 关联查询课程教师信息（关联 airp_course_teacher_relation 和 airp_org_teacher） -->
+    <select id="selectByCourseIdWithTeacherInfo" parameterType="long" resultType="com.airp.model.dto.response.course.CourseTeacherVO">
+        select 
+            ctr.id,
+            ctr.course_id as courseId,
+            ctr.teacher_id as teacherId,
+            ot.name as teacherName,
+            ot.username,
+            ot.phone,
+            ot.email,
+            ot.dept_name as deptName,
+            ot.faculty_no as facultyNo,
+            ot.role_name as roleName,
+            ot.post_name as postName,
+            ot.head_url as headUrl,
+            ot.user_info as introduction,
+            ot.job_title as jobTitle,
+            ctr.is_incharge
+        from airp_course_teacher_relation ctr
+        left join airp_org_teacher ot on ctr.teacher_id = ot.user_id
+        where ctr.course_id = #{courseId}
+        order by ctr.id asc
+    </select>
+
+
+    <!-- ========== airp_course_teacher_relation 表操作 ========== -->
+    
+    <!-- 批量插入教师关联记录 -->
+    <insert id="insertTeacherRelationBatch" parameterType="java.util.List">
+        insert into airp_course_teacher_relation
+        (course_id, teacher_id, is_incharge, create_by, create_user, create_time, update_by, update_user, update_time)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.courseId}, #{item.teacherId}, #{item.isIncharge}, #{item.createBy}, #{item.createUser}, #{item.createTime}, #{item.updateBy}, #{item.updateUser}, #{item.updateTime})
+        </foreach>
+    </insert>
+
+    <!-- 批量删除教师关联记录 -->
+    <delete id="deleteTeacherRelationBatch">
+        delete from airp_course_teacher_relation 
+        where course_id = #{courseId} 
+        and teacher_id in
+        <foreach collection="teacherIds" item="teacherId" open="(" separator="," close=")">
+            #{teacherId}
+        </foreach>
+    </delete>
+
+    <!-- 删除课程的所有教师关联 -->
+    <delete id="deleteByCourseId" parameterType="long">
+        delete from airp_course_teacher_relation where course_id = #{courseId}
+    </delete>
+
+    <!-- 批量更新负责人标记 -->
+    <update id="updateInchargeBatch">
+        update airp_course_teacher_relation 
+        set is_incharge = #{isIncharge},
+            update_by = #{updateBy},
+            update_user = #{updateUser},
+            update_time = now()
+        where course_id = #{courseId} 
+        and teacher_id in
+        <foreach collection="teacherIds" item="teacherId" open="(" separator="," close=")">
+            #{teacherId}
+        </foreach>
+    </update>
+
+    <!-- 根据课程ID查询教师关联记录 -->
+    <select id="selectTeacherRelationsByCourseId" parameterType="long" resultType="com.airp.model.entity.course.AirpCourseTeacherRelation">
+        SELECT 
+            id,
+            course_id as courseId,
+            teacher_id as teacherId,
+            is_incharge as isIncharge,
+            create_by as createBy,
+            create_user as createUser,
+            create_time as createTime,
+            update_by as updateBy,
+            update_user as updateUser,
+            update_time as updateTime
+        FROM airp_course_teacher_relation
+        WHERE course_id = #{courseId}
+        ORDER BY id ASC
+    </select>
+
+    <!-- 插入单个教师关联记录 -->
+    <insert id="insertTeacherRelation" parameterType="com.airp.model.entity.course.AirpCourseTeacherRelation" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO airp_course_teacher_relation (
+            course_id, teacher_id, is_incharge, create_by, create_user, create_time, update_by, update_user, update_time
+        ) VALUES (
+            #{courseId}, #{teacherId}, #{isIncharge}, #{createBy}, #{createUser}, #{createTime}, #{updateBy}, #{updateUser}, #{updateTime}
+        )
+    </insert>
+
+</mapper>
+

@@ -1,0 +1,1 @@
+import{R as e,e as s,h as o}from"./index-kry-ys3N.js";import p from"./pages-course-index.DPNeBjHY.js";import"./page.DUtqjzE5.js";import"./course.DO1OUyI8.js";import"./uni-tag.DmK-Vvkx.js";import"./_plugin-vue_export-helper.BCo6x5W8.js";const r={__name:"index",setup:r=>(e("lesson",1),(e,r)=>(o(),s(p)))};export{r as default};

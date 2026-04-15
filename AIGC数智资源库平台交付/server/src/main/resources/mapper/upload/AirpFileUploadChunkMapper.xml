@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.upload.AirpFileUploadChunkMapper">
+
+    <resultMap id="ChunkResult" type="com.airp.model.entity.upload.AirpFileUploadChunk">
+        <id property="chunkId" column="chunk_id"/>
+        <result property="taskId" column="task_id"/>
+        <result property="chunkIndex" column="chunk_index"/>
+        <result property="chunkSize" column="chunk_size"/>
+        <result property="chunkHash" column="chunk_hash"/>
+        <result property="tempPath" column="temp_path"/>
+        <result property="tempFileName" column="temp_file_name"/>
+        <result property="chunkStatus" column="chunk_status"/>
+        <result property="uploadRetryCount" column="upload_retry_count"/>
+        <result property="uploadTime" column="upload_time"/>
+        <result property="errorMessage" column="error_message"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="selectByTaskId" resultMap="ChunkResult">
+        SELECT * FROM airp_file_upload_chunk 
+        WHERE task_id = #{taskId} 
+        ORDER BY chunk_index ASC
+    </select>
+
+    <select id="selectByTaskIdAndIndex" resultMap="ChunkResult">
+        SELECT * FROM airp_file_upload_chunk 
+        WHERE task_id = #{taskId} AND chunk_index = #{chunkIndex}
+    </select>
+
+    <select id="countUploadedChunks" resultType="int">
+        SELECT COUNT(*) FROM airp_file_upload_chunk 
+        WHERE task_id = #{taskId} AND chunk_status = '1'
+    </select>
+
+    <select id="selectUploadedChunkIndexes" resultType="int">
+        SELECT chunk_index FROM airp_file_upload_chunk 
+        WHERE task_id = #{taskId} AND chunk_status = '1'
+        ORDER BY chunk_index ASC
+    </select>
+
+    <delete id="deleteByTaskId" parameterType="Long">
+        DELETE FROM airp_file_upload_chunk 
+        WHERE task_id = #{taskId}
+    </delete>
+
+</mapper>
+
+

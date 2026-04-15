@@ -1,0 +1,41 @@
+.t-button {
+  --ripple-color: transparent !important;
+}
+.t-button--variant-base {
+  --td-bg-color-component: var(--td-brand-color-2);
+  --td-bg-color-component-hover: var(--td-brand-color-3);
+}
+.t-button--variant-outline {
+  &:hover {
+    --td-bg-color-specialcomponent: var(--td-brand-color-1);
+  }
+}
+
+.t-button:not(.t-is-loading):not(.t-is-disabled):not([shadowless]) {
+  &.t-button--theme-default {
+    &:active {
+      box-shadow: 0 0 0 4px var(--td-brand-color-2);//#64748B40;
+    }
+  }
+  &.t-button--theme-primary {
+    &:active
+    {
+      box-shadow: 0 0 0 4px #4F46E540;
+    }
+  }
+  &.t-button--theme-danger {
+    &:active {
+      box-shadow: 0 0 0 4px #E11D4840;
+    }
+  }
+  &.t-button--theme-warning {
+    &:active {
+      box-shadow: 0 0 0 4px #D9770640;
+    }
+  }
+  &.t-button--theme-success {
+    &:active {
+      box-shadow: 0 0 0 4px #16A34A40;
+    }
+  }
+}

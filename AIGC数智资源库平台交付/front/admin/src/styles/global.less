@@ -1,0 +1,25 @@
+.font-weight-bold {
+  font-weight: 600 !important;
+}
+.font-weight-medium {
+  font-weight: 500 !important;
+}
+
+// 手势鼠标
+.pointer {
+  cursor: pointer;
+}
+
+// 不可选择
+.select-none {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+// 鼠标移到上面的时候
+.hoverable {
+  &-content { margin-left: 6px; display: none !important; }
+  &:hover &-content { display: initial !important; }
+}

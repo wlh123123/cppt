@@ -1,0 +1,210 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpCourseFavoriteMapper">
+
+    <resultMap id="CourseFavoriteResult" type="com.airp.model.entity.course.AirpCourseFavorite">
+        <id property="favoriteId" column="favorite_id"/>
+        <result property="courseId" column="course_id"/>
+        <result property="courseCategory" column="course_category"/>
+        <result property="courseType" column="course_type"/>
+        <result property="favoriteTime" column="favorite_time"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createUser" column="create_user"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateUser" column="update_user"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <resultMap id="CourseFavoriteVOResult" type="com.airp.model.dto.response.course.CourseFavoriteVO">
+        <!-- 收藏信息 -->
+        <id property="favoriteId" column="favorite_id"/>
+        <result property="courseId" column="course_id"/>
+        <result property="favoriteTime" column="favorite_time"/>
+        <!-- 课程基础信息 -->
+        <result property="courseName" column="course_name"/>
+        <result property="courseType" column="course_type"/>
+        <result property="courseCategory" column="course_category"/>
+        <result property="courseCover" column="course_cover"/>
+        <result property="courseStatus" column="course_status"/>
+        <result property="publishStatus" column="publish_status"/>
+        <result property="studentCount" column="student_count"/>
+    </resultMap>
+
+    <!-- 插入课程收藏记录 -->
+    <insert id="insertCourseFavorite" parameterType="com.airp.model.entity.course.AirpCourseFavorite"
+            useGeneratedKeys="true" keyProperty="favoriteId">
+        insert into airp_course_favorites
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="courseId != null">course_id,</if>
+            <if test="courseCategory != null">course_category,</if>
+            <if test="courseType != null">course_type,</if>
+            <if test="favoriteTime != null">favorite_time,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createUser != null and createUser != ''">create_user,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateUser != null and updateUser != ''">update_user,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="courseId != null">#{courseId},</if>
+            <if test="courseCategory != null">#{courseCategory},</if>
+            <if test="courseType != null">#{courseType},</if>
+            <if test="favoriteTime != null">#{favoriteTime},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createUser != null and createUser != ''">#{createUser},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateUser != null and updateUser != ''">#{updateUser},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+        </trim>
+    </insert>
+
+    <!-- 根据收藏ID查询 -->
+    <select id="selectCourseFavoriteByFavoriteId" resultMap="CourseFavoriteResult" parameterType="long">
+        select favorite_id, course_id, course_category, course_type, favorite_time,
+               create_by, create_user, create_time,
+               update_by, update_user, update_time, remark
+        from airp_course_favorites
+        where favorite_id = #{favoriteId}
+    </select>
+
+    <!-- 检查用户是否已收藏指定课程 -->
+    <select id="checkUserFavorite" resultMap="CourseFavoriteResult">
+        select favorite_id, course_id, course_category, course_type, favorite_time,
+               create_by, create_user, create_time,
+               update_by, update_user, update_time, remark
+        from airp_course_favorites
+        where create_by = #{userId}
+          and course_id = #{courseId}
+        limit 1
+    </select>
+
+    <!-- 删除收藏（单条，物理删除） -->
+    <delete id="deleteCourseFavoriteByFavoriteId" parameterType="long">
+        delete from airp_course_favorites where favorite_id = #{favoriteId}
+    </delete>
+
+    <!-- 批量删除收藏（物理删除） -->
+    <delete id="deleteCourseFavoriteByFavoriteIds">
+        delete from airp_course_favorites
+        where favorite_id in
+        <foreach item="favoriteId" collection="favoriteIds" open="(" separator="," close=")">
+            #{favoriteId}
+        </foreach>
+    </delete>
+
+    <!-- 查询用户收藏列表（关联课程表，返回VO） -->
+    <select id="selectUserFavorites" resultMap="CourseFavoriteVOResult">
+        select
+            f.favorite_id,
+            f.course_id,
+            f.course_category,
+            f.course_type,
+            f.favorite_time,
+            c.course_name,
+            c.course_cover,
+            c.course_status,
+            c.publish_status,
+            c.student_count
+        from airp_course_favorites f
+                 inner join airp_course_base c on f.course_id = c.course_id
+        where f.create_by = #{userId}
+          and c.del_flag = '0'
+          and c.status = '0'
+        <if test="keyword != null and keyword != ''">
+            and c.course_name like concat('%', #{keyword}, '%')
+        </if>
+        <if test="courseType != null and courseType != ''">
+            and f.course_type = #{courseType}
+        </if>
+        <if test="courseCategory != null and courseCategory != ''">
+            and f.course_category = #{courseCategory}
+        </if>
+        <choose>
+            <when test="sortField == 'courseName'">
+                order by c.course_name
+                <if test="sortOrder != null and sortOrder == 1"> desc</if>
+                <if test="sortOrder == null or sortOrder == 0"> asc</if>
+            </when>
+            <when test="sortField == 'favoriteTime'">
+                order by f.favorite_time
+                <if test="sortOrder != null and sortOrder == 1"> desc</if>
+                <if test="sortOrder == null or sortOrder == 0"> asc</if>
+            </when>
+            <otherwise>
+                order by f.favorite_time desc
+            </otherwise>
+        </choose>
+    </select>
+
+    <!-- 统计用户收藏总数 -->
+    <select id="countUserFavorites" resultType="long">
+        select count(*)
+        from airp_course_favorites f
+                 inner join airp_course_base c on f.course_id = c.course_id
+        where f.create_by = #{userId}
+          and c.del_flag = '0'
+          and c.status = '0'
+        <if test="keyword != null and keyword != ''">
+            and c.course_name like concat('%', #{keyword}, '%')
+        </if>
+        <if test="courseType != null and courseType != ''">
+            and f.course_type = #{courseType}
+        </if>
+        <if test="courseCategory != null and courseCategory != ''">
+            and f.course_category = #{courseCategory}
+        </if>
+    </select>
+
+    <!-- 查询用户的课程收藏记录基本信息（仅返回 favoriteId, courseId, favoriteTime） -->
+    <select id="selectUserFavoriteRecords" resultMap="CourseFavoriteResult">
+        select
+            f.favorite_id,
+            f.course_id,
+            f.favorite_time
+        from airp_course_favorites f
+                 inner join airp_course_base c on f.course_id = c.course_id
+        where f.create_by = #{userId}
+          and c.del_flag = '0'
+          and c.status = '0'
+        <if test="keyword != null and keyword != ''">
+            and c.course_name like concat('%', #{keyword}, '%')
+        </if>
+        <if test="courseType != null and courseType != ''">
+            and f.course_type = #{courseType}
+        </if>
+        <if test="courseCategory != null and courseCategory != ''">
+            and f.course_category = #{courseCategory}
+        </if>
+        <choose>
+            <when test="sortField == 'courseName'">
+                order by c.course_name
+                <if test="sortOrder != null and sortOrder == 1"> desc</if>
+                <if test="sortOrder == null or sortOrder == 0"> asc</if>
+            </when>
+            <when test="sortField == 'favoriteTime'">
+                order by f.favorite_time
+                <if test="sortOrder != null and sortOrder == 1"> desc</if>
+                <if test="sortOrder == null or sortOrder == 0"> asc</if>
+            </when>
+            <otherwise>
+                order by f.favorite_time desc
+            </otherwise>
+        </choose>
+    </select>
+</mapper>
+
+
+
+
+
+
+
+

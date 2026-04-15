@@ -1,0 +1,4 @@
+#nprogress .bar {
+  background: var(--td-brand-color) !important;
+  height: 2px !important;
+}

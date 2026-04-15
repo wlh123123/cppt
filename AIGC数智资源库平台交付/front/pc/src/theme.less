@@ -1,0 +1,119 @@
+:root {
+  background-color: #F1F5F9;
+
+  font-family: PingFang SC, Helvetica Neue, Helvetica, Hiragino Sans GB, Microsoft YaHei, Arial, sans-serif;
+
+  // font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+
+  --aigc-text-color: #475569;
+  --aigc-header-color: #1E293B;
+  --aigc-primary-color: #4F46E5;
+  --aigc-border-color: #E2E8F0;
+  --aigc-background-color: #F8FAFC;
+  --aigc-background-secondary-color: #F1F5F9;
+  // --aigc-background-primary-color: #E0E7FF;
+  --aigc-background-primary-color: linear-gradient(90deg, #E0E7FF 0%, #887AFF 100%);
+  
+}
+
+.ant-tag-blue {
+  color: var(--aigc-primary-color);
+  background: #EEF2FF;
+}
+
+.ant-result {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  .ant-result-title:empty {
+    display: none;
+  }
+}
+
+#nprogress .bar {
+  background: var(--aigc-primary-color) !important;
+  height: 2px !important;
+}
+
+
+body {
+  min-width: 960px;
+  margin: 0;
+}
+
+*,
+*:before,
+*:after {
+  box-sizing: inherit;
+}
+
+[flex] {
+  display: -webkit-flex;
+  display: flex;
+
+  &[inline] { display: inline-flex }
+  &[fill] {flex: 1}
+  &[fit] {flex: none/*0 0 auto*/}
+  &[auto] {flex: auto/*1 1 auto*/}
+  &[column] {flex-direction: column}
+}
+
+a:focus,
+a:active {
+  outline: none;
+}
+
+a,
+a:focus,
+a:hover {
+  cursor: pointer;
+  color: inherit;
+  text-decoration: none;
+}
+a:hover {
+  color: var(--aigc-primary-color);//v-bind('$token.colorPrimary');
+}
+h1,h2,h3,h4,h5,h6 {
+  margin: 0;
+  line-height: 1.1;
+  // margin-top: 2.5rem;
+  text-wrap: pretty;
+}
+h1, h2 {
+  // margin-top: 3.5rem;
+  // margin-bottom: 1.5rem;
+}
+h1 { font-size: 1.4rem }
+h2 { font-size: 1.2rem }
+h3 { font-size: 1.1rem }
+h4, h5, h6 { font-size: 1rem }
+
+// ul,
+// ol {
+//   list-style: none;
+// }
+
+p {
+  margin: 0;
+  margin-bottom: 0;
+}
+
+canvas {
+  display: block;
+}
+
+iframe {
+  border: 0;
+}
+
+.select-none {
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+

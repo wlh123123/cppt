@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpEvalAnswerMapper">
+
+    <resultMap id="EvalAnswerResultMap" type="com.airp.model.entity.evaluate.AirpEvalAnswer">
+        <id property="answerId" column="answer_id"/>
+        <result property="submissionId" column="submission_id"/>
+        <result property="homeworkId" column="homework_id"/>
+        <result property="catalogId" column="catalog_id"/>
+        <result property="questionId" column="question_id"/>
+        <result property="parentQuestionId" column="parent_question_id"/>
+        <result property="questionType" column="question_type"/>
+        <result property="isObjective" column="is_objective"/>
+        <result property="questionScore" column="question_score"/>
+        <result property="studentScore" column="student_score"/>
+        <result property="isCorrect" column="is_correct"/>
+        <result property="timeUsed" column="time_used"/>
+        <result property="studentAnswer" column="student_answer"/>
+        <result property="questionSnapshot" column="question_snapshot"/>
+        <result property="autoReviewData" column="auto_review_data"/>
+        <result property="manualReviewData" column="manual_review_data"/>
+        <result property="reviewMode" column="review_mode"/>
+        <result property="reviewStatus" column="review_status"/>
+        <result property="reviewTime" column="review_time"/>
+        <result property="reviewBy" column="review_by"/>
+        <result property="reviewUser" column="review_user"/>
+        <result property="teacherComment" column="teacher_comment"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createUser" column="create_user"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateUser" column="update_user"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <select id="selectBySubmissionId" resultMap="EvalAnswerResultMap">
+        SELECT * FROM airp_eval_answer WHERE submission_id = #{submissionId}
+    </select>
+
+    <delete id="deleteBySubmissionId">
+        DELETE FROM airp_eval_answer WHERE submission_id = #{submissionId}
+    </delete>
+
+    <insert id="insertBatch">
+        INSERT INTO airp_eval_answer(
+            submission_id,
+            homework_id,
+            catalog_id,
+            question_id,
+            parent_question_id,
+            question_type,
+            is_objective,
+            question_score,
+            student_score,
+            is_correct,
+            time_used,
+            student_answer,
+            question_snapshot,
+            auto_review_data,
+            manual_review_data,
+            review_mode,
+            review_status,
+            review_time,
+            review_by,
+            review_user,
+            teacher_comment,
+            create_by,
+            create_user,
+            create_time,
+            update_by,
+            update_user,
+            update_time,
+            remark
+        )
+        VALUES
+        <foreach collection="list" item="item" separator=",">
+            (
+                #{item.submissionId},
+                #{item.homeworkId},
+                #{item.catalogId},
+                #{item.questionId},
+                #{item.parentQuestionId},
+                #{item.questionType},
+                #{item.isObjective},
+                #{item.questionScore},
+                #{item.studentScore},
+                #{item.isCorrect},
+                #{item.timeUsed},
+                #{item.studentAnswer},
+                #{item.questionSnapshot},
+                #{item.autoReviewData},
+                #{item.manualReviewData},
+                #{item.reviewMode},
+                #{item.reviewStatus},
+                #{item.reviewTime},
+                #{item.reviewBy},
+                #{item.reviewUser},
+                #{item.teacherComment},
+                #{item.createBy},
+                #{item.createUser},
+                #{item.createTime},
+                #{item.updateBy},
+                #{item.updateUser},
+                #{item.updateTime},
+                #{item.remark}
+            )
+        </foreach>
+    </insert>
+
+</mapper>
+
+

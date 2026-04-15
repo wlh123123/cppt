@@ -1,0 +1,1 @@
+import{ah as a,a9 as n}from"./index-GDBH9v25.js";function g(e,s){return e=a(e),{getList:t=>n.get(e,{params:t}),find:(t,r)=>n.get(`${e}/${t}`,{params:r}),create:t=>n.post(e,a(t)),update:(t,r)=>{const o=t?`${e}/${t}`:e;return n.put(o,a(r))},remove:t=>{const r={[s]:Array.isArray(t)?t:[t]};return n.delete(e,{data:r})}}}export{g as u};

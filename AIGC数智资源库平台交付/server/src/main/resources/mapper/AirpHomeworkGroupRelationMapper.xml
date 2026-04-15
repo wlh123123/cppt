@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpHomeworkGroupRelationMapper">
+
+    <resultMap id="RelationResult" type="com.airp.model.entity.evaluate.AirpHomeworkGroupRelation">
+        <id property="relationId" column="relation_id"/>
+        <result property="homeworkId" column="homework_id"/>
+        <result property="groupId" column="group_id"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="selectByHomeworkId" resultMap="RelationResult">
+        SELECT *
+        FROM airp_homework_group_relation
+        WHERE homework_id = #{homeworkId}
+    </select>
+
+    <delete id="deleteByHomeworkId">
+        DELETE FROM airp_homework_group_relation WHERE homework_id = #{homeworkId}
+    </delete>
+
+    <insert id="batchInsert">
+        INSERT INTO airp_homework_group_relation(homework_id, group_id, create_by, create_time)
+        VALUES
+        <foreach collection="relations" item="relation" separator=",">
+            (#{relation.homeworkId}, #{relation.groupId}, #{relation.createBy}, NOW())
+        </foreach>
+    </insert>
+
+</mapper>

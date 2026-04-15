@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>作答记录</title>
+    <link rel="stylesheet" href="css/reset.css" />
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/content.css" />
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body>
+    <div class="module-view" id="view-teacher-marking">
+        <div class="paper-detail" id="tm-workbench-panel" style="display:block;">
+            <div class="paper-detail-header">
+                <div>
+                    <div class="paper-detail-title" id="pr-title">作答记录</div>
+                    <div class="paper-detail-meta" id="pr-meta"></div>
+                </div>
+                <button class="btn btn-outline btn-sm" type="button" id="pr-back">返回</button>
+            </div>
+            <div class="tm-marking-shell">
+                <div class="tm-marking-layout">
+                    <div class="tm-marking-main">
+                        <div class="tm-candidate-bar">
+                            <div class="tm-candidate-title" id="pr-candidate-title">考生信息</div>
+                            <div class="tm-candidate-meta" id="pr-candidate-meta"></div>
+                        </div>
+                        <div class="tm-question-list" id="pr-question-list"></div>
+                    </div>
+                    <aside class="tm-marking-aside">
+                        <div class="tm-answer-card">
+                            <div class="tm-answer-title">客观题</div>
+                            <div class="tm-answer-body" id="pr-objective-card"></div>
+                        </div>
+                        <div class="tm-answer-card">
+                            <div class="tm-answer-title">主观题</div>
+                            <div class="tm-answer-body" id="pr-subjective-card"></div>
+                        </div>
+                    </aside>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/scoring-engine.js"></script>
+    <script src="js/question-schema-adapter.js"></script>
+    <script src="js/attachment-utils.js"></script>
+    <script src="js/authz.js"></script>
+    <script src="js/am-person-record.js"></script>
+</body>
+</html>

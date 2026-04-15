@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpQuestionFillBlankAnswerMapper">
+
+    <resultMap id="FillBlankAnswerResult" type="com.airp.model.entity.evaluate.AirpQuestionFillBlankAnswer">
+        <id property="answerId" column="answer_id"/>
+        <result property="questionId" column="question_id"/>
+        <result property="blankId" column="blank_id"/>
+        <result property="referenceAnswer" column="reference_answer"/>
+        <result property="creditPercentage" column="credit_percentage"/>
+        <result property="sortOrder" column="sort_order"/>
+    </resultMap>
+
+    <select id="selectByBlankId" resultMap="FillBlankAnswerResult">
+        SELECT * FROM airp_question_fill_blank_answer WHERE blank_id = #{blankId} ORDER BY sort_order ASC
+    </select>
+
+    <delete id="deleteByBlankId">
+        DELETE FROM airp_question_fill_blank_answer WHERE blank_id = #{blankId}
+    </delete>
+
+    <insert id="batchInsert">
+        INSERT INTO airp_question_fill_blank_answer(question_id, blank_id, reference_answer, credit_percentage, sort_order)
+        VALUES
+        <foreach collection="answers" item="answer" separator=",">
+            (#{answer.questionId}, #{answer.blankId}, #{answer.referenceAnswer}, #{answer.creditPercentage}, #{answer.sortOrder})
+        </foreach>
+    </insert>
+
+</mapper>
+
+

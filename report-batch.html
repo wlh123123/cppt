@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>报告库 · 批量报告</title>
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/content.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body>
+    <div class="content-body" id="report-batch-page">
+        <div class="paper-detail-header" style="margin-bottom: 12px;">
+            <div>
+                <div class="paper-detail-title" id="rb-title">报告预览</div>
+                <div class="paper-detail-meta" id="rb-meta" style="color:rgba(17,17,17,.55);"></div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                <button class="btn btn-outline btn-sm" type="button" id="rb-back"><i class="ri-arrow-left-line"></i> 返回列表</button>
+            </div>
+        </div>
+
+        <div class="paper-edit-actions" style="display:flex;gap:10px;flex-wrap:wrap;padding:0 0 12px;">
+            <button class="btn btn-outline btn-sm" type="button" id="rb-select-all">全选</button>
+            <select class="filter-select" id="rb-filter-class" style="min-width:160px;">
+                <option value="all">全部班级</option>
+            </select>
+            <div class="search-input-wrapper" style="min-width:240px;flex:1;">
+                <i class="ri-search-line"></i>
+                <input type="text" id="rb-search" placeholder="搜索姓名/学号...">
+            </div>
+            <button class="btn btn-primary btn-sm" type="button" id="rb-issue-batch" disabled><i class="ri-send-plane-2-line"></i> 批量发放</button>
+            <button class="btn btn-primary btn-sm" type="button" id="rb-issue-all"><i class="ri-send-plane-2-line"></i> 一键发放</button>
+            <button class="btn btn-outline btn-sm" type="button" id="rb-download-batch" disabled><i class="ri-download-2-line"></i> 批量下载</button>
+        </div>
+
+        <div class="paper-card">
+            <div class="paper-card-title">个人报告列表</div>
+            <div class="paper-card-content">
+                <div id="rb-empty" class="hidden" style="padding:22px 10px;color:rgba(17,17,17,.55);text-align:center;">暂无报告</div>
+                <div class="table-container" id="rb-table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width:44px;"></th>
+                                <th>姓名</th>
+                                <th>班级</th>
+                                <th>学号</th>
+                                <th>状态</th>
+                                <th style="width:240px;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rb-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/ui-dialog.js"></script>
+    <script src="js/authz.js"></script>
+    <script src="js/report-renderer.js"></script>
+    <script src="js/report-batch.js"></script>
+</body>
+</html>

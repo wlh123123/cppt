@@ -1,0 +1,200 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpTagMapper">
+    
+    <resultMap type="AirpTag" id="AirpTagResult">
+        <result property="tagId"           column="tag_id"            />
+        <result property="tagName"         column="tag_name"          />
+        <result property="parentId"        column="parent_id"         />
+        <result property="description"     column="description"       />
+        <result property="resourceCount"   column="resource_count"    />
+        <result property="tagColor"        column="tag_color"         />
+        <result property="sortOrder"       column="sort_order"        />
+        <result property="status"          column="status"            />
+        <result property="delFlag"         column="del_flag"          />
+        <result property="createBy"        column="create_by"         />
+        <result property="createUser"      column="create_user"       />
+        <result property="createTime"      column="create_time"       />
+        <result property="updateBy"        column="update_by"         />
+        <result property="updateUser"      column="update_user"       />
+        <result property="updateTime"      column="update_time"       />
+        <result property="remark"          column="remark"            />
+        <result property="parentName"      column="parent_name"       />
+    </resultMap>
+
+    <sql id="selectAirpTagVo">
+        select tag_id, tag_name, parent_id, description, resource_count, tag_color, 
+               sort_order, status, del_flag, create_by, create_user, create_time, update_by, 
+               update_user, update_time, remark
+        from airp_tag
+    </sql>
+
+    <select id="selectAirpTagList" parameterType="AirpTag" resultMap="AirpTagResult">
+        select 
+            t.tag_id, t.tag_name, t.parent_id, t.description, 
+            COALESCE(rt.resource_count, 0) as resource_count,
+            t.tag_color, t.sort_order, t.status, t.del_flag, 
+            t.create_by, t.create_user, t.create_time, 
+            t.update_by, t.update_user, t.update_time, t.remark,
+            p.tag_name as parent_name
+        from airp_tag t
+        LEFT JOIN (
+            select
+                tag_id,
+                count(1) as resource_count
+            from airp_resource_tag
+            where status = '0'
+            group by tag_id
+        ) rt on t.tag_id = rt.tag_id
+        LEFT JOIN airp_tag p on t.parent_id = p.tag_id
+        <where>  
+            <if test="tagName != null  and tagName != ''"> and t.tag_name like concat('%', #{tagName}, '%')</if>
+            <if test="parentId != null "> and t.parent_id = #{parentId}</if>
+            <if test="status != null  and status != ''"> and t.status = #{status}</if>
+            <if test="delFlag != null  and delFlag != ''"> and t.del_flag = #{delFlag}</if>
+        </where>
+        <!-- 排序由PageHelper.orderBy()控制，如果未设置排序则默认按sort_order ASC, create_time DESC -->
+    </select>
+    
+    <select id="selectPopularTags" resultMap="AirpTagResult">
+        select 
+            t.tag_id,
+            t.tag_name,
+            t.parent_id,
+            t.description,
+            coalesce(rt.ref_count, 0) as resource_count,
+            t.tag_color,
+            t.sort_order,
+            t.status,
+            t.del_flag,
+            t.create_by,
+            t.create_user,
+            t.create_time,
+            t.update_by,
+            t.update_user,
+            t.update_time,
+            t.remark,
+            p.tag_name as parent_name
+        from airp_tag t
+        left join (
+            select
+                tag_id,
+                count(1) as ref_count
+            from airp_resource_tag
+            where status = '0'
+            group by tag_id
+        ) rt on t.tag_id = rt.tag_id
+        left join airp_tag p on t.parent_id = p.tag_id
+        where t.del_flag = '0'
+        order by coalesce(rt.ref_count, 0) desc, t.update_time desc
+        limit #{limit}
+    </select>
+    
+    <select id="selectAirpTagTree" parameterType="AirpTag" resultMap="AirpTagResult">
+        select t.tag_id, t.tag_name, t.parent_id, t.description, t.resource_count, 
+               t.tag_color, t.sort_order, t.status, t.del_flag, t.create_by, t.create_user,
+               t.create_time, t.update_by, t.update_user, t.update_time, t.remark,
+               p.tag_name as parent_name
+        from airp_tag t
+        left join airp_tag p on t.parent_id = p.tag_id
+        <where>  
+            t.del_flag = '0'
+            <if test="tagName != null  and tagName != ''"> and t.tag_name like concat('%', #{tagName}, '%')</if>
+            <if test="status != null  and status != ''"> and t.status = #{status}</if>
+        </where>
+        order by t.sort_order, t.create_time desc
+    </select>
+    
+    <select id="selectAirpTagByTagId" parameterType="Long" resultMap="AirpTagResult">
+        <include refid="selectAirpTagVo"/>
+        where tag_id = #{tagId}
+    </select>
+    
+    <select id="checkTagNameUnique" resultType="int">
+        select count(1) from airp_tag 
+        where tag_name = #{tagName} and parent_id = #{parentId} and del_flag = '0'
+        <if test="tagId != null and tagId != 0">
+            and tag_id != #{tagId}
+        </if>
+    </select>
+    
+    <select id="selectChildrenCount" parameterType="Long" resultType="int">
+        select count(1) from airp_tag where parent_id = #{parentId} and del_flag = '0'
+    </select>
+        
+    <insert id="insertAirpTag" parameterType="AirpTag" useGeneratedKeys="true" keyProperty="tagId">
+        insert into airp_tag
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="tagName != null and tagName != ''">tag_name,</if>
+            <if test="parentId != null">parent_id,</if>
+            <if test="description != null">description,</if>
+            <if test="resourceCount != null">resource_count,</if>
+            <if test="tagColor != null">tag_color,</if>
+            <if test="sortOrder != null">sort_order,</if>
+            <if test="status != null">status,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createUser != null and createUser != ''">create_user,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateUser != null and updateUser != ''">update_user,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="tagName != null and tagName != ''">#{tagName},</if>
+            <if test="parentId != null">#{parentId},</if>
+            <if test="description != null">#{description},</if>
+            <if test="resourceCount != null">#{resourceCount},</if>
+            <if test="tagColor != null">#{tagColor},</if>
+            <if test="sortOrder != null">#{sortOrder},</if>
+            <if test="status != null">#{status},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createUser != null and createUser != ''">#{createUser},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateUser != null and updateUser != ''">#{updateUser},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateAirpTag" parameterType="AirpTag">
+        update airp_tag
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="tagName != null and tagName != ''">tag_name = #{tagName},</if>
+            <if test="parentId != null">parent_id = #{parentId},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="resourceCount != null">resource_count = #{resourceCount},</if>
+            <if test="tagColor != null">tag_color = #{tagColor},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateUser != null and updateUser != ''">update_user = #{updateUser},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where tag_id = #{tagId}
+    </update>
+
+    <delete id="deleteAirpTagByTagId" parameterType="Long">
+        update airp_tag set del_flag = '2' where tag_id = #{tagId}
+    </delete>
+
+    <delete id="deleteAirpTagByTagIds" parameterType="String">
+        update airp_tag set del_flag = '2' where tag_id in 
+        <foreach item="tagId" collection="array" open="(" separator="," close=")">
+            #{tagId}
+        </foreach>
+    </delete>
+
+    <update id="updateResourceCount" parameterType="Long">
+        update airp_tag set resource_count = (
+            select count(1) from airp_resource_tag where tag_id = #{tagId} and status = '0'
+        ) where tag_id = #{tagId}
+    </update>
+</mapper>

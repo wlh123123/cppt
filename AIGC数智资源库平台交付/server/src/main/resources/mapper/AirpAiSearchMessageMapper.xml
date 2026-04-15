@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpAiSearchMessageMapper">
+    
+    <resultMap type="AirpAiSearchMessage" id="AirpAiSearchMessageResult">
+        <result property="messageId"    column="message_id"    />
+        <result property="conversationId"    column="conversation_id"    />
+        <result property="messageType"    column="message_type"    />
+        <result property="content"    column="content"    />
+        <result property="knowledgeBaseIds"    column="knowledge_base_ids"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createUser"    column="create_user"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateUser"    column="update_user"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectAirpAiSearchMessageVo">
+        select message_id, conversation_id, message_type, content, knowledge_base_ids, create_by, create_user, create_time, update_by, update_user, update_time from airp_ai_search_message
+    </sql>
+
+    <select id="selectAirpAiSearchMessageList" parameterType="AirpAiSearchMessage" resultMap="AirpAiSearchMessageResult">
+        <include refid="selectAirpAiSearchMessageVo"/>
+        <where>  
+            <if test="conversationId != null "> and conversation_id = #{conversationId}</if>
+            <if test="messageType != null  and messageType != ''"> and message_type = #{messageType}</if>
+            <if test="content != null  and content != ''"> and content like concat('%', #{content}, '%')</if>
+            <if test="createBy != null  and createBy != ''"> and create_by = #{createBy}</if>
+            <if test="createUser != null  and createUser != ''"> and create_user = #{createUser}</if>
+        </where>
+        order by create_time asc
+    </select>
+    
+    <select id="selectMessagesByConversationId" parameterType="Long" resultMap="AirpAiSearchMessageResult">
+        <include refid="selectAirpAiSearchMessageVo"/>
+        where conversation_id = #{conversationId}
+        order by create_time asc
+    </select>
+    
+    <select id="selectAirpAiSearchMessageById" parameterType="Long" resultMap="AirpAiSearchMessageResult">
+        <include refid="selectAirpAiSearchMessageVo"/>
+        where message_id = #{messageId}
+    </select>
+        
+    <insert id="insertAirpAiSearchMessage" parameterType="AirpAiSearchMessage" useGeneratedKeys="true" keyProperty="messageId">
+        insert into airp_ai_search_message
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="conversationId != null">conversation_id,</if>
+            <if test="messageType != null and messageType != ''">message_type,</if>
+            <if test="content != null">content,</if>
+            <if test="knowledgeBaseIds != null">knowledge_base_ids,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createUser != null">create_user,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateUser != null">update_user,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="conversationId != null">#{conversationId},</if>
+            <if test="messageType != null and messageType != ''">#{messageType},</if>
+            <if test="content != null">#{content},</if>
+            <if test="knowledgeBaseIds != null">#{knowledgeBaseIds},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createUser != null">#{createUser},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateUser != null">#{updateUser},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <update id="updateAirpAiSearchMessage" parameterType="AirpAiSearchMessage">
+        update airp_ai_search_message
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="conversationId != null">conversation_id = #{conversationId},</if>
+            <if test="messageType != null and messageType != ''">message_type = #{messageType},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="knowledgeBaseIds != null">knowledge_base_ids = #{knowledgeBaseIds},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createUser != null">create_user = #{createUser},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateUser != null">update_user = #{updateUser},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where message_id = #{messageId}
+    </update>
+
+    <delete id="deleteAirpAiSearchMessageById" parameterType="Long">
+        delete from airp_ai_search_message where message_id = #{messageId}
+    </delete>
+
+    <delete id="deleteAirpAiSearchMessageByIds" parameterType="String">
+        delete from airp_ai_search_message where message_id in 
+        <foreach item="messageId" collection="array" open="(" separator="," close=")">
+            #{messageId}
+        </foreach>
+    </delete>
+</mapper>
+
+
+

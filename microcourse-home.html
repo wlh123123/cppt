@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>数智微课 - 演示资源库</title>
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/content.css">
+    <link rel="stylesheet" href="css/microcourse-home.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body class="mc-page">
+    <header class="mc-topbar">
+        <div class="mc-brand">
+            <div class="mc-brand-mark">S</div>
+            <div class="mc-brand-name">数智微课</div>
+        </div>
+
+        <nav class="mc-nav" aria-label="主导航">
+            <a class="mc-nav-item active" href="microcourse-home.html?tab=home" data-mc-tab="home">专业群首页</a>
+            <a class="mc-nav-item" href="microcourse-home.html?tab=group" data-mc-tab="group">专业群园地</a>
+            <a class="mc-nav-item" href="microcourse-home.html?tab=course" data-mc-tab="course">课程中心</a>
+            <a class="mc-nav-item" href="microcourse-home.html?tab=micro" data-mc-tab="micro">微课中心</a>
+            <a class="mc-nav-item" href="microcourse-home.html?tab=material" data-mc-tab="material">素材中心</a>
+            <a class="mc-nav-item" href="microcourse-home.html?tab=note" data-mc-tab="note">笔记中心</a>
+            <a class="mc-nav-item" href="microcourse-home.html?tab=diagnosis" data-mc-tab="diagnosis">测评中心</a>
+            <a class="mc-nav-item" href="microcourse-home.html?tab=wrongbook" data-mc-tab="wrongbook">错题中心</a>
+        </nav>
+
+        <div class="mc-actions">
+            <button class="mc-icon-btn" type="button" aria-label="切换语言"><i class="ri-translate-2"></i></button>
+            <button class="mc-icon-btn" type="button" aria-label="消息"><i class="ri-message-3-line"></i></button>
+            <div class="mc-user" id="mc-role-switch-trigger" role="button" tabindex="0" aria-label="切换角色">
+                <div class="mc-user-avatar">a</div>
+                <div class="mc-user-name">admin</div>
+                <i class="ri-arrow-down-s-line"></i>
+            </div>
+            <div class="mc-role-menu hidden" id="mc-role-switch-menu" role="menu" aria-label="切换角色">
+                <div class="mc-role-title">切换角色</div>
+                <button class="mc-role-item" type="button" data-role="student" role="menuitem">学生</button>
+                <button class="mc-role-item" type="button" data-role="admin" role="menuitem">管理员</button>
+            </div>
+        </div>
+    </header>
+
+    <main class="mc-main" id="mc-main"></main>
+
+    <script src="js/ui-dialog.js"></script>
+    <script src="js/authz.js"></script>
+    <script src="js/microcourse-home.js"></script>
+</body>
+</html>

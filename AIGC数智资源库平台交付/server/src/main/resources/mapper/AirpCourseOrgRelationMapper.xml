@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpCourseOrgRelationMapper">
+
+    <resultMap id="RelationResult" type="com.airp.model.entity.course.AirpCourseOrgRelation">
+        <id property="id" column="id"/>
+        <result property="courseId" column="course_id"/>
+        <result property="deptId" column="dept_id"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createUser" column="create_user"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateUser" column="update_user"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <delete id="deleteByCourseId" parameterType="long">
+        delete from airp_course_org_relation where course_id = #{courseId}
+    </delete>
+
+    <insert id="insertBatch" parameterType="java.util.List">
+        insert into airp_course_org_relation
+        (course_id, dept_id, create_by, create_user, create_time, update_by, update_user, update_time, remark)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.courseId}, #{item.deptId}, #{item.createBy}, #{item.createUser}, #{item.createTime},
+             #{item.updateBy}, #{item.updateUser}, #{item.updateTime}, #{item.remark})
+        </foreach>
+        ON DUPLICATE KEY UPDATE update_time = values(update_time), update_by = values(update_by), update_user = values(update_user)
+    </insert>
+
+    <select id="selectDeptIdsByCourseId" parameterType="long" resultType="string">
+        select dept_id from airp_course_org_relation where course_id = #{courseId}
+    </select>
+
+    <select id="selectDeptIdAndNameByCourseId" parameterType="long" resultType="java.util.Map">
+        select r.dept_id as id, s.name as name
+        from airp_course_org_relation r
+        left join airp_org_structure s on r.dept_id = s.dept_id
+        where r.course_id = #{courseId}
+    </select>
+
+    <select id="selectDeptIdsByCourseIds" resultType="java.util.Map">
+        select course_id as courseId, dept_id as deptId
+        from airp_course_org_relation
+        <if test="courseIds != null and courseIds.size() > 0">
+            where course_id in
+            <foreach collection="courseIds" item="courseId" open="(" separator="," close=")">
+                #{courseId}
+            </foreach>
+        </if>
+        order by course_id, dept_id
+    </select>
+</mapper>
+
+
+

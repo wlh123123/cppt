@@ -1,0 +1,191 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpCourseStudentGroupRelationMapper">
+    
+    <resultMap type="AirpCourseStudentGroupRelation" id="AirpCourseStudentGroupRelationResult">
+        <result property="id" column="id" />
+        <result property="courseId" column="course_id" />
+        <result property="studentId" column="student_id" />
+        <result property="groupId" column="group_id" />
+        <result property="createBy" column="create_by" />
+        <result property="createUser" column="create_user" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateUser" column="update_user" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="selectAirpCourseStudentGroupRelationVo">
+        select id, course_id, student_id, group_id, create_by, create_user, create_time, update_by, update_user, update_time 
+        from airp_course_student_group_relation
+    </sql>
+
+    <select id="selectRelationsByCourseId" resultMap="AirpCourseStudentGroupRelationResult">
+        <include refid="selectAirpCourseStudentGroupRelationVo"/>
+        where course_id = #{courseId}
+        <if test="groupIds != null and groupIds.length > 0">
+            and group_id in
+            <foreach item="groupId" collection="groupIds" open="(" separator="," close=")">
+                #{groupId}
+            </foreach>
+        </if>
+        order by create_time desc
+    </select>
+
+    <select id="selectRelationsByGroupId" parameterType="Long" resultMap="AirpCourseStudentGroupRelationResult">
+        <include refid="selectAirpCourseStudentGroupRelationVo"/>
+        where group_id = #{groupId}
+        order by create_time desc
+    </select>
+
+    <select id="selectRelationsByGroupIdsAndStudentId" resultMap="AirpCourseStudentGroupRelationResult">
+        <include refid="selectAirpCourseStudentGroupRelationVo"/>
+        where student_id = #{studentId}
+        <if test="groupIds != null and groupIds.size() > 0">
+            and group_id in
+            <foreach item="groupId" collection="groupIds" open="(" separator="," close=")">
+                #{groupId}
+            </foreach>
+        </if>
+        order by create_time desc
+    </select>
+
+    <select id="selectRelationByStudentId" resultMap="AirpCourseStudentGroupRelationResult">
+        <include refid="selectAirpCourseStudentGroupRelationVo"/>
+        where course_id = #{courseId} and student_id = #{studentId}
+        order by create_time desc
+        limit 1
+    </select>
+
+    <select id="selectRelationByStudentAndGroup" resultMap="AirpCourseStudentGroupRelationResult">
+        <include refid="selectAirpCourseStudentGroupRelationVo"/>
+        where course_id = #{courseId} and student_id = #{studentId} and group_id = #{groupId}
+        limit 1
+    </select>
+
+    <insert id="insertRelation" parameterType="AirpCourseStudentGroupRelation" useGeneratedKeys="true" keyProperty="id">
+        insert into airp_course_student_group_relation
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="courseId != null">course_id,</if>
+            <if test="studentId != null">student_id,</if>
+            <if test="groupId != null">group_id,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createUser != null">create_user,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateUser != null">update_user,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="courseId != null">#{courseId},</if>
+            <if test="studentId != null">#{studentId},</if>
+            <if test="groupId != null">#{groupId},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createUser != null">#{createUser},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateUser != null">#{updateUser},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <insert id="insertRelations" parameterType="java.util.List">
+        insert into airp_course_student_group_relation (course_id, student_id, group_id, create_by, create_user, create_time, update_by, update_user, update_time)
+        values
+        <foreach collection="list" item="item" separator=",">
+            (#{item.courseId}, #{item.studentId}, #{item.groupId}, #{item.createBy}, #{item.createUser}, #{item.createTime}, #{item.updateBy}, #{item.updateUser}, #{item.updateTime})
+        </foreach>
+    </insert>
+
+    <update id="updateRelation" parameterType="AirpCourseStudentGroupRelation">
+        update airp_course_student_group_relation
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="groupId != null">group_id = #{groupId},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateUser != null">update_user = #{updateUser},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="updateStudentsGroup">
+        update airp_course_student_group_relation
+        <set>
+            group_id = 0
+        </set>
+        <where>
+            <if test="groupId != null">
+                group_id = #{groupId}
+            </if>
+            <if test="courseId != null">
+                and course_id = #{courseId}
+            </if>
+            <if test="studentIds != null and studentIds.length > 0">
+                and student_id in
+                <foreach item="studentId" collection="studentIds" open="(" separator="," close=")">
+                    #{studentId}
+                </foreach>
+            </if>
+        </where>
+    </update>
+
+    <delete id="deleteRelationsByStudentIds">
+        delete from airp_course_student_group_relation where course_id = #{courseId} and student_id in
+        <foreach item="studentId" collection="studentIds" open="(" separator="," close=")">
+            #{studentId}
+        </foreach>
+    </delete>
+
+    <delete id="deleteRelationsByGroupId" parameterType="Long">
+        delete from airp_course_student_group_relation where group_id = #{groupId}
+    </delete>
+
+    <delete id="deleteRelationsByGroupAndStudents">
+        delete from airp_course_student_group_relation
+        where course_id = #{courseId} and group_id = #{groupId} and student_id in
+        <foreach item="studentId" collection="studentIds" open="(" separator="," close=")">
+            #{studentId}
+        </foreach>
+    </delete>
+
+    <!-- 联合查询学生与分组、学生基础信息（学生信息来自 airp_org_student，分组来自 airp_course_student_group） -->
+    <select id="selectStudentWithGroupRows" resultType="java.util.HashMap">
+        select
+            r.student_id as studentId,
+            s.name as studentName,
+            s.username as studentCode,
+            s.dept_name as deptName,
+            s.create_time as joinTime,
+            r.group_id as groupId,
+            g.group_name as groupName
+        from airp_course_student_group_relation r
+        left join airp_org_student s on s.user_id = r.student_id
+        left join airp_course_student_group g on g.id = r.group_id and r.group_id &lt;&gt; 0
+        where r.course_id = #{courseId}
+        <if test="groupIds != null and groupIds.length > 0">
+            and r.group_id in
+            <foreach item="gid" collection="groupIds" open="(" separator="," close=")">
+                #{gid}
+            </foreach>
+        </if>
+        order by s.create_time desc
+    </select>
+
+    <!-- 查询课程中未分组的学生（group_id为0或null）及其学生信息 -->
+    <select id="selectUngroupedStudentsByCourseId" resultType="java.util.HashMap">
+        select
+            r.student_id as studentId,
+            s.name as studentName,
+            s.username as studentCode,
+            s.dept_name as deptName,
+            s.create_time as joinTime
+        from airp_course_student_group_relation r
+        left join airp_org_student s on s.user_id = r.student_id
+        where r.course_id = #{courseId}
+        and (r.group_id is null or r.group_id = 0)
+        order by s.create_time desc
+    </select>
+
+</mapper>

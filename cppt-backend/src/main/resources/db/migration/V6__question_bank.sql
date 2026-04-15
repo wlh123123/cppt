@@ -1,0 +1,20 @@
+CREATE TABLE IF NOT EXISTS question (
+  id VARCHAR(64) NOT NULL PRIMARY KEY,
+  title VARCHAR(300) NOT NULL,
+  type VARCHAR(32) NOT NULL,
+  difficulty VARCHAR(32) NULL,
+  status TINYINT NOT NULL DEFAULT 1,
+  group_id BIGINT NOT NULL DEFAULT 0,
+  folder_id VARCHAR(64) NULL,
+  source VARCHAR(32) NULL,
+  lock_flag TINYINT NOT NULL DEFAULT 0,
+  ref_count INT NOT NULL DEFAULT 0,
+  content_text MEDIUMTEXT NULL,
+  content_json MEDIUMTEXT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_question_group (group_id),
+  KEY idx_question_type (type),
+  KEY idx_question_status (status),
+  KEY idx_question_folder (folder_id)
+);

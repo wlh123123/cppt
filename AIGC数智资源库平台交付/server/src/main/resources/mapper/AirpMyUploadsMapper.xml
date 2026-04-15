@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpMyUploadsMapper">
+
+    <resultMap type="AirpResource" id="AirpResourceResult">
+        <result property="resourceId"               column="resource_id"               />
+        <result property="resourceName"             column="resource_name"             />
+        <result property="originalFileName"         column="original_file_name"        />
+        <result property="filePath"                 column="file_path"                 />
+        <result property="fileSize"                 column="file_size"                 />
+        <result property="fileType"                 column="file_type"                 />
+        <result property="resourceLibraryId"        column="resource_library_id"       />
+        <result property="folderId"                 column="folder_id"                 />
+        <result property="auditStatus"              column="audit_status"              />
+        <result property="auditBy"                  column="audit_by"                  />
+        <result property="auditTime"                column="audit_time"                />
+        <result property="auditRemark"              column="audit_remark"              />
+        <result property="isFavorite"               column="is_favorite"               />
+        <result property="downloadCount"            column="download_count"            />
+        <result property="viewCount"                column="view_count"                />
+        <result property="delFlag"                  column="del_flag"                  />
+        <result property="createBy"                 column="create_by"                 />
+        <result property="createUser"               column="create_user"               />
+        <result property="createTime"               column="create_time"               />
+        <result property="updateBy"                 column="update_by"                 />
+        <result property="updateUser"               column="update_user"               />
+        <result property="updateTime"               column="update_time"               />
+        <result property="remark"                   column="remark"                    />
+    </resultMap>
+
+
+
+    <!-- 查询我的上传文件列表 -->
+    <select id="selectMyUploadsList" parameterType="map" resultMap="AirpResourceResult">
+        SELECT resource_id, resource_name, original_file_name, file_path, file_size, file_type,
+               resource_library_id, folder_id, audit_status, audit_by, audit_time, audit_remark,
+               is_favorite, download_count, view_count, del_flag, create_by, create_user, create_time, 
+               update_by, update_user, update_time, remark
+        FROM airp_resource
+        WHERE del_flag = '0'
+          <if test="createBy != null and createBy != ''">
+          AND create_by = #{createBy}
+          </if>
+          <if test="keyword != null and keyword != ''">
+          AND (resource_name LIKE concat('%', #{keyword}, '%') OR original_file_name LIKE concat('%', #{keyword}, '%'))
+          </if>
+          <if test="auditStatus != null and auditStatus != ''">
+          AND audit_status = #{auditStatus}
+          </if>
+          <if test="fileType != null and fileType != ''">
+          AND REPLACE(file_type, '.', '') = REPLACE(#{fileType}, '.', '')
+          </if>
+          <if test="resourceLibraryId != null">
+          AND resource_library_id = #{resourceLibraryId}
+          </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 查询我的上传文件数量 -->
+    <select id="countMyUploads" parameterType="map" resultType="long">
+        select count(*) from airp_resource
+        <where>
+            del_flag = '0'
+            <if test="createBy != null and createBy != ''">
+                AND create_by = #{createBy}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (resource_name LIKE concat('%', #{keyword}, '%') OR original_file_name LIKE concat('%', #{keyword}, '%'))
+            </if>
+            <if test="auditStatus != null and auditStatus != ''">
+                AND audit_status = #{auditStatus}
+            </if>
+            <if test="fileType != null and fileType != ''">
+                AND REPLACE(file_type, '.', '') = REPLACE(#{fileType}, '.', '')
+            </if>
+            <if test="resourceLibraryType != null and resourceLibraryType != ''">
+                AND resource_library_type = #{resourceLibraryType}
+            </if>
+        </where>
+    </select>
+
+    <!-- 查询待审核文件列表 -->
+    <select id="selectPendingUploads" parameterType="map" resultMap="AirpResourceResult">
+        SELECT resource_id, resource_name, original_file_name, file_path, file_size, file_type,
+               resource_library_id, folder_id, audit_status, audit_by, audit_time, audit_remark,
+               is_favorite, download_count, view_count, del_flag, create_by, create_user, create_time, 
+               update_by, update_user, update_time, remark
+        FROM airp_resource
+        WHERE del_flag = '0'
+          AND audit_status IN ('0', '2')
+          <if test="createBy != null and createBy != ''">
+          AND create_by = #{createBy}
+          </if>
+          <if test="keyword != null and keyword != ''">
+          AND (resource_name LIKE concat('%', #{keyword}, '%') OR original_file_name LIKE concat('%', #{keyword}, '%'))
+          </if>
+          <if test="fileType != null and fileType != ''">
+          AND REPLACE(file_type, '.', '') = REPLACE(#{fileType}, '.', '')
+          </if>
+          <if test="resourceLibraryId != null">
+          AND resource_library_id = #{resourceLibraryId}
+          </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 查询待审核文件数量 -->
+    <select id="countPendingUploads" parameterType="map" resultType="long">
+        select count(*) from airp_resource
+        <where>
+            del_flag = '0'
+            AND audit_status IN ('0', '2')
+            <if test="createBy != null and createBy != ''">
+                AND create_by = #{createBy}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (resource_name LIKE concat('%', #{keyword}, '%') OR original_file_name LIKE concat('%', #{keyword}, '%'))
+            </if>
+            <if test="fileType != null and fileType != ''">
+                AND REPLACE(file_type, '.', '') = REPLACE(#{fileType}, '.', '')
+            </if>
+            <if test="resourceLibraryType != null and resourceLibraryType != ''">
+                AND resource_library_type = #{resourceLibraryType}
+            </if>
+        </where>
+    </select>
+
+    <!-- 根据用户ID查询待审核文件数量 -->
+    <select id="countPendingUploadsByUser" parameterType="String" resultType="long">
+        select count(*) from airp_resource
+        where del_flag = '0' and create_by = #{createBy} and audit_status IN ('0', '2')
+    </select>
+
+    <!-- 查询已审批文件列表 -->
+    <select id="selectApprovedUploads" parameterType="map" resultMap="AirpResourceResult">
+        SELECT resource_id, resource_name, original_file_name, file_path, file_size, file_type,
+               resource_library_id, folder_id, audit_status, audit_by, audit_time, audit_remark,
+               is_favorite, download_count, view_count, del_flag, create_by, create_user, create_time, 
+               update_by, update_user, update_time, remark
+        FROM airp_resource
+        WHERE del_flag = '0'
+          AND audit_status = '1'
+          <if test="createBy != null and createBy != ''">
+          AND create_by = #{createBy}
+          </if>
+          <if test="keyword != null and keyword != ''">
+          AND (resource_name LIKE concat('%', #{keyword}, '%') OR original_file_name LIKE concat('%', #{keyword}, '%'))
+          </if>
+          <if test="fileType != null and fileType != ''">
+          AND file_type = #{fileType}
+          </if>
+          <if test="resourceLibraryId != null">
+          AND resource_library_id = #{resourceLibraryId}
+          </if>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 查询已审批文件数量 -->
+    <select id="countApprovedUploads" parameterType="map" resultType="long">
+        select count(*) from airp_resource
+        <where>
+            del_flag = '0'
+            AND audit_status = '1'
+            <if test="createBy != null and createBy != ''">
+                AND create_by = #{createBy}
+            </if>
+            <if test="keyword != null and keyword != ''">
+                AND (resource_name LIKE concat('%', #{keyword}, '%') OR original_file_name LIKE concat('%', #{keyword}, '%'))
+            </if>
+            <if test="fileType != null and fileType != ''">
+                AND file_type = #{fileType}
+            </if>
+            <if test="resourceLibraryType != null and resourceLibraryType != ''">
+                AND resource_library_type = #{resourceLibraryType}
+            </if>
+        </where>
+    </select>
+
+    <!-- 根据用户ID查询已审批文件数量 -->
+    <select id="countApprovedUploadsByUser" parameterType="String" resultType="long">
+        select count(*) from airp_resource
+        where del_flag = '0' and create_by = #{createBy} and audit_status = '1'
+    </select>
+
+    <!-- 根据资源ID和用户ID查询我的上传文件 -->
+    <select id="selectMyUploadById" resultMap="AirpResourceResult">
+        SELECT resource_id, resource_name, original_file_name, file_path, file_size, file_type,
+               resource_library_id, folder_id, audit_status, audit_by, audit_time, audit_remark,
+               is_favorite, download_count, view_count, del_flag, create_by, create_user, create_time, 
+               update_by, update_user, update_time, remark
+        FROM airp_resource
+        WHERE del_flag = '0' AND resource_id = #{resourceId} AND create_by = #{createBy}
+    </select>
+
+
+
+</mapper>

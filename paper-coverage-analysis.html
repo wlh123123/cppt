@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>能力点覆盖分析</title>
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/content.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <div class="main-content">
+            <header class="content-header">
+                <div class="breadcrumb">
+                    <a href="index.html">测评中心</a>
+                    <i class="ri-arrow-right-s-line"></i>
+                    <span class="active">试卷库</span>
+                    <i class="ri-arrow-right-s-line"></i>
+                    <span class="active">能力点覆盖分析</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-outline btn-sm" id="paper-coverage-back"><i class="ri-arrow-left-line"></i> 返回试卷编辑</button>
+                </div>
+            </header>
+
+            <div class="content-body">
+                <div class="paper-coverage-page" id="paper-coverage-page">
+                    <div class="paper-coverage-top">
+                        <div class="form-row" style="align-items:flex-end;gap:16px;">
+                            <div class="form-group" style="flex:1;min-width:260px;margin:0;">
+                                <label>岗位模型（含版本） <span class="required">*</span></label>
+                                <select class="form-select" id="paper-coverage-model"></select>
+                            </div>
+                            <div class="form-group" style="flex:1;min-width:260px;margin:0;">
+                                <label>搜索能力点</label>
+                                <input class="form-input" id="paper-coverage-search" placeholder="输入能力点关键词...">
+                            </div>
+                            <div class="form-group" style="margin:0;min-width:320px;">
+                                <label>筛选</label>
+                                <div class="paper-coverage-btnrow">
+                                    <button class="btn btn-outline btn-sm" type="button" id="paper-coverage-filter-all">全部</button>
+                                    <button class="btn btn-outline btn-sm" type="button" id="paper-coverage-filter-covered">只看已覆盖</button>
+                                    <button class="btn btn-outline btn-sm" type="button" id="paper-coverage-filter-uncovered">只看未覆盖</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="paper-coverage-kpis" id="paper-coverage-kpis"></div>
+                        <div class="paper-coverage-legend" id="paper-coverage-legend"></div>
+                        <div class="paper-coverage-warn" id="paper-coverage-warn"></div>
+                    </div>
+
+                    <div class="paper-coverage-main">
+                        <div class="paper-coverage-left">
+                            <div class="paper-coverage-tree" id="paper-coverage-tree"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/paper-coverage-analysis.js"></script>
+</body>
+</html>

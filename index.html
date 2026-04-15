@@ -1,0 +1,2336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>测评中心 - 资源库平台</title>
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/sidebar.css">
+    <link rel="stylesheet" href="css/content.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body>
+    <div id="app" class="app-container">
+        <!-- 1. 主侧边栏 (Level 1 Menu) -->
+        <div class="main-sidebar">
+            <div class="logo-area">
+                <div class="logo-placeholder">Logo</div>
+            </div>
+            <nav class="main-nav" id="main-nav">
+                <!-- Dynamically populated by JS -->
+            </nav>
+            <div class="bottom-actions">
+                <div class="nav-item">
+                    <i class="ri-notification-3-line"></i>
+                    <span class="badge">99+</span>
+                </div>
+                <div class="user-avatar" id="role-switch-trigger" role="button" tabindex="0" aria-label="切换角色">
+                    <img src="https://ui-avatars.com/api/?name=User&background=6C5DD3&color=fff" alt="User">
+                </div>
+                <div class="role-switch-menu hidden" id="role-switch-menu" role="menu" aria-label="角色切换">
+                    <div class="role-switch-title">切换角色</div>
+                    <button class="role-switch-item" type="button" data-role="admin" role="menuitem">管理员</button>
+                    <button class="role-switch-item" type="button" data-role="student" role="menuitem">学生</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 2. 次级侧边栏 (Level 2 Menu) -->
+        <div class="sub-sidebar">
+            <div class="sidebar-header" id="sub-sidebar-header">
+                <!-- Dynamically populated -->
+            </div>
+            <div class="sub-menu-container">
+                <ul class="sub-menu-list" id="sub-menu-list">
+                    <!-- Dynamically populated -->
+                </ul>
+            </div>
+        </div>
+
+        <!-- 3. 主内容区 -->
+        <div class="main-content">
+            <header class="content-header">
+                <div class="breadcrumb">
+                    <span id="breadcrumb-l1">测评中心</span>
+                    <i class="ri-arrow-right-s-line"></i>
+                    
+                    <span id="breadcrumb-l2" class="active">岗位模型管理</span>
+                </div>
+                <div class="header-actions">
+                    <!-- Optional header actions -->
+                </div>
+            </header>
+
+            <div class="content-body" id="content-body">
+                <!-- Dynamic Content Loading Area -->
+                <div class="module-view" id="view-model-management">
+                    <div class="toolbar-container">
+                        <div class="left-actions">
+                            <button class="btn btn-primary" onclick="window.ModelManager.openJobSelectionModal()">
+                                <i class="ri-add-line"></i> 新增岗位模型
+                            </button>
+                        </div>
+                        <div class="right-search">
+                            <div class="search-input-wrapper">
+                                <i class="ri-search-line"></i>
+                                <input type="text" id="search-input" placeholder="请输入关键词搜索模型">
+                            </div>
+                            <button class="btn btn-primary" id="btn-search" onclick="window.ModelManager.filterModels()">搜索</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Filters -->
+                    <div class="filter-bar">
+                        <select class="filter-select" id="filter-job" onchange="window.ModelManager.filterModels()">
+                            <option value="">所有岗位</option>
+                        </select>
+                        <select class="filter-select" id="filter-source" onchange="window.ModelManager.filterModels()">
+                            <option value="">所有岗位模型类型</option>
+                            <option value="standard">从能力图谱导入</option>
+                            <option value="custom">自定义岗位模型</option>
+                        </select>
+                        <select class="filter-select" id="filter-enabled" onchange="window.ModelManager.filterModels()">
+                            <option value="">是否启用</option>
+                            <option value="enabled">启用</option>
+                            <option value="disabled">停用</option>
+                        </select>
+                        <select class="filter-select" id="filter-creator" onchange="window.ModelManager.filterModels()">
+                            <option value="">所有创建者</option>
+                            <option value="Admin">Admin</option>
+                        </select>
+                        <input type="date" class="filter-date" id="filter-updated" title="最后更新时间" onchange="window.ModelManager.filterModels()">
+                        <button class="btn btn-outline btn-sm" onclick="window.ModelManager.resetFilters()">重置筛选</button>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="data-table resizable-table">
+                            <thead>
+                                <tr>
+                                    <th>模型名称<div class="resizer"></div></th>
+                                    <th>岗位模型类型<div class="resizer"></div></th>
+                                    <th class="th-sortable" data-sort-key="version">版本号<div class="sort-icons"><i class="ri-arrow-up-s-line"></i><i class="ri-arrow-down-s-line"></i></div><div class="resizer"></div></th>
+                                    <th class="th-sortable" data-sort-key="count">能力要求数量<div class="sort-icons"><i class="ri-arrow-up-s-line"></i><i class="ri-arrow-down-s-line"></i></div><div class="resizer"></div></th>
+                                    <th class="th-sortable" data-sort-key="enabled">是否启用<div class="sort-icons"><i class="ri-arrow-up-s-line"></i><i class="ri-arrow-down-s-line"></i></div><div class="resizer"></div></th>
+                                    <th class="th-sortable" data-sort-key="date">创建时间<div class="sort-icons"><i class="ri-arrow-up-s-line"></i><i class="ri-arrow-down-s-line"></i></div><div class="resizer"></div></th>
+                                    <th class="th-sortable" data-sort-key="updatedAt">最后更新时间<div class="sort-icons"><i class="ri-arrow-up-s-line"></i><i class="ri-arrow-down-s-line"></i></div><div class="resizer"></div></th>
+                                    <th>创建者<div class="resizer"></div></th>
+                                    <th>操作<div class="resizer"></div></th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                        <div class="pagination">
+                            <span class="total-info">共 2 条数据</span>
+                            <!-- Simplified Pagination -->
+                            <div class="page-controls">
+                                <button disabled><i class="ri-arrow-left-s-line"></i></button>
+                                <button class="active">1</button>
+                                <button disabled><i class="ri-arrow-right-s-line"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-overlay hidden" id="model-delete-modal">
+                    <div class="modal-container">
+                        <div class="modal-header">
+                            <h3 id="model-delete-title">确认删除</h3>
+                            <button class="btn-icon" type="button" onclick="window.ModelManager.closeDeleteModal()"><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="modal-body">
+                            <div id="model-delete-msg" style="line-height: 1.8; color: rgba(17, 17, 17, 0.75);"></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" type="button" onclick="window.ModelManager.closeDeleteModal()">取消</button>
+                            <button class="btn btn-primary" type="button" id="model-delete-confirm" onclick="window.ModelManager.confirmDeleteModal()">继续</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-overlay hidden" id="model-copy-modal">
+                    <div class="modal-container">
+                        <div class="modal-header">
+                            <h3>创建副本</h3>
+                            <button class="btn-icon" type="button" onclick="window.ModelManager.closeCopyModal()"><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label>岗位模型名称 <span class="required">*</span></label>
+                                <input type="text" class="form-input" id="model-copy-name" placeholder="请输入岗位模型名称">
+                            </div>
+                            <div class="form-group">
+                                <label>版本号 <span class="required">*</span></label>
+                                <input type="text" class="form-input" id="model-copy-version" placeholder="例如 v1.1">
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" type="button" onclick="window.ModelManager.closeCopyModal()">取消</button>
+                            <button class="btn btn-primary" type="button" onclick="window.ModelManager.confirmCopyModal()">确定</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Personality Model View (Initially Hidden) -->
+                <div class="module-view hidden" id="view-personality-model">
+                    <div class="empty-state">
+                        <div class="empty-icon">
+                            <i class="ri-psychotherapy-line"></i>
+                        </div>
+                        <h3>霍兰德职业兴趣测评（RIASEC）介绍</h3>
+                        <p>霍兰德测评用于识别个体的职业兴趣类型，帮助学生了解更匹配的学习方向与岗位偏好。</p>
+                        <p>测评结果通常由六种兴趣类型的组合构成，可用于择业建议、岗位匹配与学习路径规划。</p>
+                        <div class="model-preview">
+                            <div class="dimension-card">
+                                <h4>RIASEC 六大类型</h4>
+                                <div class="tags">
+                                    <span>R 现实型</span>
+                                    <span>I 研究型</span>
+                                    <span>A 艺术型</span>
+                                    <span>S 社会型</span>
+                                    <span>E 企业型</span>
+                                    <span>C 常规型</span>
+                                </div>
+                            </div>
+                            <div class="dimension-card">
+                                <h4>结果解读要点</h4>
+                                <div class="tags">
+                                    <span>主类型/次类型组合</span>
+                                    <span>兴趣一致性</span>
+                                    <span>环境匹配</span>
+                                    <span>发展建议</span>
+                                </div>
+                            </div>
+                            <div class="dimension-card">
+                                <h4>应用场景</h4>
+                                <div class="tags">
+                                    <span>专业方向建议</span>
+                                    <span>岗位偏好匹配</span>
+                                    <span>学习路径规划</span>
+                                    <span>职业探索</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="pm-tabs">
+                            <button class="pm-tab active" type="button" data-pm-tab="invite">测评邀请</button>
+                            <button class="pm-tab" type="button" data-pm-tab="stats">测评统计</button>
+                        </div>
+
+                        <div class="pm-panels">
+                            <div class="pm-panel" id="pm-panel-invite">
+                                <div class="pm-toolbar">
+                                    <div class="pm-spacer"></div>
+                                </div>
+                                <div class="pm-selected" id="pm-invite-selected"></div>
+                                <div class="pm-invite-filters">
+                                    <div class="pm-invite-left">
+                                        <select class="filter-select" id="pm-filter-class">
+                                            <option value="">全部班级</option>
+                                        </select>
+                                        <select class="filter-select" id="pm-filter-major">
+                                            <option value="">全部专业</option>
+                                        </select>
+                                        <select class="filter-select" id="pm-filter-status">
+                                            <option value="">全部完成状态</option>
+                                            <option value="done">已完成</option>
+                                            <option value="todo">未完成</option>
+                                        </select>
+                                        <div class="search-input-wrapper pm-search">
+                                            <i class="ri-search-line"></i>
+                                            <input type="text" id="pm-invite-search" placeholder="搜索姓名/学号/班级/专业...">
+                                        </div>
+                                        <button class="btn btn-primary" type="button" id="pm-invite-search-btn">搜索</button>
+                                    </div>
+                                    <div class="pm-invite-right">
+                                        <button class="btn btn-outline" type="button" id="pm-invite-copy-link"><i class="ri-link"></i> 复制链接</button>
+                                        <button class="btn btn-outline" type="button" id="pm-invite-show-qr"><i class="ri-qr-code-line"></i> 生成二维码</button>
+                                        <button class="btn btn-primary" type="button" id="pm-invite-open"><i class="ri-send-plane-line"></i> 发起邀请</button>
+                                        <button class="btn btn-outline" type="button" id="pm-invite-export"><i class="ri-download-2-line"></i> 导出名单</button>
+                                    </div>
+                                </div>
+                                <div class="table-container">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 140px;">姓名</th>
+                                                <th style="width: 160px;">学号</th>
+                                                <th style="width: 160px;">班级</th>
+                                                <th style="width: 180px;">专业</th>
+                                                <th style="width: 140px;">完成状态</th>
+                                                <th style="width: 160px;">邀请时间</th>
+                                                <th style="width: 160px;">操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="pm-invite-tbody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <div class="pm-panel hidden" id="pm-panel-stats">
+                                <div class="pm-stats-grid">
+                                    <div class="pm-stat">
+                                        <div class="k">累计邀请</div>
+                                        <div class="v">128</div>
+                                    </div>
+                                    <div class="pm-stat">
+                                        <div class="k">已完成</div>
+                                        <div class="v">86</div>
+                                    </div>
+                                    <div class="pm-stat">
+                                        <div class="k">进行中</div>
+                                        <div class="v">22</div>
+                                    </div>
+                                    <div class="pm-stat">
+                                        <div class="k">未开始</div>
+                                        <div class="v">20</div>
+                                    </div>
+                                </div>
+                                <div class="pm-stat-card">
+                                    <div class="pm-stat-title">类型分布（示例）</div>
+                                    <div class="pm-riasec">
+                                        <div class="pm-riasec-row"><span>R 现实型</span><i style="width: 62%"></i><b>62%</b></div>
+                                        <div class="pm-riasec-row"><span>I 研究型</span><i style="width: 48%"></i><b>48%</b></div>
+                                        <div class="pm-riasec-row"><span>A 艺术型</span><i style="width: 35%"></i><b>35%</b></div>
+                                        <div class="pm-riasec-row"><span>S 社会型</span><i style="width: 55%"></i><b>55%</b></div>
+                                        <div class="pm-riasec-row"><span>E 企业型</span><i style="width: 41%"></i><b>41%</b></div>
+                                        <div class="pm-riasec-row"><span>C 常规型</span><i style="width: 46%"></i><b>46%</b></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question Bank Management View -->
+                <div class="module-view hidden" id="view-question-bank">
+                    <div class="split-layout">
+                        <!-- Left Sidebar: Question Groups -->
+                        <div class="tree-sidebar">
+                            <div class="tree-header">
+                                <h3>题目分组</h3>
+                                <button class="btn-icon btn-sm" title="新建分组" onclick="window.QuestionBankManager.addGroup()"><i class="ri-add-line"></i></button>
+                            </div>
+                            <div class="tree-search">
+                                <input type="text" placeholder="搜索分组..." oninput="window.QuestionBankManager.filterGroups(this.value)">
+                            </div>
+                            <div class="tree-content" id="question-group-tree">
+                                <!-- Dynamic Tree -->
+                            </div>
+                        </div>
+
+                        <!-- Right Content: Question List -->
+                        <div class="main-list-area">
+                             <div class="toolbar-container">
+                                <div class="left-actions">
+                                    <button class="btn btn-primary" type="button" onclick="window.QuestionBankManager.openAiQuestionModal()">
+                                        <i class="ri-robot-line"></i> AI出题
+                                    </button>
+                                    <button class="btn btn-outline" type="button" onclick="window.QuestionBankManager.importQuestions()">
+                                        <i class="ri-upload-2-line"></i> 批量导入
+                                    </button>
+                                    <button class="btn btn-outline" type="button" onclick="window.QuestionBankManager.openQuestionEditor()">
+                                        <i class="ri-add-line"></i> 逐个新增
+                                    </button>
+                                    <button class="btn btn-outline" onclick="window.QuestionBankManager.batchMove()">
+                                        <i class="ri-folder-transfer-line"></i> 批量移动
+                                    </button>
+                                    <button class="btn btn-outline" onclick="window.QuestionBankManager.batchCopy()">
+                                        <i class="ri-file-copy-line"></i> 批量复制
+                                    </button>
+                                     <button class="btn btn-outline" onclick="window.QuestionBankManager.batchDelete()">
+                                        <i class="ri-delete-bin-line"></i> 批量删除
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Filters（已升级：题型/来源使用“表头漏斗”筛选；这里保留关键词搜索） -->
+                            <div class="filter-bar">
+                                <select class="filter-select legacy-filter hidden" id="qb-filter-type" onchange="window.QuestionBankManager.filterQuestions()">
+                                    <option value="">所有题型</option>
+                                    <option value="single">单选题</option>
+                                    <option value="multi">多选题</option>
+                                    <option value="judge">判断题</option>
+                                    <option value="blank">填空题</option>
+                                    <option value="essay">问答题</option>
+                                    <option value="material">材料题</option>
+                                </select>
+                                <select class="filter-select legacy-filter hidden" id="qb-filter-source" onchange="window.QuestionBankManager.filterQuestions()">
+                                    <option value="">所有来源</option>
+                                    <option value="MANUAL">人工录入</option>
+                                    <option value="AI">AI生成</option>
+                                </select>
+                                <div class="right-search" style="margin-left: auto">
+                                    <div class="search-input-wrapper">
+                                        <i class="ri-search-line"></i>
+                                        <input type="text" id="qb-search-input" placeholder="关键词搜索（题干）...">
+                                    </div>
+                                    <button class="btn btn-primary" onclick="window.QuestionBankManager.filterQuestions()">搜索</button>
+                                </div>
+                            </div>
+
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 40px"><input type="checkbox" onchange="window.QuestionBankManager.toggleAll(this)"></th>
+                                            <th>题目名称</th>
+                                            <th>所属分组</th>
+                                            <th data-th-filter="qb:difficulty">难度</th>
+                                            <th data-th-filter="qb:type">题型</th>
+                                            <th class="qb-sortable" data-qb-sort-key="refCount" data-qb-sort-dir="desc">
+                                                引用次数
+                                                <span class="qb-sort-icons" aria-hidden="true">
+                                                    <i class="ri-arrow-up-s-line" data-qb-sort-icon="asc"></i>
+                                                    <i class="ri-arrow-down-s-line" data-qb-sort-icon="desc"></i>
+                                                </span>
+                                            </th>
+                                            <th class="qb-sortable" data-qb-sort-key="updatedAt" data-qb-sort-dir="desc">
+                                                最近修改
+                                                <span class="qb-sort-icons" aria-hidden="true">
+                                                    <i class="ri-arrow-up-s-line" data-qb-sort-icon="asc"></i>
+                                                    <i class="ri-arrow-down-s-line" data-qb-sort-icon="desc"></i>
+                                                </span>
+                                            </th>
+                                            <th class="qb-sortable" data-qb-sort-key="source" data-qb-sort-dir="desc" data-th-filter="qb:source">
+                                                来源
+                                                <span class="qb-sort-icons" aria-hidden="true">
+                                                    <i class="ri-arrow-up-s-line" data-qb-sort-icon="asc"></i>
+                                                    <i class="ri-arrow-down-s-line" data-qb-sort-icon="desc"></i>
+                                                </span>
+                                            </th>
+                                            <th>创建者</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="question-list-body">
+                                        <!-- Dynamic Rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-overlay hidden" id="qb-import-modal">
+                    <div class="modal-container">
+                        <div class="modal-header">
+                            <h3>批量导入</h3>
+                            <button class="btn-icon" type="button" onclick="window.QuestionBankManager.closeImportModal()"><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label>模板下载</label>
+                                <button class="btn btn-outline" type="button" onclick="window.QuestionBankManager.downloadTemplate()">
+                                    <i class="ri-download-2-line"></i> 下载模板
+                                </button>
+                            </div>
+                            <div class="form-group">
+                                <label>保存到分组 <span class="required">*</span></label>
+                                <input type="text" class="form-input" id="qb-import-group-input" placeholder="请选择分组..." readonly onclick="window.QuestionBankManager.pickImportGroup()">
+                                <div class="help-text">导入后题目将写入所选分组。</div>
+                            </div>
+                            <div class="form-group">
+                                <label>上传题库文件</label>
+                                <input type="file" class="form-input" id="qb-import-file" accept=".csv,.xlsx,.xls">
+                                <div class="help-text">支持 Excel导入</div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" type="button" onclick="window.QuestionBankManager.closeImportModal()">取消</button>
+                            <button class="btn btn-primary" type="button" onclick="window.QuestionBankManager.confirmImport()">开始导入</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-overlay hidden" id="qb-ai-modal">
+                    <div class="modal-container large-modal">
+                        <div class="modal-header">
+                            <h3>AI 出题</h3>
+                            <button class="btn-icon" type="button" onclick="window.QuestionBankManager.closeAiQuestionModal()"><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-row" style="gap:16px;align-items:flex-start;">
+                                <div class="form-group" style="flex:1;margin:0;">
+                                    <label>出题依据（可多选） <span class="required">*</span></label>
+                                    <div class="radio-group" id="qb-ai-mode">
+                                        <label class="checkbox-label"><input type="checkbox" value="ability" data-qb-ai-source checked> 按能力点出题</label>
+                                        <label class="checkbox-label"><input type="checkbox" value="material" data-qb-ai-source> 按素材出题</label>
+                                        <label class="checkbox-label"><input type="checkbox" value="upload" data-qb-ai-source> 上传材料出题</label>
+                                    </div>
+                                    <div class="help-text">至少选择一种出题依据。</div>
+                                </div>
+                            </div>
+
+                            <div class="qb-ai-card" id="qb-ai-evaluation">
+                                <div class="qb-ai-card-title">能力点设置</div>
+                                <div class="form-row">
+                                    <div class="form-group col-half">
+                                        <label>岗位模型 <span class="required">*</span></label>
+                                        <select class="form-select" id="qb-ai-model"></select>
+                                    </div>
+                                    <div class="form-group col-half">
+                                        <label>能力点（可多选） <span class="required">*</span></label>
+                                        <div class="competency-selector-wrapper qb-ai-comp-selector">
+                                            <input type="text" class="form-input" id="qb-ai-comp-input" placeholder="请选择能力点..." readonly
+                                                   onclick="window.QuestionBankManager.toggleAiCompDropdown(event)">
+                                            <div class="dropdown-panel hidden" id="qb-ai-comp-dropdown">
+                                                <div class="cascading-container">
+                                                    <div class="cascading-column" id="qb-ai-comp-dim"></div>
+                                                    <div class="cascading-column" id="qb-ai-comp-list"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="qb-ai-selected" id="qb-ai-comp-selected"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="qb-ai-card" id="qb-ai-normal" style="display:none">
+                                <div class="qb-ai-card-title">素材设置</div>
+                                <div class="form-group" style="margin:0;">
+                                    <label>素材选择（PDF/Word/PPT） <span class="required">*</span></label>
+                                    <div class="competency-selector-wrapper qb-ai-material-selector">
+                                        <input type="text" class="form-input" id="qb-ai-material-input" placeholder="请选择素材..." readonly
+                                               onclick="window.QuestionBankManager.toggleAiMaterialDropdown(event)">
+                                        <div class="dropdown-panel hidden" id="qb-ai-material-dropdown">
+                                            <div class="dropdown-search" style="padding:10px;">
+                                                <input type="text" class="form-input" id="qb-ai-material-search" placeholder="搜索素材名称..." style="width:100%;">
+                                            </div>
+                                            <div class="cascading-container">
+                                                <div class="cascading-column" id="qb-ai-material-course"></div>
+                                                <div class="cascading-column" id="qb-ai-material-list"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="qb-ai-selected" id="qb-ai-material-selected"></div>
+                                </div>
+                            </div>
+
+                            <div class="qb-ai-card" id="qb-ai-upload" style="display:none">
+                                <div class="qb-ai-card-title">上传材料</div>
+                                <div class="form-group" style="margin:0;">
+                                    <label>上传材料（PDF/Word/PPT/图片/文本） <span class="required">*</span></label>
+                                    <input type="file" class="form-input" id="qb-ai-upload-input" multiple>
+                                    <div class="help-text">支持多文件；材料越清晰，题目质量越好。</div>
+                                    <div class="qb-ai-selected" id="qb-ai-upload-selected"></div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <div style="display:flex;align-items:center;gap:10px;">
+                                    <label class="switch" style="margin:0;">
+                                        <input type="checkbox" id="qb-ai-advanced-toggle">
+                                        <span class="slider"></span>
+                                    </label>
+                                    <div style="font-weight:900;">按要求出题（高级）</div>
+                                </div>
+                                <div class="help-text">开启后可在一张表中精确设置：素材/上传题量，以及每个能力点的题型数量。</div>
+                            </div>
+
+                            <div class="qb-ai-card" id="qb-ai-advanced-wrap" style="display:none">
+                                <div class="qb-ai-card-title">按要求出题（高级）</div>
+                                <div id="qb-ai-advanced-table"></div>
+                            </div>
+
+                            <div id="qb-ai-default-wrap">
+                                <div class="qb-ai-card">
+                                    <div class="qb-ai-card-title">题型与数量</div>
+                                    <label>题型与数量 <span class="required">*</span></label>
+                                    <div class="qb-ai-matrix-wrap">
+                                        <div class="qb-ai-matrix-tip">输入各题型数量（合计需大于 0）。</div>
+                                        <div class="qb-ai-qty-grid">
+                                            <div class="qb-ai-qty-row"><span>单选题</span><input type="number" class="form-input" id="qb-ai-qty-single" min="0" value="0"></div>
+                                            <div class="qb-ai-qty-row"><span>多选题</span><input type="number" class="form-input" id="qb-ai-qty-multi" min="0" value="0"></div>
+                                            <div class="qb-ai-qty-row"><span>判断题</span><input type="number" class="form-input" id="qb-ai-qty-judge" min="0" value="0"></div>
+                                            <div class="qb-ai-qty-row"><span>填空题</span><input type="number" class="form-input" id="qb-ai-qty-blank" min="0" value="0"></div>
+                                            <div class="qb-ai-qty-row"><span>问答题</span><input type="number" class="form-input" id="qb-ai-qty-essay" min="0" value="0"></div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="form-row" id="qb-ai-essay-k-wrap" style="display:none">
+                                    <div class="form-group col-half">
+                                        <label>问答题考察点数量</label>
+                                        <select class="form-select" id="qb-ai-essay-k">
+                                            <option value="1">1 个</option>
+                                            <option value="2" selected>2 个（推荐）</option>
+                                            <option value="3">3 个</option>
+                                        </select>
+                                        <div class="help-text">仅对“按能力点出题”的问答题生效。</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="qb-ai-card">
+                                <div class="qb-ai-card-title">难度比例</div>
+                                <div class="form-group" style="margin:0;">
+                                    <label>难度比例 <span class="required">*</span></label>
+                                    <div class="qb-ai-matrix-wrap">
+                                        <div class="qb-ai-matrix-tip">按百分比设置难度比例（总和需为 100）。</div>
+                                        <div class="qb-ai-qty-grid">
+                                            <div class="qb-ai-qty-row"><span>简单</span><input type="number" class="form-input" id="qb-ai-ratio-easy" min="0" max="100" value="25"></div>
+                                            <div class="qb-ai-qty-row"><span>中等</span><input type="number" class="form-input" id="qb-ai-ratio-medium" min="0" max="100" value="25"></div>
+                                            <div class="qb-ai-qty-row"><span>难</span><input type="number" class="form-input" id="qb-ai-ratio-hard" min="0" max="100" value="25"></div>
+                                            <div class="qb-ai-qty-row"><span>较难</span><input type="number" class="form-input" id="qb-ai-ratio-veryhard" min="0" max="100" value="25"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="qb-ai-msg" id="qb-ai-msg"></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" type="button" onclick="window.QuestionBankManager.closeAiQuestionModal()">取消</button>
+                            <button class="btn btn-outline" type="button" onclick="window.QuestionBankManager.aiGenerateBackground()">后台生成</button>
+                            <button class="btn btn-primary" type="button" id="qb-ai-generate-btn" onclick="window.QuestionBankManager.aiGeneratePreview()">确定</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-overlay hidden" id="qb-ai-preview-modal">
+                    <div class="modal-container fullscreen-modal">
+                        <div class="modal-header">
+                            <div class="header-left">
+                                <button class="btn-icon" type="button" onclick="window.QuestionBankManager.closeAiPreview()"><i class="ri-arrow-left-line"></i> 返回修改</button>
+                                <h3 style="margin-left: 12px">AI 出题预览</h3>
+                            </div>
+                            <div class="header-actions">
+                                <button class="btn btn-primary" type="button" onclick="window.QuestionBankManager.commitAiDraft()">确认入库</button>
+                            </div>
+                        </div>
+                        <div class="modal-body scrollable-body">
+                            <div class="section-block">
+                                <div class="section-title">
+                                    <span class="blue-bar"></span>
+                                    <h4>批次信息</h4>
+                                </div>
+                                <div class="form-row" style="margin: 0 0 10px;">
+                                    <div class="form-group" style="flex:1; margin:0;">
+                                        <label>保存到分组 <span class="required">*</span></label>
+                                        <div class="competency-selector-wrapper qb-ai-group-selector">
+                                            <input type="text" class="form-input" id="qb-ai-group-input" placeholder="请选择分组..." readonly
+                                                   onclick="window.QuestionBankManager.toggleAiGroupDropdown(event)">
+                                            <div class="dropdown-panel hidden" id="qb-ai-group-dropdown">
+                                                <div class="cascading-container">
+                                                    <div class="cascading-column" id="qb-ai-group-level-1"></div>
+                                                    <div class="cascading-column" id="qb-ai-group-level-2"></div>
+                                                    <div class="cascading-column" id="qb-ai-group-level-3"></div>
+                                                    <div class="cascading-column" id="qb-ai-group-level-4"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="qb-ai-summary" id="qb-ai-summary"></div>
+                            </div>
+                            <div class="section-block">
+                                <div class="section-title">
+                                    <span class="blue-bar"></span>
+                                    <h4>题目预览</h4>
+                                </div>
+                                <div id="qb-ai-preview-list"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="module-view hidden" id="view-homework-library">
+                    <div class="hw-layout">
+                        <div class="hw-sidebar">
+                            <div class="hw-sidebar-header">
+                                <div class="hw-sidebar-title">作业分组</div>
+                                <div class="hw-sidebar-actions">
+                                    <button class="btn-icon" type="button" id="hw-group-add" title="新增分组"><i class="ri-add-line"></i></button>
+                                </div>
+                            </div>
+                            <div class="hw-group-search" id="hw-group-search-wrap">
+                                <input type="text" id="hw-group-search-input" placeholder="搜索分组...">
+                            </div>
+                            <div id="homework-group-tree"></div>
+                        </div>
+                        <div class="hw-main">
+                            <div class="hw-toolbar">
+                                <div class="search-input-wrapper hw-toolbar-search">
+                                    <i class="ri-search-line"></i>
+                                    <input type="text" id="hw-search-input" placeholder="关键词搜索（作业名称/说明）">
+                                </div>
+                                <select class="filter-select legacy-filter hidden" id="hw-status-filter" style="width:140px;">
+                                    <option value="all">全部状态</option>
+                                    <option value="published">已发布</option>
+                                    <option value="unpublished">未发布</option>
+                                </select>
+                                <div class="hw-toolbar-actions">
+                                    <button class="btn btn-primary btn-sm" type="button" id="hw-open-editor-icon" onclick="window.location.href='homework-editor.html?mode=create'"><i class="ri-add-line"></i> 新建作业</button>
+                                </div>
+                            </div>
+
+                            <div class="table-container">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width:44px;"><input type="checkbox" id="hw-select-all"></th>
+                                            <th>作业名称</th>
+                                            <th>所属分组</th>
+                                            <th class="hw-sortable" data-hw-sort-key="questionCount" data-hw-sort-dir="desc">题目数量 <span class="hw-sort-icons"><i class="ri-arrow-up-s-line" data-hw-sort-icon="asc"></i><i class="ri-arrow-down-s-line" data-hw-sort-icon="desc"></i></span></th>
+                                            <th class="hw-sortable" data-hw-sort-key="totalScore" data-hw-sort-dir="desc">总分 <span class="hw-sort-icons"><i class="ri-arrow-up-s-line" data-hw-sort-icon="asc"></i><i class="ri-arrow-down-s-line" data-hw-sort-icon="desc"></i></span></th>
+                                            <th class="hw-sortable" data-hw-sort-key="refCount" data-hw-sort-dir="desc">引用次数 <span class="hw-sort-icons"><i class="ri-arrow-up-s-line" data-hw-sort-icon="asc"></i><i class="ri-arrow-down-s-line" data-hw-sort-icon="desc"></i></span></th>
+                                            <th class="hw-sortable" data-hw-sort-key="updatedAt" data-hw-sort-dir="desc">最近修改 <span class="hw-sort-icons"><i class="ri-arrow-up-s-line" data-hw-sort-icon="asc"></i><i class="ri-arrow-down-s-line" data-hw-sort-icon="desc"></i></span></th>
+                                            <th data-th-filter="hw:status">状态</th>
+                                            <th>创建者</th>
+                                            <th style="width:120px;">操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="homework-list-body"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-overlay hidden" id="hw-edit-modal">
+                        <div class="modal-container">
+                            <div class="modal-header">
+                                <h3 id="hw-edit-title">新增作业</h3>
+                                <button class="btn-icon" type="button" data-hw-close-edit><i class="ri-close-line"></i></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="form-group">
+                                    <label>作业名称 <span class="required">*</span></label>
+                                    <input type="text" class="form-input" id="hw-edit-name" placeholder="请输入作业名称">
+                                </div>
+                                <div class="form-grid" style="grid-template-columns: 1fr 1fr;">
+                                    <div class="form-group">
+                                        <label>题目数量</label>
+                                        <input type="number" class="form-input" id="hw-edit-question-count" min="0" value="0">
+                                    </div>
+                                    <div class="form-group">
+                                        <label>总分</label>
+                                        <input type="number" class="form-input" id="hw-edit-total-score" min="0" value="100">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-outline" type="button" data-hw-close-edit>取消</button>
+                                <button class="btn btn-primary" type="button" id="hw-edit-confirm">确定</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-overlay hidden" id="hw-move-modal">
+                        <div class="modal-container large-modal">
+                            <div class="modal-header">
+                                <h3 id="hw-move-modal-title">移动作业</h3>
+                                <button class="btn-icon" type="button" data-hw-close-move><i class="ri-close-line"></i></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="form-group">
+                                    <label>当前作业</label>
+                                    <div id="hw-move-title" style="color:rgba(17,17,17,.75);font-weight:800;"></div>
+                                    <div id="hw-move-hint" style="margin-top:6px;color:rgba(17,17,17,.55);font-size:12px;"></div>
+                                </div>
+                                <div class="form-group">
+                                    <label>搜索目标目录</label>
+                                    <div class="search-input-wrapper">
+                                        <i class="ri-search-line"></i>
+                                        <input type="text" id="hw-move-search" placeholder="输入目录名称...">
+                                    </div>
+                                    <div id="hw-move-results" class="hidden" style="margin-top:10px;border:1px solid rgba(0,0,0,.08);border-radius:12px;overflow:hidden;background:#fff;"></div>
+                                </div>
+                                <div class="form-group">
+                                    <label>目标目录</label>
+                                    <div id="hw-move-path" style="color:rgba(17,17,17,.6);font-size:12px;line-height:1.8;"></div>
+                                    <div id="hw-move-tree" style="margin-top:10px;border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:10px;max-height:46vh;overflow:auto;background:#fff;"></div>
+                                </div>
+                                <div class="form-group">
+                                    <label>目标文件夹</label>
+                                    <div id="hw-move-folder-path" style="color:rgba(17,17,17,.6);font-size:12px;line-height:1.8;"></div>
+                                    <div id="hw-move-folder-tree" style="margin-top:10px;border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:10px;max-height:40vh;overflow:auto;background:#fff;"></div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-outline" type="button" data-hw-close-move>取消</button>
+                                <button class="btn btn-primary" type="button" id="hw-move-confirm">确定</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-overlay hidden" id="paper-move-modal">
+                        <div class="modal-container large-modal">
+                            <div class="modal-header">
+                                <h3 id="paper-move-modal-title">移动试卷</h3>
+                                <button class="btn-icon" type="button" data-paper-close-move><i class="ri-close-line"></i></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="form-group">
+                                    <label>目标目录</label>
+                                    <div id="paper-move-path" style="color:rgba(17,17,17,.6);font-size:12px;line-height:1.8;"></div>
+                                    <div id="paper-move-tree" style="margin-top:10px;border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:10px;max-height:46vh;overflow:auto;background:#fff;"></div>
+                                </div>
+                                <div class="form-group">
+                                    <label>目标文件夹</label>
+                                    <div id="paper-move-folder-path" style="color:rgba(17,17,17,.6);font-size:12px;line-height:1.8;"></div>
+                                    <div id="paper-move-folder-tree" style="margin-top:10px;border:1px solid rgba(0,0,0,.08);border-radius:16px;padding:10px;max-height:40vh;overflow:auto;background:#fff;"></div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-outline" type="button" data-paper-close-move>取消</button>
+                                <button class="btn btn-primary" type="button" id="paper-move-confirm">确定</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="module-view hidden" id="view-paper-management">
+                    <div class="split-layout">
+                        <div class="tree-sidebar">
+                            <div class="tree-header">
+                                <h3>试卷分组</h3>
+                                <button class="btn btn-primary btn-sm" type="button" id="paper-group-add">
+                                    <i class="ri-add-line"></i>
+                                </button>
+                            </div>
+                            <div class="tree-search">
+                                <input type="text" id="paper-group-search-input" placeholder="搜索分组...">
+                            </div>
+                            <div class="tree-content" id="paper-group-tree"></div>
+                        </div>
+                        <div class="main-list-area">
+                            <div id="paper-list-panel">
+                                <div class="filter-bar">
+                                    <select class="filter-select legacy-filter hidden" id="paper-status-filter">
+                                        <option value="">全部状态</option>
+                                        <option value="draft">草稿</option>
+                                        <option value="published">已发布</option>
+                                    </select>
+                                    <select class="filter-select legacy-filter hidden" id="paper-type-filter">
+                                        <option value="">全部类型</option>
+                                        <option value="evaluation">测评试卷</option>
+                                        <option value="normal">常规试卷</option>
+                                    </select>
+                                    <div class="right-search" style="margin-left: auto">
+                                        <div class="search-input-wrapper">
+                                            <i class="ri-search-line"></i>
+                                            <input type="text" id="paper-search-input" placeholder="关键词搜索（试卷名称）">
+                                        </div>
+                                        <button class="btn btn-primary" id="paper-search-btn">搜索</button>
+                                        <button class="btn btn-primary" data-open-paper-library-create><i class="ri-add-line"></i> 新建试卷</button>
+                                    </div>
+                                </div>
+
+                                <div class="paper-explorer-bar" id="paper-explorer-bar"></div>
+
+                                <div class="table-container">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th>试卷名称</th>
+                                                <th data-th-filter="paper:type">试卷类型</th>
+                                                <th data-th-filter="paper:status">试卷状态</th>
+                                                <th>总分</th>
+                                                <th>引用次数</th>
+                                                <th id="paper-created-sort-th" class="paper-sortable" data-sort-dir="desc">
+                                                    创建时间
+                                                    <span class="paper-sort-icons" aria-hidden="true">
+                                                        <i class="ri-arrow-up-s-line" data-sort-icon="asc"></i>
+                                                        <i class="ri-arrow-down-s-line active" data-sort-icon="desc"></i>
+                                                    </span>
+                                                </th>
+                                                <th>操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="paper-list-body"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="paper-detail hidden" id="paper-detail-panel">
+                        <div class="paper-detail-header">
+                            <div>
+                                <div class="paper-detail-title" id="paper-detail-title">组卷详情</div>
+                                <div class="paper-detail-meta" id="paper-detail-meta"></div>
+                            </div>
+                            <button class="btn btn-outline btn-sm" data-close-paper-detail>收起详情</button>
+                        </div>
+                        <div class="paper-detail-grid">
+                            <div class="paper-card">
+                                <div class="paper-card-title">整体概览</div>
+                                <div class="paper-kpi-row">
+                                    <div class="paper-kpi">
+                                        <div class="paper-kpi-label">班级/群体总体统计</div>
+                                        <div class="paper-kpi-value"><span id="paper-detail-kpi-participants">--</span> 人</div>
+                                    </div>
+                                    <div class="paper-kpi">
+                                        <div class="paper-kpi-label">平均分与分布</div>
+                                        <div class="paper-kpi-value"><span id="paper-detail-kpi-avgscore">--</span></div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="paper-card">
+                                <div class="paper-card-title">个体详情</div>
+                                <div id="paper-detail-dist" style="padding:14px;line-height:1.8;color:rgba(17,17,17,.75);">--</div>
+                            </div>
+                            <div class="paper-card">
+                                <div class="paper-card-title">能力画像</div>
+                                <div id="paper-detail-extra" style="padding:14px;line-height:1.8;color:rgba(17,17,17,.75);">--</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="paper-edit hidden" id="paper-edit-panel">
+                        <div class="paper-edit-header">
+                            <div>
+                                <div class="paper-edit-title" id="paper-edit-title">试卷编辑</div>
+                                <div class="paper-edit-subtitle" id="paper-edit-subtitle"></div>
+                            </div>
+                            <div class="paper-edit-actions">
+                                <button class="btn btn-outline btn-sm" data-paper-edit-back>返回列表</button>
+                                <button class="btn btn-primary btn-sm" data-paper-edit-save>保存</button>
+                            </div>
+                        </div>
+                        <div class="paper-edit-grid">
+                            <div class="paper-card">
+                                <div class="paper-card-title">基础信息</div>
+                                <div class="form-group">
+                                    <label>试卷名称 <span class="required">*</span></label>
+                                    <input type="text" class="form-input" id="paper-edit-name" placeholder="请输入试卷名称" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label>岗位模型 <span class="required">*</span></label>
+                                    <input type="text" class="form-input" id="paper-edit-model" placeholder="请输入岗位模型" readonly>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group col-half">
+                                        <label>总分 <span class="required">*</span></label>
+                                        <input type="number" class="form-input" id="paper-edit-score" placeholder="由题目分值自动汇总" readonly>
+                                    </div>
+                                    <div class="form-group col-half">
+                                        <label>测评时长（分钟）</label>
+                                        <input type="number" class="form-input" id="paper-edit-duration" placeholder="请输入时长">
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group col-half">
+                                        <label>题型分布</label>
+                                        <input type="text" class="form-input" id="paper-edit-distribution" placeholder="如：单选 20 / 多选 5 / 问答 2" readonly>
+                                    </div>
+                                    <div class="form-group col-half">
+                                        <label>难度比例</label>
+                                        <input type="text" class="form-input" id="paper-edit-difficulty" placeholder="如：易3 : 中5 : 难2" readonly>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="paper-ai-layout">
+                            <div class="paper-ai-sidebar">
+                                <div class="paper-ai-sidebar-header">
+                                    <span>题目列表</span>
+                                    <button class="btn btn-primary btn-sm" id="paper-ai-add-question">手动插入</button>
+                                </div>
+                                <div id="paper-ai-question-list" class="paper-ai-question-list">
+                                    <div class="cascading-empty">暂无题目，请通过 AI 生成或手动插入</div>
+                                </div>
+                            </div>
+                            <div class="paper-ai-main">
+                                <div class="paper-ai-main-header">
+                                    <div id="paper-ai-current-title" class="paper-ai-current-title">请选择左侧题目</div>
+                                    <div class="paper-ai-main-actions">
+                                        <button class="btn btn-outline btn-sm" id="paper-ai-move-up">上移</button>
+                                        <button class="btn btn-outline btn-sm" id="paper-ai-move-down">下移</button>
+                                        <button class="btn btn-outline btn-sm" id="paper-ai-toggle-detail">展开整题</button>
+                                        <button class="btn btn-outline btn-sm" id="paper-ai-regenerate">重出此题</button>
+                                        <button class="btn btn-outline btn-sm" id="paper-ai-delete">删除题目</button>
+                                    </div>
+                                </div>
+
+                                <div class="section-block">
+                                    <div class="section-title">
+                                        <span class="blue-bar"></span>
+                                        <h4>题干</h4>
+                                    </div>
+                                    <div id="paper-ai-stem" class="rich-text-editor-mock" contenteditable="true"></div>
+                                </div>
+
+                                <div class="paper-ai-detail collapsed" id="paper-ai-detail">
+                                    <div class="section-block" id="paper-ai-options-section">
+                                        <div class="section-title">
+                                            <span class="blue-bar"></span>
+                                            <h4>选项（客观题）</h4>
+                                        </div>
+                                        <div id="paper-ai-options-container"></div>
+                                    </div>
+
+                                    <div class="section-block">
+                                        <div class="section-title">
+                                            <span class="blue-bar"></span>
+                                            <h4>答案与解析</h4>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>标准答案</label>
+                                            <textarea id="paper-ai-answer" class="form-textarea" placeholder="请输入标准答案"></textarea>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>解析</label>
+                                            <textarea id="paper-ai-explain" class="form-textarea" placeholder="请输入答案解析"></textarea>
+                                        </div>
+                                    </div>
+
+                                    <div class="section-block">
+                                        <div class="section-title">
+                                            <span class="blue-bar"></span>
+                                            <h4>技能关联与分值</h4>
+                                        </div>
+                                        <div class="form-row">
+                                            <div class="form-group col-half">
+                                                <label>关联能力点</label>
+                                                <div id="paper-ai-abilities" class="tag-selector"></div>
+                                            </div>
+                                            <div class="form-group col-half">
+                                                <label>分值</label>
+                                                <input type="number" class="form-input" id="paper-ai-score" placeholder="请输入分值">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-overlay hidden" id="paper-create-modal">
+                        <div class="modal-container">
+                            <div class="modal-header">
+                                <h3>选择组卷方式</h3>
+                                <button class="btn-icon" data-close-paper-modal><i class="ri-close-line"></i></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="paper-create-grid">
+                                    <button class="paper-create-card" data-paper-mode="ai">
+                                        <div class="paper-create-title">AI 智能组卷</div>
+                                        <div class="paper-create-desc">大模型自动生成试卷草稿</div>
+                                    </button>
+                                    <button class="paper-create-card" data-paper-mode="manual">
+                                        <div class="paper-create-title">手动组卷</div>
+                                        <div class="paper-create-desc">人工选题或系统抽题</div>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-outline" data-close-paper-modal>取消</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-overlay hidden" id="paper-ai-config-modal">
+                        <div class="modal-container large-modal">
+                            <div class="modal-header">
+                                <h3>AI 智能组卷</h3>
+                                <button class="btn-icon" data-close-ai-config><i class="ri-close-line"></i></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="form-group">
+                                    <label>岗位模型 <span class="required">*</span></label>
+                                    <select class="form-select" id="paper-ai-model-select">
+                                        <option value="">请选择岗位模型</option>
+                                    </select>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group col-half">
+                                        <label>试卷名称 <span class="required">*</span></label>
+                                        <input type="text" class="form-input" id="paper-ai-name" placeholder="请输入试卷名称">
+                                    </div>
+                                    <div class="form-group col-half">
+                                        <label>总分 <span class="required">*</span></label>
+                                        <input type="number" class="form-input" id="paper-ai-total-score" placeholder="例如：100">
+                                    </div>
+                                </div>
+                                <div class="section-block">
+                                    <div class="section-title">
+                                        <span class="blue-bar"></span>
+                                        <h4>题型分布策略</h4>
+                                    </div>
+                                    <div class="paper-config-grid">
+                                        <div class="form-group">
+                                            <label>单选题数量</label>
+                                            <input type="number" class="form-input" id="paper-ai-single-count" value="20">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>多选题数量</label>
+                                            <input type="number" class="form-input" id="paper-ai-multi-count" value="5">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>判断题数量</label>
+                                            <input type="number" class="form-input" id="paper-ai-judge-count" value="5">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>填空题数量</label>
+                                            <input type="number" class="form-input" id="paper-ai-blank-count" value="5">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>问答题数量</label>
+                                            <input type="number" class="form-input" id="paper-ai-essay-count" value="2">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>材料题数量</label>
+                                            <input type="number" class="form-input" id="paper-ai-material-count" value="0">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="section-block">
+                                    <div class="section-title">
+                                        <span class="blue-bar"></span>
+                                        <h4>难度比例（%）（易 : 中 : 难，合计 100）</h4>
+                                    </div>
+                                    <div class="help-text" style="margin-top:-6px;">按百分比填写，总和需为 100。</div>
+                                    <div class="paper-config-grid">
+                                        <div class="form-group">
+                                            <label>易</label>
+                                            <input type="number" class="form-input" id="paper-ai-easy" value="30" min="0" max="100">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>中</label>
+                                            <input type="number" class="form-input" id="paper-ai-medium" value="50" min="0" max="100">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>难</label>
+                                            <input type="number" class="form-input" id="paper-ai-hard" value="20" min="0" max="100">
+                                        </div>
+                                    </div>
+                                </div>
+                                <div id="paper-ai-loading" class="text-secondary hidden">AI 正在生成题目，请稍候...</div>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-outline" data-close-ai-config>取消</button>
+                                <button class="btn btn-primary" data-ai-generate>AI 生成题目</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-overlay hidden" id="paper-manual-config-modal">
+                        <div class="modal-container">
+                            <div class="modal-header">
+                                <h3>手动组卷</h3>
+                                <button class="btn-icon" data-close-manual-config><i class="ri-close-line"></i></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="form-group">
+                                    <label>岗位模型 <span class="required">*</span></label>
+                                    <select class="form-select" id="paper-manual-model-select">
+                                        <option value="">请选择岗位模型</option>
+                                    </select>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group col-half">
+                                        <label>试卷名称 <span class="required">*</span></label>
+                                        <input type="text" class="form-input" id="paper-manual-name" placeholder="请输入试卷名称">
+                                    </div>
+                                    <div class="form-group col-half">
+                                        <label>总分 <span class="required">*</span></label>
+                                        <input type="number" class="form-input" id="paper-manual-total-score" placeholder="例如：100">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-outline" data-close-manual-config>取消</button>
+                                <button class="btn btn-primary" data-manual-create>确定</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-overlay hidden" id="paper-save-confirm-modal">
+                        <div class="modal-container">
+                            <div class="modal-header">
+                                <h3>保存试卷</h3>
+                                <button class="btn-icon" data-close-paper-save><i class="ri-close-line"></i></button>
+                            </div>
+                            <div class="modal-body">
+                                <p style="margin-bottom: 12px;">是否将当前试卷中的题目写入题库管理？</p>
+                                <p class="text-secondary" style="font-size: 13px;">
+                                    写入题库时将保留题目来源标记，例如 AI 生成（AI_GENERATED）或 AI 辅助修改（AI_ASSISTED）。
+                                </p>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-outline" data-paper-save-mode="draft-only">仅保存试卷</button>
+                                <button class="btn btn-primary" data-paper-save-mode="with-bank">保存并写入题库</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-overlay hidden" id="paper-library-create-modal">
+                        <div class="modal-container">
+                            <div class="modal-header">
+                                <h3>新建试卷</h3>
+                                <button class="btn-icon" type="button" data-close-paper-library-create><i class="ri-close-line"></i></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="form-group">
+                                    <label>试卷名称 <span class="required">*</span></label>
+                                    <input type="text" class="form-input" id="paper-library-name" placeholder="请输入试卷名称">
+                                </div>
+                                <div class="paper-library-msg" id="paper-library-create-msg"></div>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-outline" type="button" data-close-paper-library-create>取消</button>
+                                <button class="btn btn-primary" type="button" id="paper-library-create-next">进入编辑</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="paper-library-page hidden" id="paper-library-editor-modal">
+                        <div class="modal-container fullscreen-modal paper-library-editor">
+                            <div class="modal-header">
+                                <div class="header-left">
+                                    <button class="btn-icon" type="button" data-close-paper-library-editor><i class="ri-arrow-left-line"></i> 返回</button>
+                                    <div id="paper-library-editor-name-text" style="margin-left:12px;font-weight:800;color:rgba(17,17,17,.82);"></div>
+                                </div>
+                                <div class="header-actions">
+                                    <button class="btn btn-outline" type="button" id="paper-library-copy" style="display:none">复制编辑</button>
+                                    <button class="btn btn-outline" type="button" id="paper-library-coverage-analysis">能力点覆盖分析</button>
+                                    <button class="btn btn-outline" type="button" id="paper-library-save">保存草稿</button>
+                                    <button class="btn btn-primary" type="button" id="paper-library-publish">发布试卷</button>
+                                </div>
+                            </div>
+                            <div class="modal-body scrollable-body paper-library-editor-body">
+                                <div class="paper-library-shell">
+                                    <aside class="paper-library-tree">
+                                        <div class="paper-library-tree-head">
+                                            <div class="paper-library-side-tabs" style="display:flex;align-items:center;gap:10px;">
+                                                <button class="paper-library-side-tab active" type="button" data-paper-library-side-tab="tree">试卷目录</button>
+                                                <div style="margin-left:auto;" id="paper-library-side-actions"></div>
+                                            </div>
+                                        </div>
+                                        <div class="paper-library-side-panel" id="paper-library-side-tree">
+                                            <div id="paper-library-type-tree"></div>
+                                        </div>
+                                    </aside>
+                                    <main class="paper-library-main">
+                                        <div class="paper-library-toolbar-wrap">
+                                            <div class="paper-library-toolbar">
+                                                <div class="paper-library-toolbar-left">
+                                                    <button class="btn btn-primary btn-sm" type="button" id="paper-library-add-question"><i class="ri-add-line"></i> 新建题目</button>
+                                                    <button class="btn btn-outline btn-sm" type="button" id="paper-library-ai-generate"><i class="ri-robot-line"></i> AI出题</button>
+                                                    <button class="btn btn-outline btn-sm" type="button" id="paper-library-import-bank"><i class="ri-download-2-line"></i> 从题库导入</button>
+                                                </div>
+                                                <div class="paper-library-toolbar-right" id="paper-library-score-panel"></div>
+                                            </div>
+                                        </div>
+                                        <div class="paper-library-editor-grid">
+                                            <div class="paper-library-question-editor" id="paper-library-question-editor"></div>
+                                        </div>
+                                    </main>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-overlay hidden" id="paper-library-addtype-modal">
+                        <div class="modal-container">
+                            <div class="modal-header">
+                                <h3>新增题目</h3>
+                                <button class="btn-icon" type="button" data-close-paper-library-addtype><i class="ri-close-line"></i></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="paper-addtype-grid">
+                                    <button class="btn btn-outline" type="button" data-paper-addtype="single">单选题</button>
+                                    <button class="btn btn-outline" type="button" data-paper-addtype="multi">多选题</button>
+                                    <button class="btn btn-outline" type="button" data-paper-addtype="judge">判断题</button>
+                                    <button class="btn btn-outline" type="button" data-paper-addtype="blank">填空题</button>
+                                    <button class="btn btn-outline" type="button" data-paper-addtype="essay">问答题</button>
+                                    <button class="btn btn-outline" type="button" data-paper-addtype="material">材料题</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-overlay hidden" id="paper-library-ai-modal">
+                        <div class="modal-container large-modal paper-library-modal">
+                            <div class="modal-header">
+                                <h3>AI 出题</h3>
+                                <button class="btn-icon" type="button" data-close-paper-library-ai><i class="ri-close-line"></i></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="paper-ai-card">
+                                    <div class="form-row" style="gap:16px;align-items:flex-start;">
+                                        <div class="form-group" style="flex:1;margin:0;">
+                                            <label>出题依据（可多选） <span class="required">*</span></label>
+                                            <div class="radio-group" id="paper-ai-mode">
+                                                <label class="checkbox-label"><input type="checkbox" value="ability" data-paper-ai-source checked> 按能力点出题</label>
+                                                <label class="checkbox-label"><input type="checkbox" value="material" data-paper-ai-source> 按素材出题</label>
+                                                <label class="checkbox-label"><input type="checkbox" value="upload" data-paper-ai-source> 上传材料出题</label>
+                                            </div>
+                                            <div class="help-text">至少选择一种出题依据。</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="paper-ai-card" id="paper-ai-ability-wrap">
+                                    <div class="paper-ai-card-title">能力点设置</div>
+                                    <div class="form-group" style="margin:0 0 10px 0;">
+                                        <label>岗位模型（含版本） <span class="required">*</span></label>
+                                        <select class="form-select" id="paper-ai-ability-model-select"></select>
+                                        <div class="help-text">先选择岗位模型，再选择能力点。</div>
+                                    </div>
+                                    <div class="form-group" style="margin:0;">
+                                        <label>能力点（可多选） <span class="required">*</span></label>
+                                        <div class="competency-selector-wrapper paper-ai-ability-selector">
+                                            <input type="text" class="form-input" id="paper-ai-ability-input" placeholder="请选择能力点..." readonly>
+                                            <div class="dropdown-panel hidden" id="paper-ai-ability-dropdown">
+                                                <div class="cascading-container">
+                                                    <div class="cascading-column" id="paper-ai-ability-dim"></div>
+                                                    <div class="cascading-column" id="paper-ai-ability-list"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="qb-ai-selected" id="paper-ai-ability-selected"></div>
+                                    </div>
+                                </div>
+
+                                <div class="paper-ai-card" id="paper-ai-material-wrap" style="display:none">
+                                    <div class="paper-ai-card-title">素材设置</div>
+                                    <div class="form-group" style="margin:0;">
+                                        <label>素材选择（PDF/Word/PPT） <span class="required">*</span></label>
+                                        <div class="competency-selector-wrapper paper-ai-material-selector">
+                                            <input type="text" class="form-input" id="paper-ai-material-input" placeholder="请选择素材..." readonly>
+                                            <div class="dropdown-panel hidden" id="paper-ai-material-dropdown">
+                                                <div class="dropdown-search" style="padding:10px;">
+                                                    <input type="text" class="form-input" id="paper-ai-material-search" placeholder="搜索素材名称..." style="width:100%;">
+                                                </div>
+                                                <div class="cascading-container">
+                                                    <div class="cascading-column" id="paper-ai-material-course"></div>
+                                                    <div class="cascading-column" id="paper-ai-material-list"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="qb-ai-selected" id="paper-ai-material-selected"></div>
+                                    </div>
+                                </div>
+
+                                <div class="paper-ai-card" id="paper-ai-upload-wrap" style="display:none">
+                                    <div class="paper-ai-card-title">上传材料</div>
+                                    <div class="form-group" style="margin:0;">
+                                        <label>上传材料（PDF/Word/PPT/图片/文本） <span class="required">*</span></label>
+                                        <input type="file" class="form-input" id="paper-ai-upload-input" multiple>
+                                        <div class="help-text">支持多文件；材料越清晰，题目质量越好。</div>
+                                        <div class="qb-ai-selected" id="paper-ai-upload-selected"></div>
+                                    </div>
+                                </div>
+
+                                <div class="paper-ai-card">
+                                    <div style="display:flex;align-items:center;gap:10px;">
+                                        <label class="switch" style="margin:0;">
+                                            <input type="checkbox" id="paper-ai-advanced-toggle">
+                                            <span class="slider"></span>
+                                        </label>
+                                        <div style="font-weight:900;">按要求出题（高级）</div>
+                                    </div>
+                                    <div class="help-text">开启后可在一张表中精确设置：素材/上传题量，以及每个能力点的题型数量。</div>
+                                </div>
+
+                                <div class="paper-ai-card" id="paper-ai-advanced-wrap" style="display:none">
+                                    <div class="paper-ai-card-title">按要求出题（高级）</div>
+                                    <div id="paper-ai-advanced-table"></div>
+                                </div>
+
+                                <div class="paper-ai-card" id="paper-ai-default-wrap">
+                                    <div class="paper-ai-card-title">题型与数量</div>
+                                    <div class="form-group" style="margin:0;">
+                                        <label>题型与数量 <span class="required">*</span></label>
+                                        <div class="qb-ai-qty-grid">
+                                            <div class="qb-ai-qty-row"><span>单选题</span><input type="number" class="form-input" id="paper-ai-qty-single" value="" min="0"></div>
+                                            <div class="qb-ai-qty-row"><span>多选题</span><input type="number" class="form-input" id="paper-ai-qty-multi" value="" min="0"></div>
+                                            <div class="qb-ai-qty-row"><span>判断题</span><input type="number" class="form-input" id="paper-ai-qty-judge" value="" min="0"></div>
+                                            <div class="qb-ai-qty-row"><span>填空题</span><input type="number" class="form-input" id="paper-ai-qty-blank" value="" min="0"></div>
+                                            <div class="qb-ai-qty-row"><span>问答题</span><input type="number" class="form-input" id="paper-ai-qty-essay" value="" min="0"></div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row" id="paper-ai-essay-k-wrap" style="display:none;margin-top:10px;">
+                                        <div class="form-group col-half" style="margin:0;">
+                                            <label>问答题考察点数量</label>
+                                            <select class="form-select" id="paper-ai-essay-k">
+                                                <option value="1">1 个</option>
+                                                <option value="2" selected>2 个（推荐）</option>
+                                                <option value="3">3 个</option>
+                                            </select>
+                                            <div class="help-text">仅对“按能力点出题”的问答题生效。</div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="paper-ai-card">
+                                    <div class="paper-ai-card-title">难度比例</div>
+                                    <div class="form-group" style="margin:0;">
+                                        <label>难度比例 <span class="required">*</span></label>
+                                        <div class="qb-ai-matrix-tip">按百分比设置难度比例（总和需为 100）。</div>
+                                        <div class="qb-ai-qty-grid">
+                                            <div class="qb-ai-qty-row"><span>简单</span><input type="number" class="form-input" id="paper-ai-ratio-easy" value="25" min="0" max="100"></div>
+                                            <div class="qb-ai-qty-row"><span>中等</span><input type="number" class="form-input" id="paper-ai-ratio-medium" value="25" min="0" max="100"></div>
+                                            <div class="qb-ai-qty-row"><span>难</span><input type="number" class="form-input" id="paper-ai-ratio-hard" value="25" min="0" max="100"></div>
+                                            <div class="qb-ai-qty-row"><span>较难</span><input type="number" class="form-input" id="paper-ai-ratio-veryhard" value="25" min="0" max="100"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="paper-library-msg" id="paper-ai-msg"></div>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-outline" type="button" data-close-paper-library-ai>取消</button>
+                                <button class="btn btn-outline" type="button" id="paper-ai-generate-background">后台生成</button>
+                                <button class="btn btn-primary" type="button" id="paper-ai-generate-confirm">确定</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-overlay hidden" id="paper-library-score-config-modal">
+                        <div class="modal-container large-modal paper-library-modal">
+                            <div class="modal-header">
+                                <h3>分值设置</h3>
+                                <button class="btn-icon" type="button" data-close-paper-library-score-config><i class="ri-close-line"></i></button>
+                            </div>
+                            <div class="modal-body">
+                                <div id="paper-library-score-config-panel"></div>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-primary" type="button" data-close-paper-library-score-config>关闭</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-overlay hidden" id="paper-ai-review-modal">
+                        <div class="modal-container large-modal paper-library-modal">
+                            <div class="modal-header">
+                                <h3 id="paper-ai-review-title">题目生成确认</h3>
+                                <button class="btn-icon" type="button" data-close-paper-ai-review><i class="ri-close-line"></i></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="paper-ai-review-loading hidden" id="paper-ai-review-loading">
+                                    <div class="paper-ai-spinner"></div>
+                                    <div class="paper-ai-review-loading-text" id="paper-ai-review-loading-text">正在生成题目...</div>
+                                </div>
+                                <div id="paper-ai-review-content">
+                                    <div class="paper-ai-review-meta" id="paper-ai-review-meta"></div>
+                                    <div class="paper-ai-review-list" id="paper-ai-review-list"></div>
+                                    <div class="paper-ai-review-log" id="paper-ai-review-log"></div>
+                                </div>
+                                <div class="paper-library-msg" id="paper-ai-review-msg"></div>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-outline" type="button" id="paper-ai-review-regenerate">重新生成该能力点题目</button>
+                                <button class="btn btn-primary" type="button" id="paper-ai-review-confirm">确认写入试卷</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-overlay hidden" id="paper-library-import-modal">
+                        <div class="modal-container large-modal paper-library-modal">
+                            <div class="modal-header">
+                                <h3>从题库导入</h3>
+                                <button class="btn-icon" type="button" data-close-paper-library-import><i class="ri-close-line"></i></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="paper-import-tabs">
+                                    <button class="paper-tab active" type="button" data-paper-import-tab="manual">手动选题</button>
+                                    <button class="paper-tab" type="button" data-paper-import-tab="system">系统抽题</button>
+                                </div>
+
+                                <div id="paper-import-manual">
+                                    <div class="filter-bar" style="padding: 0; margin-bottom: 10px;">
+                                        <select class="filter-select" id="paper-import-type-filter">
+                                            <option value="">全部题型</option>
+                                            <option value="single">单选题</option>
+                                            <option value="multi">多选题</option>
+                                            <option value="judge">判断题</option>
+                                            <option value="blank">填空题</option>
+                                            <option value="essay">问答题</option>
+                                        </select>
+                                        <select class="filter-select" id="paper-import-diff-filter">
+                                            <option value="">全部难度</option>
+                                            <option value="easy">简单</option>
+                                            <option value="medium">中等</option>
+                                            <option value="hard">难</option>
+                                            <option value="veryhard">较难</option>
+                                        </select>
+                                        <div class="search-input-wrapper" style="margin-left:auto; width: 320px;">
+                                            <i class="ri-search-line"></i>
+                                            <input type="text" id="paper-import-keyword" placeholder="搜索题干/标题...">
+                                        </div>
+                                    </div>
+                                    <div class="paper-import-list" id="paper-import-list"></div>
+                                    <div class="paper-library-msg" id="paper-import-manual-msg"></div>
+                                </div>
+
+                                <div id="paper-import-system" style="display:none">
+                                    <div class="form-row" id="paper-draw-eval-row">
+                                        <div class="form-group col-half">
+                                            <label>题库范围 <span class="required">*</span></label>
+                                            <div class="competency-selector-wrapper paper-draw-group-selector">
+                                                <input type="text" class="form-input" id="paper-draw-group-input" placeholder="请选择题库范围（可多选）..." readonly>
+                                                <div class="dropdown-panel hidden" id="paper-draw-group-dropdown">
+                                                    <div class="dropdown-search">
+                                                        <input type="text" class="form-input" id="paper-draw-group-search" placeholder="搜索题库分组...">
+                                                    </div>
+                                                    <div class="cascading-container">
+                                                        <div class="cascading-column" id="paper-draw-group-l1"></div>
+                                                        <div class="cascading-column" id="paper-draw-group-l2"></div>
+                                                        <div class="cascading-column" id="paper-draw-group-l3"></div>
+                                                        <div class="cascading-column" id="paper-draw-group-l4"></div>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="paper-import-relax" id="paper-draw-stats"></div>
+                                    <div class="form-row">
+                                        <div class="form-group col-half">
+                                            <label>按题型设置数量 <span class="required">*</span></label>
+                                            <div class="qb-ai-qty-grid">
+                                                <div class="qb-ai-qty-row"><span>单选题</span><input type="number" class="form-input" id="paper-draw-qty-single" value="" min="0"></div>
+                                                <div class="qb-ai-qty-row"><span>多选题</span><input type="number" class="form-input" id="paper-draw-qty-multi" value="" min="0"></div>
+                                                <div class="qb-ai-qty-row"><span>判断题</span><input type="number" class="form-input" id="paper-draw-qty-judge" value="" min="0"></div>
+                                                <div class="qb-ai-qty-row"><span>填空题</span><input type="number" class="form-input" id="paper-draw-qty-blank" value="" min="0"></div>
+                                                <div class="qb-ai-qty-row"><span>问答题</span><input type="number" class="form-input" id="paper-draw-qty-essay" value="" min="0"></div>
+                                                <div class="qb-ai-qty-row"><span>材料题</span><input type="number" class="form-input" id="paper-draw-qty-material" value="" min="0"></div>
+                                            </div>
+                                        </div>
+                                        <div class="form-group col-half">
+                                            <label>难度比例 <span class="required">*</span></label>
+                                    <div class="qb-ai-matrix-tip">按百分比设置难度比例（总和需为 100）。</div>
+                                            <div class="qb-ai-qty-grid">
+                                        <div class="qb-ai-qty-row"><span>简单</span><input type="number" class="form-input" id="paper-draw-ratio-easy" value="25" min="0" max="100"></div>
+                                        <div class="qb-ai-qty-row"><span>中等</span><input type="number" class="form-input" id="paper-draw-ratio-medium" value="25" min="0" max="100"></div>
+                                        <div class="qb-ai-qty-row"><span>难</span><input type="number" class="form-input" id="paper-draw-ratio-hard" value="25" min="0" max="100"></div>
+                                        <div class="qb-ai-qty-row"><span>较难</span><input type="number" class="form-input" id="paper-draw-ratio-veryhard" value="25" min="0" max="100"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="paper-import-relax" id="paper-import-relax-log"></div>
+                                    <div class="paper-library-msg" id="paper-import-system-msg"></div>
+                                </div>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-outline" type="button" data-close-paper-library-import>取消</button>
+                                <button class="btn btn-primary" type="button" id="paper-import-confirm">导入</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal-overlay hidden" id="paper-library-savebank-modal">
+                        <div class="modal-container">
+                            <div class="modal-header">
+                                <h3>回存题库确认</h3>
+                                <button class="btn-icon" type="button" data-close-paper-library-savebank><i class="ri-close-line"></i></button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="paper-savebank-summary" id="paper-savebank-summary"></div>
+                                <div class="form-group">
+                                    <label>保存到题库分组 <span class="required">*</span></label>
+                                    <div class="competency-selector-wrapper paper-savebank-group-selector">
+                                        <input type="text" class="form-input" id="paper-savebank-group-input" placeholder="请选择分组..." readonly>
+                                        <div class="dropdown-panel hidden" id="paper-savebank-group-dropdown">
+                                            <div class="cascading-container">
+                                                <div class="cascading-column" id="paper-savebank-group-l1"></div>
+                                                <div class="cascading-column" id="paper-savebank-group-l2"></div>
+                                                <div class="cascading-column" id="paper-savebank-group-l3"></div>
+                                                <div class="cascading-column" id="paper-savebank-group-l4"></div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="paper-library-msg" id="paper-savebank-msg"></div>
+                            </div>
+                            <div class="modal-footer">
+                                <button class="btn btn-outline" type="button" data-close-paper-library-savebank>不回存，仅保存试卷</button>
+                                <button class="btn btn-primary" type="button" id="paper-savebank-confirm">确认回存</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Question Editor Modal (Full Screen Layout as per Image 2) -->
+                <div class="modal-overlay hidden" id="question-editor-modal">
+                    <div class="modal-container fullscreen-modal">
+                        <div class="modal-header">
+                            <div class="header-left">
+                                <button class="btn-icon" onclick="window.QuestionBankManager.closeEditor()" style="cursor: pointer;"><i class="ri-arrow-left-line"></i> 返回</button>
+                                <h3 id="editor-title" style="margin-left: 12px">新建题目</h3>
+                            </div>
+                        </div>
+                        <div class="modal-body scrollable-body">
+                            <!-- 1. Question Settings -->
+                             <div class="section-block">
+                                <div class="section-title">
+                                    <span class="blue-bar"></span>
+                                    <h4>题目设置</h4>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group col-half">
+                                        <label>习题分组 <span class="required">*</span></label>
+                                        <div class="competency-selector-wrapper qb-group-selector">
+                                            <input type="text" class="form-select" id="editor-group-input"
+                                                   placeholder="请选择分组..." readonly
+                                                   onclick="window.QuestionBankManager.toggleGroupDropdown(event)">
+                                            <div class="dropdown-panel hidden" id="qb-group-dropdown">
+                                                <div class="cascading-container">
+                                                    <div class="cascading-column" id="qb-group-level-1"></div>
+                                                    <div class="cascading-column" id="qb-group-level-2"></div>
+                                                    <div class="cascading-column" id="qb-group-level-3"></div>
+                                                    <div class="cascading-column" id="qb-group-level-4"></div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-group col-half">
+                                        <label>类型 <span class="required">*</span></label>
+                                        <select class="form-select" id="editor-type">
+                                            <option value="single">单选题</option>
+                                            <option value="multi">多选题</option>
+                                            <option value="judge">判断题</option>
+                                            <option value="blank">填空题</option>
+                                            <option value="essay">问答题</option>
+                                            <option value="material">材料题</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>难度等级 <span class="required">*</span></label>
+                                    <div class="radio-group">
+                                        <label class="radio-label"><input type="radio" name="difficulty" value="easy"> 简单</label>
+                                        <label class="radio-label"><input type="radio" name="difficulty" value="medium" checked> 中等</label>
+                                        <label class="radio-label"><input type="radio" name="difficulty" value="hard"> 难</label>
+                                        <label class="radio-label"><input type="radio" name="difficulty" value="veryhard"> 较难</label>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label id="editor-content-label">题目内容 <span class="required">*</span></label>
+                                    <div class="toolbar-small" style="margin-bottom: 10px;">
+                                        <button class="btn btn-outline btn-sm" type="button" id="editor-upload-image-btn" onclick="window.QuestionBankManager.openImageUpload()">
+                                            <i class="ri-image-add-line"></i> 上传图片
+                                        </button>
+                                        <input type="file" id="editor-image-file" accept="image/*" style="display:none">
+                                    </div>
+                                    <div class="rich-text-editor-mock" contenteditable="true" id="editor-content" placeholder="请输入题干内容..."></div>
+                                    <!-- Dynamic Container for Question Settings Extensions -->
+                                    <div id="dynamic-question-settings"></div>
+                                </div>
+                             </div>
+
+                             <!-- 2. Option Settings (Dynamic) -->
+                             <div class="section-block" id="section-options">
+                                <div class="section-title">
+                                    <span class="blue-bar"></span>
+                                    <h4>选项设置</h4>
+                                </div>
+                                <div class="toolbar-small">
+                                    <button class="btn btn-primary btn-sm" onclick="window.QuestionBankManager.addOption()">+ 新增选项</button>
+                                </div>
+                                <div id="editor-options-area">
+                                    <!-- Options go here -->
+                                </div>
+                             </div>
+
+                             <!-- Dynamic Container for Other Sections (Answer/Scoring overrides) -->
+                             <div id="dynamic-sections-container"></div>
+
+                             <!-- 3. Answer Settings (Standard) -->
+                             <div class="section-block" id="section-answer">
+                                <div class="section-title">
+                                    <span class="blue-bar"></span>
+                                    <h4>答案设置</h4>
+                                </div>
+                                <div class="form-group">
+                                    <label>解析</label>
+                                    <textarea class="form-textarea" id="editor-analysis" placeholder="请输入答案解析..."></textarea>
+                                </div>
+                             </div>
+
+                             <!-- 4. Scoring Settings (Standard) -->
+                             <div class="section-block" id="section-scoring">
+                                <div class="section-title">
+                                    <span class="blue-bar"></span>
+                                    <h4>评分标准设置</h4>
+                                </div>
+                                <div class="form-group">
+                                    <label>总分</label>
+                                    <input type="number" class="form-input" id="editor-score" value="" placeholder="可不填" style="width: 120px">
+                                </div>
+                                <div class="form-group">
+                                    <label>能力点关联</label>
+                                    <div class="tag-selector" id="editor-tags">
+                                        <button class="btn btn-sm btn-outline btn-dashed" onclick="window.QuestionBankManager.openCompetencySelectionModal()">+ 添加能力点</button>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>素材关联</label>
+                                    <div class="tag-selector" id="editor-materials">
+                                        <button class="btn btn-sm btn-outline btn-dashed" type="button" onclick="window.QuestionBankManager.openMaterialPickerModal()">+ 选择素材</button>
+                                    </div>
+                                </div>
+                             </div>
+
+                        </div>
+                        <div class="modal-footer centered-footer" style="justify-content: flex-end;">
+                            <label class="checkbox-label" style="margin-right: 16px;">
+                                <input type="checkbox" id="create-next"> 继续创建下一题
+                            </label>
+                            <button class="btn btn-outline" onclick="window.QuestionBankManager.closeEditor()">取消</button>
+                            <button class="btn btn-primary" onclick="window.QuestionBankManager.saveQuestion()">立即创建</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Competency Selection Modal -->
+                <div class="modal-overlay hidden" id="competency-selection-modal">
+                    <div class="modal-container large-modal">
+                        <div class="modal-header">
+                            <h3>选择能力点</h3>
+                            <button class="btn-icon" onclick="window.QuestionBankManager.closeCompetencySelectionModal()"><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="filter-bar" style="margin-bottom: 16px; background: none; padding: 0;">
+                                <select class="filter-select" id="comp-modal-job-filter" onchange="window.QuestionBankManager.filterCompetencySelection()">
+                                    <option value="">所有岗位模型</option>
+                                </select>
+                                <input type="text" class="filter-select" id="comp-modal-search" placeholder="输入能力点名称搜索..." style="width: 200px" oninput="window.QuestionBankManager.filterCompetencySelection()">
+                            </div>
+                            <div class="table-container" style="height: 400px; overflow-y: auto; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+                                <table class="data-table">
+                                    <thead>
+                                        <tr>
+                                            <th style="width: 40px">选择</th>
+                                            <th>能力点名称</th>
+                                            <th>所属维度</th>
+                                            <th>所属岗位</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="comp-modal-list-body">
+                                        <!-- Dynamic Rows -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <span class="total-info" style="margin-right: auto" id="comp-modal-selected-count">已选 0 项</span>
+                            <button class="btn btn-outline" onclick="window.QuestionBankManager.closeCompetencySelectionModal()">取消</button>
+                            <button class="btn btn-primary" onclick="window.QuestionBankManager.confirmCompetencySelection()">确定</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-overlay hidden" id="qb-material-modal">
+                    <div class="modal-container large-modal">
+                        <div class="modal-header">
+                            <h3>选择素材</h3>
+                            <button class="btn-icon" type="button" data-qb-material-close><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="filter-bar" style="margin-bottom: 12px; background: none; padding: 0;">
+                                <input type="text" class="filter-select" id="qb-material-search" placeholder="搜索素材名称..." style="width: 240px">
+                            </div>
+                            <div class="cascading-container" style="height: 400px; overflow: hidden; border: 1px solid var(--border-color); border-radius: var(--radius-md);">
+                                <div class="cascading-column" id="qb-material-course"></div>
+                                <div class="cascading-column" id="qb-material-list"></div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <span class="total-info" style="margin-right:auto" id="qb-material-selected-count">已选 0 项</span>
+                            <button class="btn btn-outline" type="button" data-qb-material-cancel>取消</button>
+                            <button class="btn btn-primary" type="button" data-qb-material-confirm>确认</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Material Sub-question Type Modal -->
+                <div class="modal-overlay hidden" id="material-question-type-modal">
+                    <div class="modal-container">
+                        <div class="modal-header">
+                            <h3>选择题目类型</h3>
+                            <button class="btn-icon" onclick="window.QuestionBankManager.closeMaterialQuestionTypeModal()"><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label>题目类型 <span class="required">*</span></label>
+                                <select class="form-select" id="material-subquestion-type">
+                                    <option value="single">单选题</option>
+                                    <option value="multi">多选题</option>
+                                    <option value="judge">判断题</option>
+                                    <option value="blank">填空题</option>
+                                    <option value="essay">问答题</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" onclick="window.QuestionBankManager.closeMaterialQuestionTypeModal()">取消</button>
+                            <button class="btn btn-primary" onclick="window.QuestionBankManager.confirmMaterialQuestionType()">确定</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="module-view hidden" id="view-assessment-management">
+                    <div id="am-list-panel">
+                        <div class="toolbar-container">
+                            <div class="left-actions">
+                                <button class="btn btn-primary" type="button" id="am-create-btn"><i class="ri-add-line"></i> 新建测评</button>
+                            </div>
+                            <div class="right-search">
+                                <div class="search-input-wrapper">
+                                    <i class="ri-search-line"></i>
+                                    <input type="text" id="am-search-input" placeholder="搜索测评名称...">
+                                </div>
+                                <button class="btn btn-primary" type="button" id="am-search-btn">搜索</button>
+                            </div>
+                        </div>
+
+                        <div class="filter-bar">
+                            <select class="filter-select" id="am-filter-status">
+                                <option value="all">全部状态</option>
+                                <option value="draft">草稿</option>
+                                <option value="not_started">未开始</option>
+                                <option value="in_progress">进行中</option>
+                                <option value="ended">已结束</option>
+                                <option value="marking">批阅中</option>
+                            </select>
+                            <select class="filter-select" id="am-filter-score">
+                                <option value="all">成绩发布</option>
+                                <option value="unpublished">未发布</option>
+                                <option value="published">已发布</option>
+                            </select>
+                            <select class="filter-select" id="am-filter-type">
+                                <option value="all">全部类型</option>
+                                <option value="job">岗位技能测评</option>
+                                <option value="regular">常规测评</option>
+                                <option value="personality">性格测评</option>
+                            </select>
+                            <select class="filter-select" id="am-filter-required">
+                                <option value="all">任务属性</option>
+                                <option value="required">必测</option>
+                                <option value="optional">非必测</option>
+                            </select>
+                            <button class="btn btn-outline btn-sm" type="button" id="am-reset-btn">重置筛选</button>
+                        </div>
+
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>测评名称</th>
+                                        <th>类型</th>
+                                        <th>任务属性</th>
+                                        <th>测评时间</th>
+                                        <th>状态</th>
+                                        <th>已完成人数/参与总人数</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="am-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="paper-detail hidden" id="am-editor-panel">
+                        <div class="paper-detail-header">
+                            <div>
+                                <div class="paper-detail-title" id="am-editor-title">新建测评 · 编辑</div>
+                                <div class="paper-detail-meta" id="am-editor-meta"></div>
+                            </div>
+                            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                                <button class="btn btn-primary btn-sm" type="button" id="am-editor-publish">发布</button>
+                                <button class="btn btn-outline btn-sm" type="button" id="am-editor-cancel">返回列表</button>
+                            </div>
+                        </div>
+                        <div style="padding:0 14px 14px;">
+                            <div id="am-edit-form"></div>
+                        </div>
+                    </div>
+
+                    <div class="paper-detail hidden" id="am-detail-panel">
+                        <div class="paper-detail-header">
+                            <div>
+                                <div class="paper-detail-title" id="am-detail-title">测评项目详情</div>
+                                <div class="paper-detail-meta" id="am-detail-meta"></div>
+                            </div>
+                            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                                <button class="btn btn-outline btn-sm" type="button" id="am-detail-clone">复制测评</button>
+                                <button class="btn btn-outline btn-sm" type="button" id="am-detail-start">开始测评</button>
+                                <button class="btn btn-outline btn-sm" type="button" id="am-detail-end">结束测评</button>
+                                <button class="btn btn-primary btn-sm" type="button" id="am-detail-publish">发布测评</button>
+                                <button class="btn btn-outline btn-sm" type="button" id="am-detail-withdraw-score">撤回成绩</button>
+                                <button class="btn btn-primary btn-sm" type="button" id="am-detail-publish-score">发布成绩</button>
+                                <button class="btn btn-outline btn-sm" type="button" id="am-detail-back">返回列表</button>
+                            </div>
+                        </div>
+                        <div class="pm-tabs" style="padding:0 14px 12px;">
+                            <button class="pm-tab active" type="button" data-am-tab="settings">详情</button>
+                            <button class="pm-tab" type="button" data-am-tab="participants">参与名单</button>
+                            <button class="pm-tab" type="button" data-am-tab="results">结果统计</button>
+                        </div>
+                        <div class="pm-panels" style="padding:0 14px 14px;">
+                            <div class="pm-panel" id="am-panel-settings">
+                                <div id="am-settings-form"></div>
+                            </div>
+                            <div class="pm-panel hidden" id="am-panel-participants">
+                                <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-end;margin-bottom:12px;">
+                                        <button class="btn btn-outline btn-sm" type="button" id="am-people-export-batch" disabled>批量导出作答记录</button>
+                                    <button class="btn btn-outline btn-sm" type="button" id="am-people-remind-batch" disabled>批量提醒</button>
+                                    <button class="btn btn-outline btn-sm" type="button" id="am-add-people">新增邀请</button>
+                                </div>
+                                <div class="filter-bar" style="margin-bottom:12px;">
+                                    <select class="filter-select" id="am-people-filter-class"></select>
+                                    <select class="filter-select" id="am-people-filter-major"></select>
+                                    <select class="filter-select" id="am-people-filter-status"></select>
+                                    <div class="search-input-wrapper" style="flex:1;min-width:240px;">
+                                        <i class="ri-search-line"></i>
+                                        <input type="text" id="am-people-search-input" placeholder="搜索姓名/学号/班级/专业...">
+                                    </div>
+                                    <button class="btn btn-primary btn-sm" type="button" id="am-people-search-btn">搜索</button>
+                                    <button class="btn btn-outline btn-sm" type="button" id="am-people-reset-btn">重置</button>
+                                </div>
+                                <div class="table-container">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th style="width:44px;"><input type="checkbox" id="am-people-select-all"></th>
+                                                <th>姓名</th>
+                                                <th>班级</th>
+                                                <th class="am-sortable" data-am-sort="status">状态<span class="am-sort-ind" data-am-ind="status"></span></th>
+                                                <th class="am-sortable" data-am-sort="score">得分<span class="am-sort-ind" data-am-ind="score"></span></th>
+                                                <th class="am-sortable" data-am-sort="duration">作答时长<span class="am-sort-ind" data-am-ind="duration"></span></th>
+                                                <th>操作</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="am-people-body"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <div class="pm-panel hidden" id="am-panel-results">
+                                <div id="am-results-box"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="module-view hidden" id="view-teacher-marking">
+                    <div id="tm-list-panel">
+                        <div class="toolbar-container">
+                            <div class="left-actions"></div>
+                            <div class="right-search">
+                                <div class="search-input-wrapper">
+                                    <i class="ri-search-line"></i>
+                                    <input type="text" id="tm-search-input" placeholder="搜索测评名称...">
+                                </div>
+                                <button class="btn btn-primary" type="button" id="tm-search-btn">搜索</button>
+                            </div>
+                        </div>
+
+                        <div class="filter-bar">
+                            <select class="filter-select" id="tm-filter-status">
+                                <option value="all">全部状态</option>
+                                <option value="unfinished">未完成</option>
+                                <option value="done">已完成</option>
+                            </select>
+                            <select class="filter-select" id="tm-filter-type">
+                                <option value="all">全部类型</option>
+                                <option value="job">岗位技能测评</option>
+                                <option value="regular">常规测评</option>
+                                <option value="homework">作业</option>
+                            </select>
+                            <input class="filter-select" id="tm-filter-date-start" type="date" style="width:160px;" title="测评开始日期">
+                            <input class="filter-select" id="tm-filter-date-end" type="date" style="width:160px;" title="测评结束日期">
+                            <button class="btn btn-outline btn-sm" type="button" id="tm-reset-btn">重置筛选</button>
+                        </div>
+
+                        <div class="table-container">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>测评名称</th>
+                                        <th>类型</th>
+                                        <th>班级</th>
+                                        <th>专业</th>
+                                        <th>测评时间</th>
+                                        <th>需批阅/已批阅</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tm-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="paper-detail hidden" id="tm-detail-panel">
+                        <div class="paper-detail-header">
+                            <div>
+                                <div class="paper-detail-title" id="tm-detail-title">阅卷详情</div>
+                                <div class="paper-detail-meta" id="tm-detail-meta"></div>
+                            </div>
+                            <button class="btn btn-outline btn-sm" type="button" id="tm-detail-back">返回任务列表</button>
+                        </div>
+
+                        <div id="tm-detail-info" style="margin-top:12px;"></div>
+
+                        <div class="filter-bar" style="margin-top:12px;">
+                            <div class="search-input-wrapper" style="flex:1;min-width:240px;">
+                                <i class="ri-search-line"></i>
+                                <input type="text" id="tm-detail-search-input" placeholder="搜索姓名/学号...">
+                            </div>
+                            <select class="filter-select" id="tm-detail-filter-status" style="width:160px;">
+                                <option value="all">全部状态</option>
+                                <option value="to_review">待批阅</option>
+                                <option value="done">完成</option>
+                                <option value="unfinished">待提交</option>
+                            </select>
+                            <button class="btn btn-primary btn-sm" type="button" id="tm-detail-search-btn">搜索</button>
+                            <button class="btn btn-outline btn-sm" type="button" id="tm-detail-reset-btn">重置</button>
+                        </div>
+
+                        <div class="table-container" style="margin-top:12px;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>姓名</th>
+                                        <th>学号</th>
+                                        <th class="am-sortable" data-tm-sort="score">成绩<span class="am-sort-ind none" data-tm-ind="score"></span></th>
+                                        <th class="am-sortable" data-tm-sort="status">状态<span class="am-sort-ind none" data-tm-ind="status"></span></th>
+                                        <th class="am-sortable" data-tm-sort="submittedAt">最近提交<span class="am-sort-ind none" data-tm-ind="submittedAt"></span></th>
+                                        <th style="text-align:right;">操作</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tm-detail-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="paper-detail hidden" id="tm-workbench-panel">
+                        <div class="paper-detail-header">
+                            <div>
+                                <div class="paper-detail-title" id="tm-workbench-title">阅卷工作台</div>
+                                <div class="paper-detail-meta" id="tm-workbench-meta"></div>
+                            </div>
+                            <button class="btn btn-outline btn-sm" type="button" id="tm-workbench-back">返回学生列表</button>
+                        </div>
+
+                        <div class="tm-marking-shell">
+                            <div class="tm-marking-layout">
+                                <div class="tm-marking-main">
+                                    <div class="tm-candidate-bar">
+                                        <div class="tm-candidate-title" id="tm-candidate-title">考生信息</div>
+                                        <div class="tm-candidate-meta" id="tm-candidate-meta"></div>
+                                    </div>
+                                    <div class="tm-question-list" id="tm-question-list"></div>
+                                </div>
+                                <aside class="tm-marking-aside">
+                                    <div class="tm-answer-card">
+                                        <div class="tm-answer-title">客观题（系统评分）</div>
+                                        <div class="tm-answer-body" id="tm-objective-card"></div>
+                                    </div>
+                                    <div class="tm-answer-card">
+                                        <div class="tm-answer-title">主观题（人工评分）</div>
+                                        <div class="tm-answer-body" id="tm-subjective-card"></div>
+                                    </div>
+                                    <div class="tm-marking-actions">
+                                        <button class="btn btn-primary" type="button" id="tm-finish-review">完成批阅</button>
+                                        <button class="btn btn-outline" type="button" id="tm-finish-next">完成并批阅下一个</button>
+                                    </div>
+                                </aside>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-overlay hidden" id="tm-back-confirm-modal">
+                    <div class="modal-container">
+                        <div class="modal-header">
+                            <h3>返回提示</h3>
+                            <button class="btn-icon" type="button" id="tm-back-confirm-close"><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="modal-body" id="tm-back-confirm-body" style="color:rgba(17,17,17,.72);line-height:1.8;">
+                            是否保存后返回学生列表？
+                        </div>
+                        <div class="modal-footer" style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;">
+                            <button class="btn btn-outline" type="button" id="tm-back-confirm-cancel">取消</button>
+                            <button class="btn btn-outline" type="button" id="tm-back-confirm-discard">不保存返回</button>
+                            <button class="btn btn-primary" type="button" id="tm-back-confirm-save">保存并返回</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="module-view hidden" id="view-report-center">
+                    <div class="rc-iframe-wrap">
+                        <iframe class="rc-iframe" id="report-center-iframe" title="报告中心" src="report-reports.html"></iframe>
+                    </div>
+                </div>
+
+                <div class="modal-overlay hidden" id="am-publish-success-modal">
+                    <div class="modal-container">
+                        <div class="modal-header">
+                            <h3>发布成功</h3>
+                            <button class="btn-icon" type="button" id="am-publish-success-close"><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label>测评链接</label>
+                                <input type="text" class="form-input" id="am-publish-success-link" readonly>
+                            </div>
+                            <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                                <button class="btn btn-outline btn-sm" type="button" id="am-publish-success-copy">复制链接</button>
+                                <button class="btn btn-primary btn-sm" type="button" id="am-publish-success-qr">下载二维码</button>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-primary" type="button" id="am-publish-success-ok">我知道了</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-overlay hidden" id="am-editor-people-modal">
+                    <div class="modal-container large-modal">
+                        <div class="modal-header">
+                            <h3>选择参与人员</h3>
+                            <button class="btn-icon" type="button" id="am-editor-people-close"><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="modal-body">
+                            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+                                <div class="search-input-wrapper am-org-search">
+                                    <i class="ri-search-line"></i>
+                                    <input type="text" id="am-editor-people-search" placeholder="搜索姓名/学号/班级...">
+                                </div>
+                                <div class="am-org-actions">
+                                    <button class="btn btn-outline btn-sm" type="button" id="am-editor-people-select-all">全选</button>
+                                    <button class="btn btn-outline btn-sm" type="button" id="am-editor-people-invert">反选</button>
+                                </div>
+                            </div>
+                            <div class="am-org-tree" id="am-editor-people-tree"></div>
+                            <div class="am-org-footer" id="am-editor-people-selected">
+                                <span id="am-editor-people-selected-count"></span>
+                                <span id="am-editor-people-rule-preview" class="am-org-rule-preview"></span>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" type="button" id="am-editor-people-cancel">取消</button>
+                            <button class="btn btn-primary" type="button" id="am-editor-people-confirm">确定</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-overlay hidden" id="am-editor-grader-modal">
+                    <div class="modal-container large-modal">
+                        <div class="modal-header">
+                            <h3>选择阅卷人</h3>
+                            <button class="btn-icon" type="button" id="am-editor-grader-close"><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="modal-body">
+                            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+                                <div class="search-input-wrapper am-org-search">
+                                    <i class="ri-search-line"></i>
+                                    <input type="text" id="am-editor-grader-search" placeholder="搜索姓名/工号...">
+                                </div>
+                                <div class="am-org-actions">
+                                    <button class="btn btn-outline btn-sm" type="button" id="am-editor-grader-select-all">全选</button>
+                                    <button class="btn btn-outline btn-sm" type="button" id="am-editor-grader-invert">反选</button>
+                                </div>
+                            </div>
+                            <div class="am-org-tree" id="am-editor-grader-tree"></div>
+                            <div class="am-org-footer" id="am-editor-grader-selected"></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" type="button" id="am-editor-grader-cancel">取消</button>
+                            <button class="btn btn-primary" type="button" id="am-editor-grader-confirm">确定</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-overlay hidden" id="am-editor-target-modal">
+                    <div class="modal-container large-modal">
+                        <div class="modal-header">
+                            <h3>选择阅卷对象</h3>
+                            <button class="btn-icon" type="button" id="am-editor-target-close"><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="modal-body">
+                            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;">
+                                <div class="search-input-wrapper am-org-search">
+                                    <i class="ri-search-line"></i>
+                                    <input type="text" id="am-editor-target-search" placeholder="搜索姓名/学号/班级...">
+                                </div>
+                                <div class="am-org-actions">
+                                    <button class="btn btn-outline btn-sm" type="button" id="am-editor-target-select-all">全选</button>
+                                    <button class="btn btn-outline btn-sm" type="button" id="am-editor-target-invert">反选</button>
+                                </div>
+                            </div>
+                            <div class="am-org-tree" id="am-editor-target-tree"></div>
+                            <div class="am-org-footer" id="am-editor-target-selected"></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" type="button" id="am-editor-target-cancel">取消</button>
+                            <button class="btn btn-primary" type="button" id="am-editor-target-confirm">确定</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-overlay hidden" id="am-add-people-modal">
+                    <div class="modal-container">
+                        <div class="modal-header">
+                            <h3>新增邀请</h3>
+                            <button class="btn-icon" type="button" id="am-add-people-close"><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="modal-body" id="am-add-people-body"></div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" type="button" id="am-add-people-cancel">取消</button>
+                            <button class="btn btn-primary" type="button" id="am-add-people-confirm">确认邀请</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-overlay hidden" id="am-link-modal">
+                    <div class="modal-container">
+                        <div class="modal-header">
+                            <h3>测评链接</h3>
+                            <button class="btn-icon" type="button" id="am-link-close"><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="modal-body">
+                            <input type="text" class="form-input" id="am-link-input" readonly>
+                            <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px;">
+                                <button class="btn btn-primary" type="button" id="am-link-copy">复制</button>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" type="button" id="am-link-cancel">关闭</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-overlay hidden" id="am-qr-modal">
+                    <div class="modal-container">
+                        <div class="modal-header">
+                            <h3>测评二维码</h3>
+                            <button class="btn-icon" type="button" id="am-qr-close"><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="modal-body">
+                            <div id="am-qr-box" style="display:flex;justify-content:center;"></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" type="button" id="am-qr-cancel">关闭</button>
+                            <button class="btn btn-primary" type="button" id="am-qr-download">下载</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-overlay hidden" id="am-score-confirm-modal">
+                    <div class="modal-container">
+                        <div class="modal-header">
+                            <h3 id="am-score-confirm-title">确认操作</h3>
+                            <button class="btn-icon" type="button" id="am-score-confirm-close"><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="modal-body">
+                            <div id="am-score-confirm-body" style="color:rgba(17,17,17,.72);line-height:1.8;"></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" type="button" id="am-score-confirm-cancel">取消</button>
+                            <button class="btn btn-primary" type="button" id="am-score-confirm-ok">确认</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-overlay hidden" id="rc-wizard-modal">
+                    <div class="modal-container large-modal">
+                        <div class="modal-header">
+                            <h3 id="rc-wizard-title">创建报告</h3>
+                            <button class="btn-icon" type="button" id="rc-wizard-close"><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="pm-tabs" style="margin-bottom:12px;">
+                                <button class="pm-tab active" type="button" data-rc-step="1">P21 类型</button>
+                                <button class="pm-tab" type="button" data-rc-step="2">P22 模板</button>
+                                <button class="pm-tab" type="button" data-rc-step="3">P23 配置</button>
+                                <button class="pm-tab" type="button" data-rc-step="4">P24 数据</button>
+                                <button class="pm-tab" type="button" data-rc-step="5">P25 组织</button>
+                                <button class="pm-tab" type="button" data-rc-step="6">P26 确认</button>
+                            </div>
+                            <div class="pm-panels">
+                                <div class="pm-panel" id="rc-step-1"></div>
+                                <div class="pm-panel hidden" id="rc-step-2"></div>
+                                <div class="pm-panel hidden" id="rc-step-3"></div>
+                                <div class="pm-panel hidden" id="rc-step-4"></div>
+                                <div class="pm-panel hidden" id="rc-step-5"></div>
+                                <div class="pm-panel hidden" id="rc-step-6"></div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" type="button" id="rc-wizard-prev">上一步</button>
+                            <button class="btn btn-primary" type="button" id="rc-wizard-next">下一步</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-overlay hidden" id="rc-issue-modal">
+                    <div class="modal-container">
+                        <div class="modal-header">
+                            <h3>发放报告</h3>
+                            <button class="btn-icon" type="button" id="rc-issue-close"><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="modal-body" id="rc-issue-body"></div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" type="button" id="rc-issue-cancel">取消</button>
+                            <button class="btn btn-primary" type="button" id="rc-issue-confirm">确认发放</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Job Selection Modal -->
+                <div class="modal-overlay hidden" id="job-selection-modal">
+                    <div class="modal-container">
+                        <div class="modal-header">
+                            <h3>新增岗位模型</h3>
+                            <button class="btn-icon" onclick="window.ModelManager.closeJobSelectionModal()"><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="form-group">
+                                <label>岗位模型类型</label>
+                                <div class="radio-group" id="job-create-method">
+                                    <label class="radio-label">
+                                        <input type="radio" name="job-create-method" value="standard" checked>
+                                        从能力图谱导入
+                                    </label>
+                                    <label class="radio-label">
+                                        <input type="radio" name="job-create-method" value="custom">
+                                        自定义岗位模型
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="form-group" id="job-target-wrap">
+                                <label>目标岗位 <span class="required">*</span></label>
+                                <select class="filter-select" id="job-target-select">
+                                    <option value="">请选择目标岗位</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" onclick="window.ModelManager.closeJobSelectionModal()">取消</button>
+                            <button class="btn btn-primary" onclick="window.ModelManager.confirmJobSelection()">确定</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script src="js/sidebar-data.js"></script>
+    <script src="js/sidebar-renderer.js"></script>
+    <script src="js/ui-dialog.js"></script>
+    <script src="js/authz.js"></script>
+    <script src="js/job-data.js"></script>
+    <script src="js/model-management.js"></script>
+    <script src="js/personality-model-page.js"></script>
+    <script src="js/question-bank.js"></script>
+    <script src="js/homework-library.js"></script>
+    <script src="js/paper-library.js"></script>
+    <script src="js/paper-management.js"></script>
+    <script src="js/scoring-engine.js"></script>
+    <script src="js/question-schema-adapter.js"></script>
+    <script src="js/attachment-utils.js"></script>
+    <script src="js/qrcodegen.js"></script>
+    <script src="js/sidebar-bootstrap.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

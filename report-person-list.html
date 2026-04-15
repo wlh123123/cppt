@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>报告库 · 个人数据列表</title>
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/content.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body>
+    <div class="content-body" id="report-person-list-page">
+        <div class="paper-detail-header" style="margin-bottom: 12px;">
+            <div>
+                <div class="paper-detail-title" id="rpl-title">个人报告列表</div>
+                <div class="paper-detail-meta" id="rpl-meta" style="color:rgba(17,17,17,.55);"></div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                <button class="btn btn-outline btn-sm" type="button" id="rpl-back"><i class="ri-arrow-left-line"></i> 返回列表</button>
+            </div>
+        </div>
+
+        <div class="paper-card" style="margin-top:12px;">
+            <div class="paper-card-title">报告信息</div>
+            <div class="paper-card-content">
+                <div class="paper-kpi-row">
+                    <div class="paper-kpi">
+                        <div class="paper-kpi-label">报告名称</div>
+                        <div class="paper-kpi-value" id="rpl-info-report-name">-</div>
+                    </div>
+                    <div class="paper-kpi">
+                        <div class="paper-kpi-label">模板名称</div>
+                        <div class="paper-kpi-value" id="rpl-info-template-name">-</div>
+                    </div>
+                    <div class="paper-kpi">
+                        <div class="paper-kpi-label">所选测评记录</div>
+                        <div class="paper-kpi-value" id="rpl-info-eval-name">-</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="paper-card" style="margin-top:12px;">
+            <div class="paper-card-title" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+                <span>对象列表</span>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                    <button class="btn btn-outline btn-sm" type="button" id="rpl-regenerate-batch" disabled><i class="ri-refresh-line"></i> 批量重新生成</button>
+                    <button class="btn btn-primary btn-sm" type="button" id="rpl-issue-batch" disabled><i class="ri-send-plane-2-line"></i> 批量发放</button>
+                </div>
+            </div>
+            <div class="paper-card-content">
+                <div id="rpl-empty" class="hidden" style="padding:22px 10px;color:rgba(17,17,17,.55);text-align:center;">暂无数据</div>
+                <div class="table-container" id="rpl-table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width:44px;"><input type="checkbox" id="rpl-select-all"></th>
+                                <th>姓名</th>
+                                <th>学号</th>
+                                <th>状态</th>
+                                <th style="width:240px;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rpl-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/ui-dialog.js"></script>
+    <script src="js/authz.js"></script>
+    <script src="js/report-renderer.js"></script>
+    <script src="js/report-person-list.js"></script>
+</body>
+</html>

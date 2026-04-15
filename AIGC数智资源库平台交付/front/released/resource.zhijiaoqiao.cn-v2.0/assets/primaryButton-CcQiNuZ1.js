@@ -1,0 +1,1 @@
+import{_ as s,c as a,o as c,w as n,bV as e,B as r}from"./index-ClIPytxX.js";const _={};function u(t,d){const o=r;return c(),a(o,{type:"primary",class:"primary-button"},{icon:n(()=>[e(t.$slots,"icon",{},void 0,!0)]),default:n(()=>[e(t.$slots,"default",{},void 0,!0)]),_:3})}const p=s(_,[["render",u],["__scopeId","data-v-0b37cfda"]]);export{p as _};

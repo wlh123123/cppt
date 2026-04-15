@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>报告库 · 新建报告</title>
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/content.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body>
+    <div class="content-body" id="report-create-page">
+        <div class="paper-detail-header" style="margin-bottom: 12px;">
+            <div>
+                <div class="paper-detail-title">新建报告</div>
+                <div class="paper-detail-meta" style="color:rgba(17,17,17,.55);"></div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                <button class="btn btn-outline btn-sm" type="button" id="rc-back"><i class="ri-arrow-left-line"></i> 返回</button>
+            </div>
+        </div>
+
+        <div class="paper-card">
+            <div class="paper-card-title"></div>
+            <div class="paper-card-content">
+                <div class="form-group">
+                    <label>报告名称 <span class="required">*</span></label>
+                    <input type="text" class="form-input" id="rc-name" placeholder="请输入报告名称">
+                </div>
+
+                <div class="form-group" style="margin-top:12px;">
+                    <label>选择报告模板 <span class="required">*</span></label>
+                    <div class="paper-library-msg" id="rc-template-tip"></div>
+                </div>
+                <div id="rc-template-list"></div>
+                <div id="rc-template-empty" class="hidden" style="padding:12px;color:rgba(17,17,17,.55);text-align:center;">暂无匹配模板</div>
+
+                <div class="form-group" style="margin-top:12px;">
+                    <label>选择测评记录 <span class="required">*</span></label>
+                    <div class="paper-library-msg" id="rc-data-rule-tip"></div>
+                </div>
+                <div class="paper-card" style="margin:0;">
+                    <div class="paper-card-title">可选测评记录</div>
+                    <div class="paper-card-content">
+                        <div id="rc-data-list"></div>
+                        <div id="rc-data-empty" class="hidden" style="padding:12px;color:rgba(17,17,17,.55);text-align:center;">暂无可用测评数据</div>
+                    </div>
+                </div>
+
+                <div class="paper-card hidden" style="margin-top:12px;" id="rc-students-card">
+                    <div class="paper-card-title">选择生成对象（个人报告）</div>
+                    <div class="paper-card-content">
+                        <div class="filter-bar" style="padding:0;margin:0 0 10px;border:none;">
+                            <div class="search-input-wrapper" style="flex:1;min-width:240px;">
+                                <i class="ri-search-line"></i>
+                                <input type="text" id="rc-student-search" placeholder="搜索姓名/学号...">
+                            </div>
+                        </div>
+                        <div class="table-container" style="max-height:44vh;overflow:auto;">
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:44px;"><input type="checkbox" id="rc-student-all"></th>
+                                        <th>姓名</th>
+                                        <th>班级</th>
+                                        <th>学号</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rc-student-tbody"></tbody>
+                            </table>
+                        </div>
+                        <div id="rc-student-empty" class="hidden" style="padding:12px;color:rgba(17,17,17,.55);text-align:center;">暂无可选人员</div>
+                    </div>
+                </div>
+
+                <div style="margin-top:12px;display:flex;justify-content:flex-end;">
+                    <button class="btn btn-primary" type="button" id="rc-generate"><i class="ri-play-circle-line"></i> 生成报告</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="rc-generate-modal">
+        <div class="modal-container large-modal">
+            <div class="modal-header">
+                <h3>生成报告</h3>
+                <button class="btn-icon" type="button" data-rc-generate-close><i class="ri-close-line"></i></button>
+            </div>
+            <div class="modal-body" style="max-height:72vh;overflow:auto;">
+                <div id="rc-generate-loading">
+                    <div style="color:rgba(17,17,17,.78);font-weight:900;margin-bottom:8px;" id="rc-generate-loading-title">正在生成报告...</div>
+                    <div style="color:rgba(17,17,17,.55);font-size:12px;line-height:1.7;" id="rc-generate-loading-desc">请稍候，系统正在汇总数据并渲染报告内容。</div>
+                    <div style="margin-top:12px;">
+                        <div style="height:10px;background:rgba(17,17,17,.06);border-radius:999px;overflow:hidden;">
+                            <div id="rc-generate-progress" style="height:100%;width:0%;background:rgba(108,93,211,.85);"></div>
+                        </div>
+                        <div style="margin-top:8px;color:rgba(17,17,17,.55);font-size:12px;font-weight:800;" id="rc-generate-eta"></div>
+                    </div>
+                </div>
+
+                <div id="rc-generate-success" class="hidden">
+                    <div style="color:rgba(17,17,17,.82);font-weight:900;margin-bottom:8px;">生成成功</div>
+                    <div style="color:rgba(17,17,17,.55);font-size:12px;line-height:1.7;margin-bottom:10px;" id="rc-generate-success-desc"></div>
+                    <div id="rc-generate-preview-wrap" class="hidden">
+                        <div class="paper-card" style="margin:0;">
+                            <div class="paper-card-title">报告预览（只读）</div>
+                            <div class="paper-card-content" id="rc-generate-preview"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline hidden" type="button" id="rc-generate-preview-btn">报告预览</button>
+                <button class="btn btn-primary hidden" type="button" id="rc-generate-cancel-btn">取消</button>
+                <button class="btn btn-primary hidden" type="button" id="rc-generate-back-btn">返回列表</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/ui-dialog.js"></script>
+    <script src="js/authz.js"></script>
+    <script src="js/report-renderer.js"></script>
+    <script src="js/report-create.js"></script>
+</body>
+</html>

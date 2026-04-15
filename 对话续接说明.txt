@@ -1,0 +1,201 @@
+数智资源库 / CPPT 项目对话续接说明（前后端对接梳理）
+更新时间：2026-04-14
+
+说明
+- 本文档用于在开启新的对话时，快速恢复上下文（技术框架、鉴权/接口约定、已完成对接模块、未完成对接模块、下一步接续点）。
+- 由于当前环境的“全项目代码索引”尚未就绪，本次梳理主要通过文件扫描与关键字检索得到；如需更精确的“页面 -> 接口”映射，建议在新对话里补充：后端接口文档/网关路径/返回结构约定。
+
+
+一、项目结构与技术栈
+
+1) 交付前端（Vue/UniApp）
+目录：AIGC数智资源库平台交付\front
+- front\pc
+  - 技术栈：Vue 3 + Vite + Pinia + Vue Router + Ant Design Vue + axios
+  - 特点：内置 vite-plugin-mock（存在 mock 目录，开发态可能走 mock）
+- front\admin
+  - 技术栈：Vue 3 + Vite + Pinia + Vue Router + TDesign Vue Next + axios
+  - 特点：vite-plugin-mock 配置已注释，默认倾向直连后端
+- front\uniapp
+  - 技术栈：uni-app + Pinia + @anyup/uni-http
+  - 特点：development 下 baseUrl = /api，production 下为 https://resource.zhijiaoqiao.cn/api
+
+2) 静态多页前端（Vanilla JS 原型/运营端页面）
+目录：js
+- 形态：一组 HTML + JS 的多页应用（以 sessionStorage 作为登录态与部分本地缓存），通过 fetch 直接请求后端接口
+- 特点：部分模块“后端不可用时保留 sessionStorage 原型可用”，便于离线演示与渐进迁移
+
+
+二、鉴权与接口约定（关键差异点）
+
+1) Vue（pc/admin/uniapp）
+- 请求头：Access-Token: <token>
+  - pc：http拦截器在 front\pc\src\api\http.js 写入 Access-Token
+  - admin：http拦截器在 front\admin\src\api\http.js 写入 Access-Token
+  - uniapp：front\uniapp\core\http.js 写入 Access-Token
+- 统一返回结构（pc/admin）：默认认为 code=200 成功，否则抛错（message）
+  - code 字段语义：200 成功；401/5000/601 等做了额外提示（admin 更细）
+
+2) 静态多页（js）
+- 登录态：sessionStorage
+  - tokenName：默认 satoken（sessionStorage.tokenName 可覆盖）
+  - tokenValue：sessionStorage.tokenValue
+  - 部分页面通过 userRole（student/admin）控制入口
+- API 返回结构：以 ApiResponse(code/message/data) 为主，约定 code=0 成功
+  - 未登录：检测到 code=40100 时会跳转 login.html
+- API_BASE 约定：当以 file:// 打开页面（或 origin 为 null）时，可指定后端基址
+  - 方式1：URL 参数 apiBase（优先）
+  - 方式2：localStorage: cpptApiBase
+  - 方式3：默认 http://localhost:8080
+
+提示：当前仓库中同时存在“code=200 成功”和“code=0 成功”两套约定，若后端已统一，需要同步调整另一侧的适配逻辑。
+
+
+三、已完成前后端对接模块（按前端工程归类）
+
+A) front\admin（管理端，Vue3 + TDesign）
+接口封装位置：front\admin\src\api
+- 登录/授权：oauth.js、user.js、router/permission.js（401 触发重新授权）
+- 资源库（Repository）：
+  - repository\resource.js
+  - repository\file.js
+  - repository\upload.js
+  - repository\operate.js
+  - repository\repository.js
+  - repository\index.js
+- 课程相关（Course）：
+  - course\index.js、course\category.js、course\toc.js、course\resource.js
+  - course\teacher.js、course\student.js、course\student-group.js
+  - course\review.js、course\homework.js
+- 题库/作业：
+  - question\index.js、question\category.js
+  - homework\index.js、homework\category.js
+- 组织/同步：org\index.js、org\sync.js
+- 平台配置/字典/标签/消息等：
+  - config.js、catalog.js、standard.js、label.js、message.js、dashboard.js、common.js
+
+判断标准：以上模块均已存在“明确的接口封装文件”，并由 axios 实例统一注入 Access-Token。
+
+B) front\pc（用户端 PC，Vue3 + Ant Design Vue）
+接口封装位置：front\pc\src\api
+- 登录/授权：oauth.js、user.js、views/authorize
+- 课程：course.js、comments.js
+- 笔记：notes.js
+- 资源：resource.js
+- 作业：homework.js
+- 栏目/目录/页面：catalog.js、page.js、common.js
+
+注意：front\pc 存在 mock 目录（front\pc\mock），包含 tags/catalog/course/notes/resource/colors 等 mock 数据。开发态是否走 mock 取决于 vite-plugin-mock 的启用策略与请求匹配；这通常意味着：
+- 这些模块“接口封装已完成”，但本地联调可能仍在使用 mock，需要切换到真实后端或清理 mock 拦截规则后再验收。
+
+C) front\uniapp（移动端）
+核心对接点：
+- 请求封装：front\uniapp\core\http.js（Access-Token 注入、401 跳转登录）
+- 基址配置：front\uniapp\core\config.js（dev: /api；prod: https://resource.zhijiaoqiao.cn/api）
+- 用户态：front\uniapp\store\user.js、front\uniapp\core\user.js、pages/user/login.vue
+
+判断标准：已具备统一 http 封装与登录态接入；具体业务页面对接程度需按 pages 下的实际调用进一步细分。
+
+D) js（静态多页：测评/题库/试卷/报告/作业等）
+说明：该目录下大量模块已直接对接后端接口；同时保留部分本地缓存作为后端不可用时的降级方案。
+
+1) 作业库
+- HomeworkLibraryManager：js/homework-library.js
+  - /api/homeworks（列表/详情/保存/发布/删除等在文件内有调用路径）
+  - /api/library/groups?type=homework、/api/library/folders?type=homework（分组/文件夹）
+- 作业编辑页：js/homework-editor-page.js（与作业库配套）
+
+2) 题库
+- js/question-bank.js
+  - /api/questions、/api/questions/upsert、/api/questions/{id}
+  - /api/library/groups?type=question、/api/library/folders?type=question（题库分组/文件夹）
+  - /api/materials（素材/引用）
+  - /api/ai/questions/generate、/api/ai/questions/tasks（AI 生成题目）
+  - /api/questions/import、/api/questions/import/template、/api/questions/import/errors/{token}（导入）
+  - /api/job-models、/api/job-model-versions/{id}（与岗位模型联动）
+
+3) 岗位模型（技能模型）
+- js/skill-model-editor.js
+  - /api/job-models、/api/job-model-versions/{id}
+  - /api/job-models/{modelId}/copy（另存版本/复制模型）
+
+4) 试卷/组卷/AI 组卷/试卷详情
+- js/paper-library.js、js/paper-management.js、js/paper-detail.js
+- js/paper-ai.js、js/paper-ai-save-result.js
+- js/paper-manual.js、js/paper-coverage-analysis.js
+- js/paper-org-picker.js（组织选择/筛选辅助）
+
+5) 测评管理 / 阅卷任务（教师侧）
+- js/main.js（包含测评管理、参与名单、发布范围、快照、提醒、阅卷任务等大量接口对接）
+  - /api/assessments、/api/assessments/upsert、/api/assessments/{id}...
+  - /api/assessments/{id}/participants、/api/assessments/{id}/attempts...
+  - /api/marking-jobs、/api/marking-tasks...
+- js/am-person-record.js（与测评人员/记录相关）
+
+6) 学生侧：测评中心 / 错题本 / 作答与成绩
+- js/microcourse-home.js
+  - 已对接：/api/me/assessments、/api/report-instances、/api/wrong-items
+  - 跳转：mc-assessment-run.html、paper-assessment-detail.html、report-detail.html
+- js/mc-assessment-run.js（学生作答/作答提交流程相关）
+- js/paper-assessment-detail.js（查看作答/成绩）
+
+7) 报告中心（模板/生成/实例/批量）
+- js/report-templates.js、js/report-template-editor.js（报告模板 CRUD、设默认）
+- js/report-create.js、js/report-generate.js（生成报告/选人/引用测评数据）
+- js/report-detail.js（报告详情/重新生成/删除）
+- js/report-person-list.js、js/report-reports.js、js/report-batch.js、js/report-center-kit.js
+  - /api/report-templates...
+  - /api/report-instances...（upsert、regenerate、pdf 等）
+  - 关联：/api/assessments...（取 attempt/stats/question-stats 等）
+
+
+四、未完成 / 仍为占位 / 需要继续对接（明确可落地的点）
+
+1) js/microcourse-home.js 的部分 Tab 仍为“建设中”
+- tab=home（专业群首页）、tab=group（专业群园地）、tab=course（课程中心）、tab=micro（微课中心）
+  - 当前仅渲染占位 UI（“建设中。”），未调用后端接口
+  - 已完成对接的 Tab：diagnosis、wrongbook
+
+2) front\pc 开发态可能仍依赖 mock
+- 已存在 mock：front\pc\mock\tags.js、catalog.js、course.js、notes.js、resource.js、colors.js
+- 需要继续的工作通常包括：
+  - 明确哪些接口应走真实后端（并与后端确认路径/参数/返回结构）
+  - 关闭或限制 mock 拦截规则，确保联调时可真实访问后端
+
+3) “接口成功码约定”存在两套（需要确认是否统一）
+- Vue 侧默认：code=200 成功
+- 静态多页侧默认：code=0 成功（并处理 40100 未登录）
+如果后端当前只输出其中一种结构，需要把另一侧的判断逻辑做一次统一适配。
+
+4) 需要进一步细分验收的内容（当前仅能从代码侧判断“已接入接口”）
+- uniapp 具体业务页面的接口覆盖率：建议按 pages 下每个业务页逐一对照接口调用
+- Vue（pc/admin）页面级别的“接口是否真实可用”：需要后端可用环境 + 联调验证（仅从代码无法证明后端端点已完备）
+
+
+五、新对话快速接续点（建议直接从这些线索继续）
+
+1) 如果目标是继续完善“学生端/微课端”
+- 从 js/microcourse-home.js 入手：为 home/group/course/micro 四个 Tab 补齐接口与渲染逻辑
+- 需要后端提供/确认：对应 Tab 的接口列表（课程列表、微课列表、专业群信息等）
+
+2) 如果目标是继续完善“PC 用户端（front\pc）真实联调”
+- 先确认 .env.* 中的 VITE_APP_BASE_API / VITE_APP_BASE_URL（以及 dev server proxy）
+- 评估并关闭 front\pc\mock 对关键接口的拦截，避免“看起来正常但其实在用 mock”
+
+3) 如果目标是继续完善“接口规范统一”
+- 统一 ApiResponse：明确 code 成功值、message 字段、data 结构、401/未登录码
+- 对应修改点：
+  - front\pc\src\api\http.js、front\admin\src\api\http.js、front\uniapp\core\http.js
+  - js/* 中的 apiRequest（多处各自封装）
+
+
+六、关键代码位置（便于新对话快速打开）
+- PC 用户端 axios 封装：AIGC数智资源库平台交付\front\pc\src\api\http.js
+- 管理端 axios 封装：AIGC数智资源库平台交付\front\admin\src\api\http.js
+- UniApp 请求封装与基址：AIGC数智资源库平台交付\front\uniapp\core\http.js、core\config.js
+- 静态多页（作业库）：js/homework-library.js
+- 静态多页（学生端入口）：js/microcourse-home.js
+- 静态多页（测评管理/阅卷）：js/main.js
+- 静态多页（题库）：js/question-bank.js
+- 静态多页（报告中心）：js/report-*.js、js/report-center-kit.js
+

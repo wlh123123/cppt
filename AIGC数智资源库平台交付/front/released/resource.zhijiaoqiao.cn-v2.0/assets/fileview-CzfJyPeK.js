@@ -1,0 +1,1 @@
+import{_ as r,d as o,f as t,o as s}from"./index-ClIPytxX.js";const n={},c=["src"];function _(e,a){return e.$attrs?.url?(s(),o("iframe",{key:0,src:e.$attrs?.url,frameborder:"0"},null,8,c)):t("",!0)}const m=r(n,[["render",_],["__scopeId","data-v-bbe260f7"]]);export{m as _};

@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>岗位模型管理 - 岗位模型编辑</title>
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/content.css">
+    <link rel="stylesheet" href="css/skill-model-editor.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <div class="main-content">
+            <header class="content-header">
+                <div class="breadcrumb">
+                    <a href="index.html">测评中心</a>
+                    <i class="ri-arrow-right-s-line"></i>
+                    <a href="index.html" class="active">岗位模型管理</a>
+                </div>
+                <div class="header-actions"></div>
+            </header>
+
+            <div class="content-body sm-editor-card">
+                <div class="sm-editor-header">
+                    <div class="sm-editor-title-wrap">
+                        <div class="sm-editor-title-row">
+                            <div class="sm-editor-title" id="sm-title" style="display:none"></div>
+                            <div class="sm-card-top-actions">
+                                <button class="btn btn-outline" id="sm-cancel">取消</button>
+                                <button class="btn btn-outline" id="sm-save-as">另存版本</button>
+                                <div class="sm-save-stack">
+                                    <button class="btn btn-primary" id="sm-save">保存配置</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="sm-editor-meta">
+                            <div class="sm-meta-item">
+                                <i class="ri-briefcase-4-line"></i>
+                                <span>目标岗位：</span>
+                                <span id="sm-job"></span>
+                                <select id="sm-job-select" class="form-select sm-meta-select">
+                                    <option value="">请选择目标岗位...</option>
+                                </select>
+                                <input id="sm-job-input" class="form-input sm-meta-input" type="text" placeholder="请输入岗位名称">
+                            </div>
+                            <div class="sm-meta-item">
+                                <i class="ri-node-tree"></i>
+                                <span>能力要求数：</span>
+                                <span id="sm-count">8</span>
+                            </div>
+                            <div class="sm-meta-item">
+                                <i class="ri-price-tag-3-line"></i>
+                                <span>版本：</span>
+                                <div class="sm-version-picker">
+                                    <button class="sm-version-trigger" type="button" id="sm-version-trigger">
+                                        <span class="sm-version-trigger-text" id="sm-version-trigger-text">请选择版本</span>
+                                        <i class="ri-arrow-down-s-line"></i>
+                                    </button>
+                                    <div class="sm-version-dropdown hidden" id="sm-version-dropdown">
+                                        <div class="sm-version-list" id="sm-version-list"></div>
+                                    </div>
+                                    <select id="sm-version-select" class="form-select sm-meta-select hidden"></select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sm-editor-tabs" id="sm-editor-tabs">
+                    <button class="sm-editor-tab active" type="button" id="sm-tab-ability" data-tab="ability">岗位能力设置</button>
+                    <button class="sm-editor-tab" type="button" id="sm-tab-interest" data-tab="interest">岗位兴趣画像设置</button>
+                </div>
+
+                <div class="sm-tab-panel" id="sm-panel-ability" data-tab-panel="ability">
+                    <div class="table-container">
+                        <div class="sm-table-scroll">
+                            <div class="sm-table-toolbar" id="sm-table-toolbar">
+                                <div class="sm-toolbar-right">
+                                    <button class="btn btn-sm btn-primary" id="sm-ai-assign">智能赋权</button>
+                                    <button class="btn btn-sm btn-primary" id="sm-custom-normalize">智能赋权</button>
+                                </div>
+                            </div>
+                            <table class="data-table sm-editor-table">
+                                <thead id="sm-table-head"></thead>
+                                <tbody id="sm-table-body"></tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="sm-editor-footer">
+                        <div class="sm-total">
+                            <span class="stat-label">当前总权重：</span>
+                            <span class="stat-value" id="sm-total-weight">0%</span>
+                            <span class="stat-msg" id="sm-total-msg"></span>
+                        </div>
+                        <div class="sm-footer-actions">
+                            <button class="btn btn-sm btn-outline" id="sm-restore-ability">恢复</button>
+                            <button class="btn btn-sm btn-outline" id="sm-batch-import">批量导入</button>
+                            <button class="btn btn-sm btn-outline" id="sm-add-ability">新增能力点</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sm-tab-panel hidden" id="sm-panel-interest" data-tab-panel="interest">
+                    <div class="sm-interest-layout">
+                        <div class="sm-interest-form">
+                            <div class="sm-interest-item">
+                                <div class="sm-interest-head">
+                                    <div class="sm-interest-key">R</div>
+                                    <div class="sm-interest-name">现实型</div>
+                                    <input class="sm-interest-input" id="sm-interest-R" type="number" min="1" max="100" step="1" inputmode="numeric">
+                                </div>
+                                <input class="sm-interest-range" id="sm-interest-R-range" type="range" min="1" max="100" step="1">
+                                <div class="sm-field-error" id="sm-interest-R-error"></div>
+                                <div class="sm-interest-desc">R（现实型）：喜欢具体的、需要动手操作的活动</div>
+                            </div>
+                            <div class="sm-interest-item">
+                                <div class="sm-interest-head">
+                                    <div class="sm-interest-key">I</div>
+                                    <div class="sm-interest-name">研究型</div>
+                                    <input class="sm-interest-input" id="sm-interest-I" type="number" min="1" max="100" step="1" inputmode="numeric">
+                                </div>
+                                <input class="sm-interest-range" id="sm-interest-I-range" type="range" min="1" max="100" step="1">
+                                <div class="sm-field-error" id="sm-interest-I-error"></div>
+                                <div class="sm-interest-desc">I（研究型）：喜欢进行研究、分析和解决问题</div>
+                            </div>
+                            <div class="sm-interest-item">
+                                <div class="sm-interest-head">
+                                    <div class="sm-interest-key">A</div>
+                                    <div class="sm-interest-name">艺术型</div>
+                                    <input class="sm-interest-input" id="sm-interest-A" type="number" min="1" max="100" step="1" inputmode="numeric">
+                                </div>
+                                <input class="sm-interest-range" id="sm-interest-A-range" type="range" min="1" max="100" step="1">
+                                <div class="sm-field-error" id="sm-interest-A-error"></div>
+                                <div class="sm-interest-desc">A（艺术型）：喜欢创意表达和审美体验</div>
+                            </div>
+                            <div class="sm-interest-item">
+                                <div class="sm-interest-head">
+                                    <div class="sm-interest-key">S</div>
+                                    <div class="sm-interest-name">社会型</div>
+                                    <input class="sm-interest-input" id="sm-interest-S" type="number" min="1" max="100" step="1" inputmode="numeric">
+                                </div>
+                                <input class="sm-interest-range" id="sm-interest-S-range" type="range" min="1" max="100" step="1">
+                                <div class="sm-field-error" id="sm-interest-S-error"></div>
+                                <div class="sm-interest-desc">S（社会型）：喜欢与人交往、帮助他人</div>
+                            </div>
+                            <div class="sm-interest-item">
+                                <div class="sm-interest-head">
+                                    <div class="sm-interest-key">E</div>
+                                    <div class="sm-interest-name">企业型</div>
+                                    <input class="sm-interest-input" id="sm-interest-E" type="number" min="1" max="100" step="1" inputmode="numeric">
+                                </div>
+                                <input class="sm-interest-range" id="sm-interest-E-range" type="range" min="1" max="100" step="1">
+                                <div class="sm-field-error" id="sm-interest-E-error"></div>
+                                <div class="sm-interest-desc">E（企业型）：喜欢领导、说服和影响他人</div>
+                            </div>
+                            <div class="sm-interest-item">
+                                <div class="sm-interest-head">
+                                    <div class="sm-interest-key">C</div>
+                                    <div class="sm-interest-name">常规型</div>
+                                    <input class="sm-interest-input" id="sm-interest-C" type="number" min="1" max="100" step="1" inputmode="numeric">
+                                </div>
+                                <input class="sm-interest-range" id="sm-interest-C-range" type="range" min="1" max="100" step="1">
+                                <div class="sm-field-error" id="sm-interest-C-error"></div>
+                                <div class="sm-interest-desc">C（常规型）：喜欢有组织、有规律的工作</div>
+                            </div>
+                        </div>
+                        <div class="sm-interest-chart">
+                            <div class="sm-interest-chart-title">画像预览</div>
+                            <canvas id="sm-interest-radar" class="sm-interest-canvas" width="420" height="360"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="sm-add-ability-modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3>新增能力点</h3>
+                <button class="btn-icon" type="button" id="sm-add-ability-close"><i class="ri-close-line"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>所属维度 <span class="required">*</span></label>
+                    <div class="competency-selector-wrapper sm-dim-picker">
+                        <input type="text" class="form-input" id="sm-add-dim" placeholder="请选择或创建所属维度..." readonly>
+                        <div class="dropdown-panel hidden" id="sm-add-dim-dropdown">
+                            <div class="dropdown-search">
+                                <input type="text" id="sm-add-dim-search" placeholder="查找或创建选项">
+                            </div>
+                            <div class="search-results-list" id="sm-add-dim-list"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>能力点名称 <span class="required">*</span></label>
+                    <input type="text" class="form-input" id="sm-add-name" placeholder="请输入能力点名称">
+                </div>
+                <div class="form-group">
+                    <label>要求程度</label>
+                    <div id="sm-add-importance"></div>
+                </div>
+                <div class="sm-add-msg" id="sm-add-msg"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" type="button" id="sm-add-cancel">取消</button>
+                <button class="btn btn-primary" type="button" id="sm-add-confirm">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="sm-version-modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3 id="sm-version-title">设置版本号</h3>
+                <button class="btn-icon" type="button" id="sm-version-close"><i class="ri-close-line"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>版本号 <span class="required">*</span></label>
+                    <input type="text" class="form-input" id="sm-version-modal-input" placeholder="例如：v1.0 / 版本A">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" type="button" id="sm-version-cancel">取消</button>
+                <button class="btn btn-primary" type="button" id="sm-version-confirm">确定</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="sm-restore-modal">
+        <div class="modal-container large-modal">
+            <div class="modal-header">
+                <h3>恢复能力点</h3>
+                <button class="btn-icon" type="button" id="sm-restore-close"><i class="ri-close-line"></i></button>
+            </div>
+            <div class="modal-body" style="max-height:72vh;overflow:auto;">
+                <div class="filter-bar" style="padding:0;margin:0 0 10px;border:none;">
+                    <div class="search-input-wrapper" style="flex:1;">
+                        <i class="ri-search-line"></i>
+                        <input type="text" id="sm-restore-search" placeholder="搜索能力点/维度...">
+                    </div>
+                    <label class="checkbox-label" style="margin-left:auto;">
+                        <input type="checkbox" id="sm-restore-all">
+                        全选
+                    </label>
+                    <button class="btn btn-primary btn-sm" type="button" id="sm-restore-batch">批量恢复</button>
+                </div>
+                <div id="sm-restore-empty" style="padding:12px;color:rgba(17,17,17,.55);text-align:center;">暂无可恢复的能力点</div>
+                <div class="table-container" id="sm-restore-table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width:44px;"></th>
+                                <th style="width:180px;">所属维度</th>
+                                <th>能力点名称</th>
+                                <th style="width:120px;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sm-restore-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" type="button" id="sm-restore-cancel">关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="sm-batch-import-modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3>批量导入能力点</h3>
+                <button class="btn-icon" type="button" id="sm-batch-import-close"><i class="ri-close-line"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="sm-batch-import-actions">
+                    <button class="btn btn-outline" type="button" id="sm-batch-import-download">下载模板</button>
+                    <input class="sm-batch-import-file" type="file" id="sm-batch-import-file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
+                </div>
+                <div class="sm-batch-import-hint">支持 Excel 导入，表头：所属维度、能力点名称、要求程度（了解/掌握/熟悉/精通/专家）</div>
+                <div class="sm-add-msg" id="sm-batch-import-msg"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" type="button" id="sm-batch-import-cancel">取消</button>
+                <button class="btn btn-primary" type="button" id="sm-batch-import-confirm">导入</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/ui-dialog.js"></script>
+    <script src="js/job-data.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="js/skill-model-editor.js"></script>
+</body>
+</html>

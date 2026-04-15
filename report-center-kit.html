@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>报告库 · 组件总览</title>
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/content.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body>
+    <div class="content-body" id="report-center-kit">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;">
+            <div>
+                <div style="font-size:18px;font-weight:900;color:rgba(17,17,17,.88);">报告库 · 组件总览</div>
+                <div style="margin-top:4px;color:rgba(17,17,17,.55);font-size:12px;line-height:1.6;">用于对齐报告库高保真风格与交互基座：表格/筛选/状态/弹窗/权限文案。</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-outline btn-sm" type="button" id="rc-kit-back"><i class="ri-arrow-left-line"></i> 返回</button>
+            </div>
+        </div>
+
+        <div class="paper-card" style="margin-bottom:14px;">
+            <div class="paper-card-title">筛选区</div>
+            <div class="paper-card-content">
+                <div class="toolbar-container">
+                    <div class="left-actions" style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <button class="btn btn-primary" type="button" id="rc-kit-create"><i class="ri-add-line"></i> 创建报告</button>
+                        <button class="btn btn-outline" type="button" id="rc-kit-template"><i class="ri-layout-grid-line"></i> 模板管理</button>
+                    </div>
+                    <div class="right-search">
+                        <div class="search-input-wrapper">
+                            <i class="ri-search-line"></i>
+                            <input type="text" id="rc-kit-search" placeholder="搜索报告名称/测评名称...">
+                        </div>
+                        <button class="btn btn-primary" type="button" id="rc-kit-search-btn">搜索</button>
+                    </div>
+                </div>
+                <div class="filter-bar">
+                    <select class="filter-select" id="rc-kit-filter-type">
+                        <option value="all">全部类型</option>
+                        <option value="personality">性格测评</option>
+                        <option value="job">岗位技能测评</option>
+                        <option value="normal">常规测评</option>
+                    </select>
+                    <select class="filter-select" id="rc-kit-filter-dimension">
+                        <option value="all">全部维度</option>
+                        <option value="personal">个人</option>
+                        <option value="group">群体</option>
+                    </select>
+                    <select class="filter-select" id="rc-kit-filter-status">
+                        <option value="all">全部状态</option>
+                        <option value="unissued">未发放</option>
+                        <option value="issued">已发放</option>
+                        <option value="generating">生成中</option>
+                        <option value="failed">生成失败</option>
+                    </select>
+                    <button class="btn btn-outline btn-sm" type="button" id="rc-kit-filter-reset">重置筛选</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="paper-card" style="margin-bottom:14px;">
+            <div class="paper-card-title">列表（表格 + 操作 + 状态Tag）</div>
+            <div class="paper-card-content">
+                <div id="rc-kit-list-wrap">
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>报告名称</th>
+                                    <th>类型</th>
+                                    <th>维度</th>
+                                    <th>状态</th>
+                                    <th>创建时间</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rc-kit-tbody"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div id="rc-kit-empty" class="hidden" style="padding:22px 10px;color:rgba(17,17,17,.55);text-align:center;">暂无数据</div>
+                <div id="rc-kit-loading" class="hidden" style="padding:22px 10px;color:rgba(17,17,17,.55);text-align:center;">
+                    <i class="ri-loader-4-line" style="margin-right:6px;"></i>加载中...
+                </div>
+                <div id="rc-kit-error" class="hidden" style="padding:22px 10px;color:#b81b1b;text-align:center;">
+                    <i class="ri-error-warning-line" style="margin-right:6px;"></i>加载失败，请重试
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal-overlay hidden" id="rc-kit-confirm-modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3>删除确认</h3>
+                <button class="btn-icon" type="button" data-rc-kit-close="confirm"><i class="ri-close-line"></i></button>
+            </div>
+            <div class="modal-body">
+                <div style="color:rgba(17,17,17,.78);line-height:1.8;">删除后不可恢复，是否确认删除？</div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" type="button" data-rc-kit-close="confirm">取消</button>
+                <button class="btn btn-primary" type="button" id="rc-kit-confirm-ok">确认删除</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="rc-kit-issue-modal">
+        <div class="modal-container large-modal">
+            <div class="modal-header">
+                <h3>发放报告（仅个人报告）</h3>
+                <button class="btn-icon" type="button" data-rc-kit-close="issue"><i class="ri-close-line"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="filter-bar" style="padding:0;margin:0 0 10px;border:none;">
+                    <div class="search-input-wrapper" style="flex:1;">
+                        <i class="ri-search-line"></i>
+                        <input type="text" id="rc-kit-issue-search" placeholder="搜索学生姓名/学号...">
+                    </div>
+                    <label class="checkbox-label" style="margin-left:auto;">
+                        <input type="checkbox" id="rc-kit-issue-all">
+                        全选
+                    </label>
+                </div>
+                <div class="table-container" style="max-height:44vh;overflow:auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width:44px;"></th>
+                                <th>姓名</th>
+                                <th>班级</th>
+                                <th>学号</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rc-kit-issue-tbody"></tbody>
+                    </table>
+                </div>
+                <div id="rc-kit-issue-tip" style="margin-top:10px;color:rgba(17,17,17,.55);font-size:12px;line-height:1.7;">
+                    群体报告禁止发放，按钮将隐藏。
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" type="button" data-rc-kit-close="issue">取消</button>
+                <button class="btn btn-primary" type="button" id="rc-kit-issue-ok">确认发放</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/ui-dialog.js"></script>
+    <script src="js/authz.js"></script>
+    <script src="js/report-center-kit.js"></script>
+</body>
+</html>

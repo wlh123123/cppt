@@ -1,0 +1,84 @@
+location / {
+	try_files $uri $uri/ /index.html;
+}
+
+location /h5/ {
+	try_files $uri $uri/ /h5/index.html;
+}
+
+location /dashboard/ {
+	try_files $uri $uri/ /dashboard/index.html;
+}
+
+# Server´úÀí
+location /api {
+  proxy_pass http://127.0.0.1:8089;
+  proxy_set_header Host $host;
+  proxy_set_header X-Real-IP $remote_addr;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Forwarded-Proto $scheme;
+}
+location /api2 {
+  rewrite ^/api2/(.*)$ /api/$1 break;
+  proxy_pass http://127.0.0.1:8090;
+  proxy_set_header Host $host;
+  proxy_set_header X-Real-IP $remote_addr;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Forwarded-Proto $scheme;
+}
+location /api3 {
+  rewrite ^/api3/(.*)$ /api/$1 break;
+  proxy_pass http://127.0.0.1:8091;
+  proxy_set_header Host $host;
+  proxy_set_header X-Real-IP $remote_addr;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Forwarded-Proto $scheme;
+}
+location /api4 {
+  rewrite ^/api4/(.*)$ /api/$1 break;
+  proxy_pass http://127.0.0.1:8092;
+  proxy_set_header Host $host;
+  proxy_set_header X-Real-IP $remote_addr;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Forwarded-Proto $scheme;
+}
+location /api5 {
+  rewrite ^/api5/(.*)$ /api/$1 break;
+  proxy_pass http://127.0.0.1:8093;
+  proxy_set_header Host $host;
+  proxy_set_header X-Real-IP $remote_addr;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Forwarded-Proto $scheme;
+}
+location /api6 {
+  rewrite ^/api6/(.*)$ /api/$1 break;
+  proxy_pass http://127.0.0.1:8094;
+  proxy_set_header Host $host;
+  proxy_set_header X-Real-IP $remote_addr;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Forwarded-Proto $scheme;
+}
+location /api7 {
+  rewrite ^/api7/(.*)$ /api/$1 break;
+  proxy_pass http://127.0.0.1:8095;
+  proxy_set_header Host $host;
+  proxy_set_header X-Real-IP $remote_addr;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Forwarded-Proto $scheme;
+}
+location /api8 {
+  rewrite ^/api8/(.*)$ /api/$1 break;
+  proxy_pass http://127.0.0.1:8096;
+  proxy_set_header Host $host;
+  proxy_set_header X-Real-IP $remote_addr;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Forwarded-Proto $scheme;
+}
+location /api9 {
+  rewrite ^/api9/(.*)$ /api/$1 break;
+  proxy_pass http://127.0.0.1:8097;
+  proxy_set_header Host $host;
+  proxy_set_header X-Real-IP $remote_addr;
+  proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  proxy_set_header X-Forwarded-Proto $scheme;
+}

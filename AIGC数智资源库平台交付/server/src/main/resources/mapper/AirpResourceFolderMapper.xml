@@ -1,0 +1,218 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpResourceFolderMapper">
+    
+    <resultMap type="AirpResourceFolder" id="AirpResourceFolderResult">
+        <result property="folderId"           column="folder_id"           />
+        <result property="folderName"         column="folder_name"         />
+        <result property="parentFolderId"     column="parent_folder_id"    />
+        <result property="folderPath"         column="folder_path"         />
+        <result property="folderLevel"        column="folder_level"        />
+        <result property="resourceLibraryId" column="resource_library_id" />
+        <result property="storageId"          column="storage_id"          />
+        <result property="storageType"        column="storage_type"        />
+        <result property="storagePath"        column="storage_path"        />
+        <result property="parentStorageId"    column="parent_storage_id"   />
+        <result property="sortOrder"          column="sort_order"          />
+        <result property="status"             column="status"              />
+        <result property="createBy"           column="create_by"           />
+        <result property="createUser"         column="create_user"         />
+        <result property="createTime"         column="create_time"         />
+        <result property="updateBy"           column="update_by"           />
+        <result property="updateUser"         column="update_user"         />
+        <result property="updateTime"         column="update_time"         />
+        <result property="remark"             column="remark"              />
+        <result property="parentFolderName"   column="parent_folder_name"  />
+    </resultMap>
+
+    <sql id="selectAirpResourceFolderVo">
+        select f.folder_id, f.folder_name, f.parent_folder_id, f.folder_path, f.folder_level, 
+               f.resource_library_id, f.storage_id, f.storage_type, f.storage_path, f.parent_storage_id,
+               f.sort_order, f.status, f.create_by, f.create_user, f.create_time, 
+               f.update_by, f.update_user, f.update_time, f.remark,
+               p.folder_name as parent_folder_name
+        from airp_resource_folder f
+        left join airp_resource_folder p on f.parent_folder_id = p.folder_id
+    </sql>
+
+    <!-- 精确查询文件夹（用于同名检查） -->
+    <select id="selectAirpResourceFolderByExactName" resultMap="AirpResourceFolderResult">
+        <include refid="selectAirpResourceFolderVo"/>
+        <where>
+            <if test="resourceLibraryId != null"> and f.resource_library_id = #{resourceLibraryId}</if>
+            <if test="parentFolderId != null"> and f.parent_folder_id = #{parentFolderId}</if>
+            <if test="folderName != null and folderName != ''"> and f.folder_name = #{folderName}</if>
+        </where>
+    </select>
+
+    <select id="selectAirpResourceFolderList" parameterType="AirpResourceFolder" resultMap="AirpResourceFolderResult">
+        <include refid="selectAirpResourceFolderVo"/>
+        <where>  
+            <if test="folderName != null  and folderName != ''"> and f.folder_name like concat('%', #{folderName}, '%')</if>
+            <if test="parentFolderId != null "> and f.parent_folder_id = #{parentFolderId}</if>
+            <if test="resourceLibraryId != null  and resourceLibraryId != ''"> and f.resource_library_id = #{resourceLibraryId}</if>
+            <if test="folderLevel != null "> and f.folder_level = #{folderLevel}</if>
+            <if test="status != null  and status != ''"> and f.status = #{status}</if>
+        </where>
+        order by f.sort_order, f.create_time desc
+    </select>
+    
+    <select id="selectAirpResourceFolderByFolderId" parameterType="Long" resultMap="AirpResourceFolderResult">
+        <include refid="selectAirpResourceFolderVo"/>
+        where f.folder_id = #{folderId}
+    </select>
+
+    <select id="selectAirpResourceFolderByLibraryType" parameterType="String" resultMap="AirpResourceFolderResult">
+        <include refid="selectAirpResourceFolderVo"/>
+        where f.resource_library_id = #{resourceLibraryId}
+        order by f.sort_order, f.create_time asc
+    </select>
+
+    <select id="selectAirpResourceFolderTreeByLibraryId" parameterType="Long" resultMap="AirpResourceFolderResult">
+        <include refid="selectAirpResourceFolderVo"/>
+        where f.resource_library_id = #{resourceLibraryId}
+        order by f.sort_order, f.create_time asc
+    </select>
+
+    <select id="selectAirpResourceFolderByParentId" parameterType="Long" resultMap="AirpResourceFolderResult">
+        <include refid="selectAirpResourceFolderVo"/>
+        where f.parent_folder_id = #{parentFolderId}
+        order by f.sort_order, f.create_time asc
+    </select>
+
+    <select id="checkFolderNameUnique" parameterType="AirpResourceFolder" resultType="int">
+        select count(1) from airp_resource_folder 
+        where folder_name = #{folderName} 
+        and resource_library_id = #{resourceLibraryId}
+        <if test="folderId != null"> and folder_id != #{folderId}</if>
+        <if test="parentFolderId != null"> and parent_folder_id = #{parentFolderId}</if>
+    </select>
+
+    <select id="selectRootFolderByLibraryId" parameterType="Long" resultMap="AirpResourceFolderResult">
+        <include refid="selectAirpResourceFolderVo"/>
+        where f.resource_library_id = #{resourceLibraryId}
+        and (f.parent_folder_id IS NULL OR f.parent_folder_id = 0)
+        and f.status = '0'
+        order by f.sort_order, f.create_time asc
+    </select>
+        
+    <insert id="insertAirpResourceFolder" parameterType="AirpResourceFolder" useGeneratedKeys="true" keyProperty="folderId">
+        insert into airp_resource_folder
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="folderName != null and folderName != ''">folder_name,</if>
+            <if test="parentFolderId != null">parent_folder_id,</if>
+            <if test="folderPath != null and folderPath != ''">folder_path,</if>
+            <if test="folderLevel != null">folder_level,</if>
+            <if test="resourceLibraryId != null and resourceLibraryId != ''">resource_library_id,</if>
+            <if test="storageId != null and storageId != ''">storage_id,</if>
+            <if test="storageType != null and storageType != ''">storage_type,</if>
+            <if test="storagePath != null and storagePath != ''">storage_path,</if>
+            <if test="parentStorageId != null and parentStorageId != ''">parent_storage_id,</if>
+            <if test="sortOrder != null">sort_order,</if>
+            <if test="status != null and status != ''">status,</if>
+            <if test="createBy != null and createBy != ''">create_by,</if>
+            <if test="createUser != null and createUser != ''">create_user,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null and updateBy != ''">update_by,</if>
+            <if test="updateUser != null and updateUser != ''">update_user,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null and remark != ''">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="folderName != null and folderName != ''">#{folderName},</if>
+            <if test="parentFolderId != null">#{parentFolderId},</if>
+            <if test="folderPath != null and folderPath != ''">#{folderPath},</if>
+            <if test="folderLevel != null">#{folderLevel},</if>
+            <if test="resourceLibraryId != null and resourceLibraryId != ''">#{resourceLibraryId},</if>
+            <if test="storageId != null and storageId != ''">#{storageId},</if>
+            <if test="storageType != null and storageType != ''">#{storageType},</if>
+            <if test="storagePath != null and storagePath != ''">#{storagePath},</if>
+            <if test="parentStorageId != null and parentStorageId != ''">#{parentStorageId},</if>
+            <if test="sortOrder != null">#{sortOrder},</if>
+            <if test="status != null and status != ''">#{status},</if>
+            <if test="createBy != null and createBy != ''">#{createBy},</if>
+            <if test="createUser != null and createUser != ''">#{createUser},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null and updateBy != ''">#{updateBy},</if>
+            <if test="updateUser != null and updateUser != ''">#{updateUser},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null and remark != ''">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateAirpResourceFolder" parameterType="AirpResourceFolder">
+        update airp_resource_folder
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="folderName != null and folderName != ''">folder_name = #{folderName},</if>
+            <if test="parentFolderId != null">parent_folder_id = #{parentFolderId},</if>
+            <if test="folderPath != null and folderPath != ''">folder_path = #{folderPath},</if>
+            <if test="folderLevel != null">folder_level = #{folderLevel},</if>
+            <if test="resourceLibraryId != null and resourceLibraryId != ''">resource_library_id = #{resourceLibraryId},</if>
+            <if test="storageId != null and storageId != ''">storage_id = #{storageId},</if>
+            <if test="storageType != null and storageType != ''">storage_type = #{storageType},</if>
+            <if test="storagePath != null and storagePath != ''">storage_path = #{storagePath},</if>
+            <if test="parentStorageId != null and parentStorageId != ''">parent_storage_id = #{parentStorageId},</if>
+            <if test="sortOrder != null">sort_order = #{sortOrder},</if>
+            <if test="status != null and status != ''">status = #{status},</if>
+            <if test="updateBy != null and updateBy != ''">update_by = #{updateBy},</if>
+            <if test="updateUser != null and updateUser != ''">update_user = #{updateUser},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null and remark != ''">remark = #{remark},</if>
+        </trim>
+        where folder_id = #{folderId}
+    </update>
+
+    <delete id="deleteAirpResourceFolderByFolderId" parameterType="Long">
+        delete from airp_resource_folder where folder_id = #{folderId}
+    </delete>
+
+    <delete id="deleteAirpResourceFolderByFolderIds" parameterType="Long">
+        delete from airp_resource_folder where folder_id in
+        <foreach item="folderId" collection="array" open="(" separator="," close=")">
+            #{folderId}
+        </foreach>
+    </delete>
+
+    <!-- 批量更新子文件夹的资源库ID -->
+    <update id="updateSubFoldersResourceLibraryType">
+        UPDATE airp_resource_folder 
+        SET resource_library_id = #{newResourceLibraryId},
+            update_time = NOW()
+        WHERE folder_id IN (
+            SELECT temp.folder_id FROM (
+                SELECT folder_id FROM airp_resource_folder WHERE parent_folder_id = #{parentFolderId}
+                UNION
+                SELECT folder_id FROM airp_resource_folder WHERE parent_folder_id IN (
+                    SELECT folder_id FROM airp_resource_folder WHERE parent_folder_id = #{parentFolderId}
+                )
+                UNION
+                SELECT folder_id FROM airp_resource_folder WHERE parent_folder_id IN (
+                    SELECT folder_id FROM airp_resource_folder WHERE parent_folder_id IN (
+                        SELECT folder_id FROM airp_resource_folder WHERE parent_folder_id = #{parentFolderId}
+                    )
+                )
+                UNION
+                SELECT folder_id FROM airp_resource_folder WHERE parent_folder_id IN (
+                    SELECT folder_id FROM airp_resource_folder WHERE parent_folder_id IN (
+                        SELECT folder_id FROM airp_resource_folder WHERE parent_folder_id IN (
+                            SELECT folder_id FROM airp_resource_folder WHERE parent_folder_id = #{parentFolderId}
+                        )
+                    )
+                )
+                UNION
+                SELECT folder_id FROM airp_resource_folder WHERE parent_folder_id IN (
+                    SELECT folder_id FROM airp_resource_folder WHERE parent_folder_id IN (
+                        SELECT folder_id FROM airp_resource_folder WHERE parent_folder_id IN (
+                            SELECT folder_id FROM airp_resource_folder WHERE parent_folder_id IN (
+                                SELECT folder_id FROM airp_resource_folder WHERE parent_folder_id = #{parentFolderId}
+                            )
+                        )
+                    )
+                )
+            ) AS temp
+        )
+    </update>
+
+</mapper> 

@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpResourceFavoriteMapper">
+    
+    <resultMap type="AirpResourceFavorite" id="ResourceFavoriteResult">
+        <result property="favoriteId"           column="favorite_id"           />
+        <result property="resourceId"           column="resource_id"           />
+        <result property="resourceType"         column="resource_type"         />
+        <result property="resourceName"         column="resource_name"         />
+        <result property="fileType"             column="file_type"             />
+        <result property="fileSize"             column="file_size"             />
+        <result property="resourcePath"         column="resource_path"         />
+        <result property="resourceLibraryId"    column="resource_library_id"    />
+        <result property="resourceLibraryName"  column="resource_library_name"  />
+        <result property="favoriteTime"         column="favorite_time"         />
+        <result property="status"               column="status"               />
+        <result property="createBy"             column="create_by"             />
+        <result property="createUser"           column="create_user"           />
+        <result property="createTime"           column="create_time"           />
+        <result property="updateBy"             column="update_by"             />
+        <result property="updateUser"           column="update_user"           />
+        <result property="updateTime"           column="update_time"           />
+        <result property="remark"               column="remark"               />
+    </resultMap>
+
+    <sql id="selectResourceFavoriteVo">
+        select favorite_id, resource_id, resource_type, resource_name, file_type, file_size, resource_path, resource_library_id, resource_library_name, favorite_time, status, create_by, create_user, create_time, update_by, update_user, update_time, remark from airp_resource_favorites
+    </sql>
+
+    <select id="selectResourceFavoriteList" parameterType="AirpResourceFavorite" resultMap="ResourceFavoriteResult">
+        <include refid="selectResourceFavoriteVo"/>
+        <where>  
+            <if test="resourceId != null "> and resource_id = #{resourceId}</if>
+            <if test="resourceType != null  and resourceType != ''"> and resource_type = #{resourceType}</if>
+            <if test="createBy != null  and createBy != ''"> and create_by = #{createBy}</if>
+            <if test="resourceName != null  and resourceName != ''"> and resource_name like concat('%', #{resourceName}, '%')</if>
+            <if test="fileType != null  and fileType != ''"> and REPLACE(file_type, '.', '') = REPLACE(#{fileType}, '.', '')</if>
+            <if test="resourcePath != null  and resourcePath != ''"> and resource_path = #{resourcePath}</if>
+            <if test="resourceLibraryId != null "> and resource_library_id = #{resourceLibraryId}</if>
+            <if test="resourceLibraryName != null  and resourceLibraryName != ''"> and resource_library_name like concat('%', #{resourceLibraryName}, '%')</if>
+            <if test="favoriteTime != null "> and favorite_time = #{favoriteTime}</if>
+            <if test="status != null  and status != ''"> and status = #{status}</if>
+        </where>
+        <!-- 排序由调用方通过PageHelper.orderBy()控制，如果未设置排序则默认按收藏时间降序 -->
+        <!-- 注意：当前实体参数方式不支持排序参数，如需排序请使用分页接口 /my -->
+    </select>
+    
+    <select id="selectResourceFavoriteByFavoriteId" parameterType="Long" resultMap="ResourceFavoriteResult">
+        <include refid="selectResourceFavoriteVo"/>
+        where favorite_id = #{favoriteId}
+    </select>
+
+    <select id="checkUserFavorite" resultMap="ResourceFavoriteResult">
+        <include refid="selectResourceFavoriteVo"/>
+        where create_by = #{userId} and resource_id = #{resourceId} and resource_type = #{resourceType} and status = '0'
+    </select>
+
+    <select id="checkExistingFavorite" resultMap="ResourceFavoriteResult">
+        <include refid="selectResourceFavoriteVo"/>
+        where create_by = #{userId} and resource_id = #{resourceId} and resource_type = #{resourceType}
+        order by create_time desc limit 1
+    </select>
+
+    <select id="selectFavoritesByUserId" parameterType="String" resultMap="ResourceFavoriteResult">
+        <include refid="selectResourceFavoriteVo"/>
+        where create_by = #{userId} and status = '0'
+        order by favorite_time desc
+    </select>
+
+    <!-- 分页查询用户收藏列表 -->
+    <select id="selectFavoritesByUserIdWithPagination" resultMap="ResourceFavoriteResult">
+        <include refid="selectResourceFavoriteVo"/>
+        where create_by = #{userId} and status = '0'
+        <if test="resourceLibraryId != null">
+            and resource_library_id = #{resourceLibraryId}
+        </if>
+        <if test="fileType != null and fileType.size() > 0">
+            and REPLACE(file_type, '.', '') IN
+            <foreach collection="fileType" item="type" open="(" separator="," close=")">
+                #{type}
+            </foreach>
+        </if>
+        <if test="keyword != null and keyword != ''">
+            and resource_name like concat('%', #{keyword}, '%')
+        </if>
+        <if test="resourceType != null and resourceType != ''">
+            and resource_type = #{resourceType}
+        </if>
+        <choose>
+            <when test="sortField != null and sortField != ''">
+                <choose>
+                    <when test="sortField == 'resourceName'">
+                        order by resource_name
+                        <if test="sortOrder != null and sortOrder == 1">desc</if>
+                        <if test="sortOrder == null or sortOrder == 0">asc</if>
+                    </when>
+                    <when test="sortField == 'fileSize'">
+                        order by file_size
+                        <if test="sortOrder != null and sortOrder == 1">desc</if>
+                        <if test="sortOrder == null or sortOrder == 0">asc</if>
+                    </when>
+                    <when test="sortField == 'fileType'">
+                        order by file_type
+                        <if test="sortOrder != null and sortOrder == 1">desc</if>
+                        <if test="sortOrder == null or sortOrder == 0">asc</if>
+                    </when>
+                    <otherwise>
+                        order by favorite_time
+                        <if test="sortOrder != null and sortOrder == 1">asc</if>
+                        <if test="sortOrder == null or sortOrder == 0">desc</if>
+                    </otherwise>
+                </choose>
+            </when>
+            <otherwise>
+                order by favorite_time desc
+            </otherwise>
+        </choose>
+        <if test="offset != null and limit != null">
+            limit #{offset}, #{limit}
+        </if>
+    </select>
+
+    <!-- 统计用户收藏总数 -->
+    <select id="countFavoritesByUserId" resultType="Long">
+        select count(*) from airp_resource_favorites
+        where create_by = #{userId} and status = '0'
+        <if test="resourceLibraryId != null">
+            and resource_library_id = #{resourceLibraryId}
+        </if>
+        <if test="fileType != null and fileType.size() > 0">
+            and REPLACE(file_type, '.', '') IN
+            <foreach collection="fileType" item="type" open="(" separator="," close=")">
+                #{type}
+            </foreach>
+        </if>
+        <if test="keyword != null and keyword != ''">
+            and resource_name like concat('%', #{keyword}, '%')
+        </if>
+        <if test="resourceType != null and resourceType != ''">
+            and resource_type = #{resourceType}
+        </if>
+    </select>
+        
+    <insert id="insertResourceFavorite" parameterType="AirpResourceFavorite" useGeneratedKeys="true" keyProperty="favoriteId">
+        insert into airp_resource_favorites
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="resourceId != null">resource_id,</if>
+            <if test="resourceType != null">resource_type,</if>
+            <if test="resourceName != null">resource_name,</if>
+            <if test="fileType != null">file_type,</if>
+            <if test="fileSize != null">file_size,</if>
+            <if test="resourcePath != null">resource_path,</if>
+            <if test="resourceLibraryId != null">resource_library_id,</if>
+            <if test="resourceLibraryName != null">resource_library_name,</if>
+            <if test="favoriteTime != null">favorite_time,</if>
+            <if test="status != null">status,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createUser != null and createUser != ''">create_user,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateUser != null and updateUser != ''">update_user,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="remark != null">remark,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="resourceId != null">#{resourceId},</if>
+            <if test="resourceType != null">#{resourceType},</if>
+            <if test="resourceName != null">#{resourceName},</if>
+            <if test="fileType != null">#{fileType},</if>
+            <if test="fileSize != null">#{fileSize},</if>
+            <if test="resourcePath != null">#{resourcePath},</if>
+            <if test="resourceLibraryId != null">#{resourceLibraryId},</if>
+            <if test="resourceLibraryName != null">#{resourceLibraryName},</if>
+            <if test="favoriteTime != null">#{favoriteTime},</if>
+            <if test="status != null">#{status},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createUser != null and createUser != ''">#{createUser},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateUser != null and updateUser != ''">#{updateUser},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="remark != null">#{remark},</if>
+         </trim>
+    </insert>
+
+    <update id="updateResourceFavorite" parameterType="AirpResourceFavorite">
+        update airp_resource_favorites
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="resourceId != null">resource_id = #{resourceId},</if>
+            <if test="resourceType != null">resource_type = #{resourceType},</if>
+            <if test="resourceName != null">resource_name = #{resourceName},</if>
+            <if test="fileType != null">file_type = #{fileType},</if>
+            <if test="fileSize != null">file_size = #{fileSize},</if>
+            <if test="resourcePath != null">resource_path = #{resourcePath},</if>
+            <if test="resourceLibraryId != null">resource_library_id = #{resourceLibraryId},</if>
+            <if test="resourceLibraryName != null">resource_library_name = #{resourceLibraryName},</if>
+            <if test="favoriteTime != null">favorite_time = #{favoriteTime},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createUser != null and createUser != ''">create_user = #{createUser},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateUser != null and updateUser != ''">update_user = #{updateUser},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </trim>
+        where favorite_id = #{favoriteId}
+    </update>
+
+    <delete id="deleteResourceFavoriteByFavoriteId" parameterType="Long">
+        delete from airp_resource_favorites where favorite_id = #{favoriteId}
+    </delete>
+
+    <delete id="deleteResourceFavoriteByFavoriteIds">
+        delete from airp_resource_favorites where favorite_id in 
+        <foreach item="favoriteId" collection="favoriteIds" open="(" separator="," close=")">
+            #{favoriteId}
+        </foreach>
+    </delete>
+
+    <delete id="cancelFavorite">
+        delete from airp_resource_favorites
+        where create_by = #{userId} and resource_id = #{resourceId} and resource_type = #{resourceType}
+    </delete>
+
+    <delete id="batchCancelFavorite">
+        delete from airp_resource_favorites
+        where create_by = #{userId} and favorite_id in 
+        <foreach item="favoriteId" collection="favoriteIds" open="(" separator="," close=")">
+            #{favoriteId}
+        </foreach>
+    </delete>
+</mapper> 

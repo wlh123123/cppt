@@ -1,0 +1,26 @@
+CREATE TABLE IF NOT EXISTS report_instance (
+  id VARCHAR(80) NOT NULL PRIMARY KEY,
+  template_id BIGINT NULL,
+  name VARCHAR(200) NOT NULL,
+  type VARCHAR(32) NOT NULL,
+  dimension VARCHAR(32) NOT NULL,
+  status VARCHAR(32) NOT NULL DEFAULT 'unissued',
+  created_by VARCHAR(64) NULL,
+  issued_at DATETIME NULL,
+  recipients_json MEDIUMTEXT NULL,
+  issue_records_json MEDIUMTEXT NULL,
+  student_id VARCHAR(64) NULL,
+  is_batch TINYINT NOT NULL DEFAULT 0,
+  batch_id VARCHAR(80) NULL,
+  archived TINYINT NOT NULL DEFAULT 0,
+  hidden_in_list TINYINT NOT NULL DEFAULT 0,
+  payload_json MEDIUMTEXT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  KEY idx_report_instance_template (template_id),
+  KEY idx_report_instance_type_dim (type, dimension),
+  KEY idx_report_instance_status (status),
+  KEY idx_report_instance_student (student_id),
+  KEY idx_report_instance_batch (batch_id)
+);
+

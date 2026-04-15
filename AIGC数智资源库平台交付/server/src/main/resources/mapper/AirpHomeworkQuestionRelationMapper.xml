@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpHomeworkQuestionRelationMapper">
+
+    <resultMap id="RelationResult" type="com.airp.model.entity.evaluate.AirpHomeworkQuestionRelation">
+        <id property="relationId" column="relation_id"/>
+        <result property="homeworkId" column="homework_id"/>
+        <result property="questionId" column="question_id"/>
+        <result property="homeworkOrder" column="homework_order"/>
+        <result property="homeworkScore" column="homework_score"/>
+        <result property="isRequired" column="is_required"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createUser" column="create_user"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateUser" column="update_user"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <select id="selectByHomeworkId" resultMap="RelationResult">
+        SELECT *
+        FROM airp_homework_question_relation
+        WHERE homework_id = #{homeworkId}
+        ORDER BY homework_order ASC
+    </select>
+
+    <resultMap id="RelationWithHomeworkResult" type="com.airp.model.entity.evaluate.AirpHomeworkQuestionRelation">
+        <id property="relationId" column="relation_id"/>
+        <result property="homeworkId" column="homework_id"/>
+        <result property="questionId" column="question_id"/>
+        <result property="homeworkOrder" column="homework_order"/>
+        <result property="homeworkScore" column="homework_score"/>
+        <result property="isRequired" column="is_required"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createUser" column="create_user"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateUser" column="update_user"/>
+        <result property="updateTime" column="update_time"/>
+        <!-- 作业信息 -->
+        <result property="homeworkTitle" column="homework_title"/>
+        <result property="homeworkContent" column="homework_content"/>
+        <result property="totalScore" column="total_score"/>
+        <result property="homeworkCreateBy" column="homework_create_by"/>
+        <result property="homeworkCreateUser" column="homework_create_user"/>
+        <result property="homeworkUpdateBy" column="homework_update_by"/>
+        <result property="homeworkUpdateUser" column="homework_update_user"/>
+        <result property="homeworkUpdateTime" column="homework_update_time"/>
+    </resultMap>
+
+    <select id="selectByQuestionId" resultMap="RelationWithHomeworkResult">
+        SELECT 
+            r.relation_id,
+            r.homework_id,
+            r.question_id,
+            r.homework_order,
+            r.homework_score,
+            r.is_required,
+            r.create_by,
+            r.create_user,
+            r.create_time,
+            r.update_by,
+            r.update_user,
+            r.update_time,
+            h.homework_title,
+            h.homework_content,
+            h.total_score,
+            h.create_by as homework_create_by,
+            h.create_user as homework_create_user,
+            h.update_by as homework_update_by,
+            h.update_user as homework_update_user,
+            h.update_time as homework_update_time
+        FROM airp_homework_question_relation r
+        INNER JOIN airp_homework h ON r.homework_id = h.homework_id
+        WHERE r.question_id = #{questionId}
+          AND h.del_flag = '0'
+        ORDER BY r.homework_order ASC
+    </select>
+
+    <delete id="deleteByHomeworkId">
+        DELETE FROM airp_homework_question_relation WHERE homework_id = #{homeworkId}
+    </delete>
+
+    <insert id="batchInsert">
+        INSERT INTO airp_homework_question_relation(homework_id, question_id, homework_order, homework_score, is_required, create_by, create_user, create_time, update_by, update_user, update_time)
+        VALUES
+        <foreach collection="relations" item="relation" separator=",">
+            (#{relation.homeworkId}, #{relation.questionId}, #{relation.homeworkOrder}, #{relation.homeworkScore}, #{relation.isRequired}, #{relation.createBy}, #{relation.createUser}, NOW(), #{relation.updateBy}, #{relation.updateUser}, NOW())
+        </foreach>
+    </insert>
+
+    <select id="countByHomeworkIds" parameterType="java.util.List" resultType="map">
+        SELECT
+            homework_id,
+            COUNT(1) AS question_count
+        FROM airp_homework_question_relation
+        WHERE homework_id IN
+        <foreach collection="homeworkIds" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+        GROUP BY homework_id
+    </select>
+
+    <select id="countReferencesByQuestionId" resultType="int">
+        SELECT COUNT(1)
+        FROM airp_homework_question_relation
+        WHERE question_id = #{questionId}
+    </select>
+
+</mapper>
+

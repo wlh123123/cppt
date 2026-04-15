@@ -1,0 +1,1 @@
+import{e,h as r,l as s}from"./index-kry-ys3N.js";import{_ as t}from"./_plugin-vue_export-helper.BCo6x5W8.js";const n=t({},[["render",function(t,n){const o=s;return r(),e(o,{class:"page content"})}]]);export{n as default};

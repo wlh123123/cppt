@@ -1,0 +1,1 @@
+import{a9 as e}from"./index-GDBH9v25.js";import{u as t}from"./standard-vXibqD3L.js";function n(){const s=t("/course/courses","courseIds");return s.move=(o,r)=>{const u={targetCategoryId:o,courseIds:Array.isArray(r)?r:[r]};return e.post("/course/courses/move",u)},s.newVersion=(o,r)=>e.post(`/course/courses/${o}/versions`,r),s}export{n as u};

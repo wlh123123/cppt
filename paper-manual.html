@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <title>手动组卷 - 测评中心</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="css/variables.css" />
+    <link rel="stylesheet" href="css/reset.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/content.css" />
+    <link rel="stylesheet" href="css/paper-ai.css" />
+    <link rel="stylesheet" href="css/paper-manual.css" />
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet" />
+</head>
+<body>
+    <div class="app-container">
+        <div class="main-content">
+            <header class="content-header">
+                <div class="breadcrumb">
+                    <a href="javascript:void(0)" onclick="history.back()">测评中心</a>
+                    <i class="ri-arrow-right-s-line"></i>
+                    <span class="active">组卷管理</span>
+                    <i class="ri-arrow-right-s-line"></i>
+                    <span class="active">手动组卷</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-outline" onclick="history.back()">返回列表</button>
+                    <button class="btn btn-primary" id="manual-save">保存</button>
+                </div>
+            </header>
+
+            <div class="content-body paper-ai-page paper-manual-page">
+                <div class="paper-ai-top">
+                    <div class="paper-ai-title" id="manual-paper-name">试卷详情</div>
+                    <div class="paper-ai-sub">点击题干可展开/收起题目详情</div>
+                </div>
+
+                <div class="paper-ai-shell">
+                    <aside class="paper-ai-nav">
+                        <div class="paper-ai-tabs paper-ai-tabs-in-nav">
+                            <button class="paper-ai-tab active" type="button" data-paper-manual-tab="detail">试卷详情</button>
+                            <button class="paper-ai-tab" type="button" data-paper-manual-tab="settings">试卷设置</button>
+                        </div>
+                        <div id="paper-manual-detail-panel">
+                            <div id="manual-nav-sections" class="paper-ai-nav-sections"></div>
+                        </div>
+                        <div id="paper-manual-settings-panel" class="hidden">
+                            <div class="paper-ai-settings-grid">
+                                <div class="form-group">
+                                    <label>试卷名称</label>
+                                    <input type="text" class="form-input" id="manual-setting-name" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label>岗位模型</label>
+                                    <input type="text" class="form-input" id="manual-setting-model" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label>总分（配置）</label>
+                                    <input type="number" class="form-input" id="manual-setting-total-score" readonly>
+                                </div>
+                                <div class="form-group">
+                                    <label>可见范围</label>
+                                    <div class="paper-visibility">
+                                        <label class="paper-radio">
+                                            <input type="radio" name="paper-manual-visibility" value="public" checked>
+                                            共有
+                                        </label>
+                                        <label class="paper-radio">
+                                            <input type="radio" name="paper-manual-visibility" value="private">
+                                            私有
+                                        </label>
+                                    </div>
+                                    <div class="paper-visibility-summary text-secondary" id="paper-manual-visibility-summary"></div>
+                                </div>
+                                <div class="form-group">
+                                    <label>测评时长（分钟）</label>
+                                    <input type="number" class="form-input" id="manual-setting-duration" placeholder="请输入时长">
+                                </div>
+                                <div class="form-group">
+                                    <label>考试开始时间</label>
+                                    <input type="datetime-local" class="form-input" id="manual-setting-exam-start">
+                                </div>
+                                <div class="form-group">
+                                    <label>考试结束时间</label>
+                                    <input type="datetime-local" class="form-input" id="manual-setting-exam-end">
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
+
+                    <div class="paper-manual-actions">
+                        <button class="btn btn-primary btn-sm" id="btn-manual-select">手动选题</button>
+                        <button class="btn btn-outline btn-sm" id="btn-manual-system">系统抽题</button>
+                    </div>
+
+                    <main class="paper-ai-main">
+                        <div id="manual-question-list" class="paper-ai-stem-list"></div>
+                    </main>
+                </div>
+
+                <div class="modal-overlay hidden" id="manual-select-modal">
+                    <div class="modal-container large-modal">
+                        <div class="modal-header">
+                            <h3>添加题目</h3>
+                            <button class="btn-icon" data-close-manual-select><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="modal-body manual-select-body">
+                            <div class="manual-select-sidebar">
+                                <div class="manual-select-search">
+                                    <input type="text" id="manual-group-search" placeholder="搜索习题分组..." />
+                                </div>
+                                <div class="manual-group-list" id="manual-group-list"></div>
+                            </div>
+                            <div class="manual-select-main">
+                                <div class="manual-select-toolbar">
+                                    <div class="manual-select-keyword">
+                                        <input type="text" id="manual-question-search" placeholder="搜索题目名称..." />
+                                        <i class="ri-search-line"></i>
+                                    </div>
+                                </div>
+                                <div class="table-container">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th style="width:40px;"><input type="checkbox" id="manual-select-all" /></th>
+                                                <th>题目名称</th>
+                                                <th style="width:80px;">难度</th>
+                                                <th style="width:80px;">题型</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="manual-question-table-body"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" data-close-manual-select>取消</button>
+                            <button class="btn btn-primary" id="manual-select-confirm">确认</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-overlay hidden" id="manual-system-modal">
+                    <div class="modal-container large-modal">
+                        <div class="modal-header">
+                            <h3>系统抽题</h3>
+                            <button class="btn-icon" data-close-manual-system><i class="ri-close-line"></i></button>
+                        </div>
+                        <div class="modal-body manual-system-body">
+                            <div class="manual-system-sidebar">
+                                <div class="manual-system-search">
+                                    <input type="text" id="manual-system-group-search" placeholder="搜索习题分组..." />
+                                    <i class="ri-search-line"></i>
+                                </div>
+                                <div class="manual-group-list" id="manual-system-group-list"></div>
+                            </div>
+                            <div class="manual-system-main">
+                                <div class="manual-system-section">
+                                    <div class="manual-system-section-title">抽题范围</div>
+                                    <div class="manual-system-scope">
+                                        <div class="manual-system-scope-row">
+                                            <span class="k">分组</span>
+                                            <span class="v" id="manual-system-scope-group">全部习题</span>
+                                        </div>
+                                        <div class="manual-system-scope-row manual-system-scope-row-inline">
+                                            <span class="k">难度</span>
+                                            <div class="manual-system-difficulty" id="manual-system-difficulty">
+                                                <label class="chip"><input type="checkbox" value="简单" checked> 简单</label>
+                                                <label class="chip"><input type="checkbox" value="中等" checked> 中等</label>
+                                                <label class="chip"><input type="checkbox" value="困难" checked> 困难</label>
+                                            </div>
+                                        </div>
+                                        <div class="manual-system-scope-row">
+                                            <span class="k">题库可用量</span>
+                                            <span class="v" id="manual-system-scope-count">-</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="manual-system-section">
+                                    <div class="manual-system-section-title">抽题数量</div>
+                                    <div class="manual-system-counts" id="manual-system-counts"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="modal-footer">
+                            <button class="btn btn-outline" data-close-manual-system>取消</button>
+                            <button class="btn btn-primary" id="manual-system-confirm">开始抽题</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="js/paper-org-picker.js"></script>
+    <script src="js/ui-dialog.js"></script>
+    <script src="js/question-schema-adapter.js"></script>
+    <script src="js/paper-manual.js"></script>
+</body>
+</html>

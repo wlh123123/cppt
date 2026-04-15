@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpAiSearchConversationMapper">
+    
+    <resultMap type="AirpAiSearchConversation" id="AirpAiSearchConversationResult">
+        <result property="conversationId"    column="conversation_id"    />
+        <result property="conversationTitle"    column="conversation_title"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createUser"    column="create_user"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateUser"    column="update_user"    />
+        <result property="updateTime"    column="update_time"    />
+        <result property="delFlag"    column="del_flag"    />
+    </resultMap>
+
+    <sql id="selectAirpAiSearchConversationVo">
+        select conversation_id, conversation_title, create_by, create_user, create_time, update_by, update_user, update_time, del_flag from airp_ai_search_conversation
+    </sql>
+
+    <select id="selectAirpAiSearchConversationList" parameterType="AirpAiSearchConversation" resultMap="AirpAiSearchConversationResult">
+        <include refid="selectAirpAiSearchConversationVo"/>
+        <where>  
+            <if test="conversationTitle != null  and conversationTitle != ''"> and conversation_title like concat('%', #{conversationTitle}, '%')</if>
+            <if test="createBy != null  and createBy != ''"> and create_by = #{createBy}</if>
+            <if test="createUser != null  and createUser != ''"> and create_user = #{createUser}</if>
+            <if test="delFlag != null  and delFlag != ''"> and del_flag = #{delFlag}</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectConversationsByCreateBy" parameterType="String" resultMap="AirpAiSearchConversationResult">
+        <include refid="selectAirpAiSearchConversationVo"/>
+        where create_by = #{createBy} and del_flag = '0'
+        order by create_time desc
+    </select>
+    
+    <select id="selectAirpAiSearchConversationById" parameterType="Long" resultMap="AirpAiSearchConversationResult">
+        <include refid="selectAirpAiSearchConversationVo"/>
+        where conversation_id = #{conversationId}
+    </select>
+        
+    <insert id="insertAirpAiSearchConversation" parameterType="AirpAiSearchConversation" useGeneratedKeys="true" keyProperty="conversationId">
+        insert into airp_ai_search_conversation
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="conversationTitle != null and conversationTitle != ''">conversation_title,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createUser != null">create_user,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateUser != null">update_user,</if>
+            <if test="updateTime != null">update_time,</if>
+            <if test="delFlag != null">del_flag,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="conversationTitle != null and conversationTitle != ''">#{conversationTitle},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createUser != null">#{createUser},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateUser != null">#{updateUser},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+         </trim>
+    </insert>
+
+    <update id="updateAirpAiSearchConversation" parameterType="AirpAiSearchConversation">
+        update airp_ai_search_conversation
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="conversationTitle != null and conversationTitle != ''">conversation_title = #{conversationTitle},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createUser != null">create_user = #{createUser},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateUser != null">update_user = #{updateUser},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+        </trim>
+        where conversation_id = #{conversationId}
+    </update>
+
+    <delete id="deleteAirpAiSearchConversationById" parameterType="Long">
+        delete from airp_ai_search_conversation where conversation_id = #{conversationId}
+    </delete>
+
+    <delete id="deleteAirpAiSearchConversationByIds" parameterType="String">
+        delete from airp_ai_search_conversation where conversation_id in 
+        <foreach item="conversationId" collection="array" open="(" separator="," close=")">
+            #{conversationId}
+        </foreach>
+    </delete>
+</mapper>
+
+
+

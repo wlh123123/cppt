@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>保存试卷 - 结果</title>
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/content.css">
+    <link rel="stylesheet" href="css/paper-ai-save-result.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <div class="main-content">
+            <header class="content-header">
+                <div class="breadcrumb">
+                    <a href="index.html">测评中心</a>
+                    <i class="ri-arrow-right-s-line"></i>
+                    <span class="active">组卷管理</span>
+                    <i class="ri-arrow-right-s-line"></i>
+                    <span class="active">保存结果</span>
+                </div>
+                <div class="header-actions"></div>
+            </header>
+
+            <div class="content-body">
+                <div class="paper-save-result-card">
+                    <div class="paper-save-result-header">
+                        <div class="paper-save-result-icon" id="paper-save-result-icon">
+                            <i class="ri-checkbox-circle-fill"></i>
+                        </div>
+                        <div>
+                            <div class="paper-save-result-title" id="paper-save-result-title">保存成功</div>
+                            <div class="paper-save-result-sub" id="paper-save-result-sub"></div>
+                        </div>
+                    </div>
+
+                    <div class="paper-save-result-info" id="paper-save-result-info"></div>
+
+                    <div class="paper-save-result-actions">
+                        <button class="btn btn-outline" id="paper-save-result-back-edit">返回继续编辑</button>
+                        <a class="btn btn-primary" id="paper-save-result-back-list" href="index.html">返回组卷管理</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/paper-ai-save-result.js"></script>
+</body>
+</html>

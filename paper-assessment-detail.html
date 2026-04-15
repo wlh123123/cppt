@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个体测评详情</title>
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/content.css">
+    <link rel="stylesheet" href="css/paper-ai.css">
+    <link rel="stylesheet" href="css/paper-detail.css">
+    <link rel="stylesheet" href="css/paper-assessment-detail.css">
+    <link rel="stylesheet" href="css/paper-report.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <div class="main-content">
+            <header class="content-header">
+                <div class="breadcrumb">
+                    <a href="index.html">测评中心</a>
+                    <i class="ri-arrow-right-s-line"></i>
+                    <span class="active">组卷管理</span>
+                    <i class="ri-arrow-right-s-line"></i>
+                    <span class="active">测评详情</span>
+                    <i class="ri-arrow-right-s-line"></i>
+                    <span class="active">个体详情</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-outline btn-sm" id="paper-assessment-detail-back"><i class="ri-arrow-left-line"></i> 返回</button>
+                    <a class="btn btn-primary btn-sm" id="paper-assessment-detail-back-paper" href="index.html">返回试卷详情</a>
+                </div>
+            </header>
+
+            <div class="content-body">
+                <div class="paper-card">
+                    <div class="paper-card-title" id="paper-assessment-detail-title">个体测评详情</div>
+                    <div class="paper-detail-meta" id="paper-assessment-detail-meta"></div>
+
+                    <div class="paper-assessment-detail-compact">
+                        <div class="paper-table paper-detail-table-compact" id="paper-assessment-detail-main"></div>
+                    </div>
+                </div>
+
+                <div class="paper-report">
+                    <div class="paper-report-header" id="paper-report-header">
+                        <div class="paper-report-header-left">
+                            <div class="paper-report-title" id="paper-report-title">测评报告</div>
+                            <div class="paper-report-sub" id="paper-report-sub"></div>
+                        </div>
+                        <div class="paper-report-header-actions">
+                            <button class="btn btn-outline" type="button" id="paper-report-download"><i class="ri-download-2-line"></i> 下载报告</button>
+                        </div>
+                    </div>
+
+                    <section class="paper-report-card">
+                        <div class="paper-report-card-title">AI 综合点评</div>
+                        <div class="paper-report-ai paper-report-ai-full">
+                            <div class="paper-report-ai-head">
+                                <i class="ri-sparkling-2-line"></i>
+                                <span>职业规划与补短板建议</span>
+                            </div>
+                            <div class="paper-report-ai-body" id="paper-report-ai"></div>
+                        </div>
+                    </section>
+
+                    <section class="paper-report-card">
+                        <div class="paper-report-card-title">核心画像</div>
+                        <div class="paper-report-core">
+                            <div class="paper-report-radar">
+                                <div class="paper-report-block-title">人岗匹配雷达图</div>
+                                <div class="paper-report-radar-shell" id="paper-report-radar"></div>
+                            </div>
+                            <div class="paper-report-bars">
+                                <div class="paper-report-block-title">能力维度详解</div>
+                                <div class="paper-report-dim-title" id="paper-report-dim-title"></div>
+                                <div class="paper-report-bar-list" id="paper-report-bars"></div>
+                                <div class="paper-report-tags" id="paper-report-tags"></div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="paper-report-card">
+                        <div class="paper-report-card-title">错题复盘</div>
+                        <div class="paper-report-errors">
+                            <div class="paper-report-filter">
+                                <select class="form-select" id="paper-report-error-filter">
+                                    <option value="all">全部错题</option>
+                                    <option value="weak">只看未达标</option>
+                                    <option value="single">单选题</option>
+                                    <option value="multi">多选题</option>
+                                    <option value="judge">判断题</option>
+                                    <option value="blank">填空题</option>
+                                    <option value="essay">问答题</option>
+                                </select>
+                            </div>
+                            <div class="paper-report-error-list" id="paper-report-error-list"></div>
+                        </div>
+                    </section>
+
+                    <section class="paper-report-card">
+                        <div class="paper-report-card-title">行动建议</div>
+                        <div class="paper-report-plan">
+                            <div class="paper-report-block">
+                                <div class="paper-report-block-title">成长路径建议</div>
+                                <div class="paper-report-timeline" id="paper-report-timeline"></div>
+                            </div>
+                            <div class="paper-report-block">
+                                <div class="paper-report-block-title">资源推荐</div>
+                                <div class="paper-report-resources" id="paper-report-resources"></div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/ui-dialog.js"></script>
+    <script src="js/authz.js"></script>
+    <script src="js/paper-assessment-detail.js"></script>
+</body>
+</html>
+</html>

@@ -1,0 +1,163 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpCourseStudentGroupMapper">
+    
+    <resultMap type="AirpCourseStudentGroup" id="AirpCourseStudentGroupResult">
+        <result property="id" column="id" />
+        <result property="groupName" column="group_name" />
+        <result property="courseId" column="course_id" />
+        <result property="delFlag" column="del_flag" />
+        <result property="createBy" column="create_by" />
+        <result property="createUser" column="create_user" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateUser" column="update_user" />
+        <result property="updateTime" column="update_time" />
+    </resultMap>
+
+    <sql id="selectAirpCourseStudentGroupVo">
+        select id, group_name, course_id, del_flag, create_by, create_user, create_time, update_by, update_user, update_time 
+        from airp_course_student_group
+    </sql>
+
+    <select id="selectGroupsByCourseId" parameterType="Long" resultMap="AirpCourseStudentGroupResult">
+        <include refid="selectAirpCourseStudentGroupVo"/>
+        where course_id = #{courseId} and del_flag = '0'
+        order by create_time asc
+    </select>
+
+    <select id="selectGroupById" parameterType="Long" resultMap="AirpCourseStudentGroupResult">
+        <include refid="selectAirpCourseStudentGroupVo"/>
+        where id = #{id}
+    </select>
+
+    <insert id="insertGroup" parameterType="AirpCourseStudentGroup" useGeneratedKeys="true" keyProperty="id">
+        insert into airp_course_student_group
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="groupName != null and groupName != ''">group_name,</if>
+            <if test="courseId != null">course_id,</if>
+            <if test="delFlag != null">del_flag,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createUser != null">create_user,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateUser != null">update_user,</if>
+            <if test="updateTime != null">update_time,</if>
+        </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="groupName != null and groupName != ''">#{groupName},</if>
+            <if test="courseId != null">#{courseId},</if>
+            <if test="delFlag != null">#{delFlag},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createUser != null">#{createUser},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateUser != null">#{updateUser},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+        </trim>
+    </insert>
+
+    <update id="updateGroup" parameterType="AirpCourseStudentGroup">
+        update airp_course_student_group
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="groupName != null and groupName != ''">group_name = #{groupName},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateUser != null">update_user = #{updateUser},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where id = #{id}
+    </update>
+
+    <update id="deleteGroupsByIds" parameterType="Long">
+        update airp_course_student_group set del_flag = '2' where id in
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </update>
+
+    <update id="deleteGroupsByCourseId" parameterType="Long">
+        update airp_course_student_group set del_flag = '2' where course_id = #{courseId}
+    </update>
+
+</mapper>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

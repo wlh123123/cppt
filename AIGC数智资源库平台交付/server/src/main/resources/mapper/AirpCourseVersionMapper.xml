@@ -1,0 +1,150 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpCourseVersionMapper">
+
+    <resultMap id="BaseResultMap" type="com.airp.model.entity.course.AirpCourseVersion">
+        <id column="version_id" property="versionId" />
+        <result column="original_course_id" property="originalCourseId" />
+        <result column="version_course_id" property="versionCourseId" />
+        <result column="parent_version_id" property="parentVersionId" />
+        <result column="version_code" property="versionCode" />
+        <result column="version_name" property="versionName" />
+        <result column="version_description" property="versionDescription" />
+        <result column="is_current" property="isCurrent" />
+        <result column="status" property="status" />
+        <result column="del_flag" property="delFlag" />
+        <result column="create_by" property="createBy" />
+        <result column="create_user" property="createUser" />
+        <result column="create_time" property="createTime" />
+        <result column="update_by" property="updateBy" />
+        <result column="update_user" property="updateUser" />
+        <result column="update_time" property="updateTime" />
+        <result column="remark" property="remark" />
+    </resultMap>
+
+    <sql id="Base_Column_List">
+        version_id, original_course_id, version_course_id, parent_version_id, version_code, version_name,
+        version_description, is_current, status, del_flag, create_by, create_user, create_time,
+        update_by, update_user, update_time, remark
+    </sql>
+
+    <insert id="insert" parameterType="com.airp.model.entity.course.AirpCourseVersion" useGeneratedKeys="true" keyProperty="versionId">
+        INSERT INTO airp_course_version (
+            original_course_id, version_course_id, parent_version_id, version_code, version_name,
+            version_description, is_current, status, del_flag, create_by, create_user, create_time,
+            update_by, update_user, update_time, remark
+        ) VALUES (
+            #{originalCourseId}, #{versionCourseId}, #{parentVersionId}, #{versionCode}, #{versionName},
+            #{versionDescription}, #{isCurrent}, #{status}, #{delFlag}, #{createBy}, #{createUser}, #{createTime},
+            #{updateBy}, #{updateUser}, #{updateTime}, #{remark}
+        )
+    </insert>
+
+    <select id="selectByVersionId" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM airp_course_version
+        WHERE version_id = #{versionId} AND (del_flag IS NULL OR del_flag = 0)
+    </select>
+
+    <select id="selectByOriginalCourseIdAndVersionCode" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM airp_course_version
+        WHERE original_course_id = #{originalCourseId}
+          AND version_code = #{versionCode}
+          AND (del_flag IS NULL OR del_flag = 0)
+        LIMIT 1
+    </select>
+
+    <select id="selectByOriginalCourseId" parameterType="long" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM airp_course_version
+        WHERE original_course_id = #{originalCourseId}
+          AND (del_flag IS NULL OR del_flag = 0)
+        ORDER BY create_time DESC
+    </select>
+
+    <update id="update" parameterType="com.airp.model.entity.course.AirpCourseVersion">
+        UPDATE airp_course_version
+        <set>
+            <if test="originalCourseId != null">original_course_id = #{originalCourseId},</if>
+            <if test="versionCourseId != null">version_course_id = #{versionCourseId},</if>
+            <if test="parentVersionId != null">parent_version_id = #{parentVersionId},</if>
+            <if test="versionCode != null">version_code = #{versionCode},</if>
+            <if test="versionName != null">version_name = #{versionName},</if>
+            <if test="versionDescription != null">version_description = #{versionDescription},</if>
+            <if test="isCurrent != null">is_current = #{isCurrent},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="delFlag != null">del_flag = #{delFlag},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateUser != null">update_user = #{updateUser},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+            <if test="remark != null">remark = #{remark},</if>
+        </set>
+        WHERE version_id = #{versionId}
+    </update>
+
+</mapper>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

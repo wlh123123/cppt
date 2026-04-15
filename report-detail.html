@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>报告库 · 报告详情</title>
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/content.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body>
+    <div class="content-body" id="report-detail-page">
+        <div class="paper-detail-header" style="margin-bottom: 12px;">
+            <div>
+                <div class="paper-detail-title" id="rd-title">报告详情</div>
+                <div class="paper-detail-meta" id="rd-meta" style="color:rgba(17,17,17,.55);"></div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                <button class="btn btn-outline btn-sm" type="button" id="rd-back"><i class="ri-arrow-left-line"></i> 返回列表</button>
+            </div>
+        </div>
+
+        <div class="paper-edit-actions" style="display:flex;gap:10px;flex-wrap:wrap;padding:0 0 12px;">
+            <button class="btn btn-primary btn-sm" type="button" id="rd-issue"><i class="ri-send-plane-2-line"></i> 发放</button>
+            <button class="btn btn-outline btn-sm" type="button" id="rd-export"><i class="ri-download-2-line"></i> 导出PDF</button>
+        </div>
+
+        <div class="paper-card">
+            <div class="paper-card-title">报告内容（按模板组件顺序渲染）</div>
+            <div class="paper-card-content" id="rd-content"></div>
+        </div>
+
+        <div class="paper-card" style="margin-top:12px;" id="rd-issue-records-card">
+            <div class="paper-card-title">发放记录（仅个人报告可见）</div>
+            <div class="paper-card-content">
+                <div id="rd-issue-records-empty" style="padding:10px;color:rgba(17,17,17,.55);">暂无发放记录</div>
+                <div class="table-container hidden" id="rd-issue-records-table">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>发放时间</th>
+                                <th>接收人数</th>
+                                <th>状态</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rd-issue-records-body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="rd-export-modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3>导出PDF</h3>
+                <button class="btn-icon" type="button" data-rd-close="export"><i class="ri-close-line"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>导出模式</label>
+                    <div class="radio-group">
+                        <label class="radio-label"><input type="radio" name="rd-export-mode" value="full" checked> 完整报告导出</label>
+                        <label class="radio-label"><input type="radio" name="rd-export-mode" value="selected"> 选中组件导出</label>
+                    </div>
+                </div>
+                <div class="form-group hidden" id="rd-export-selected-wrap">
+                    <label>选择组件</label>
+                    <div id="rd-export-selected-list"></div>
+                </div>
+                <div class="form-group hidden" id="rd-export-privacy-wrap">
+                    <div class="rd-privacy-box">本报告包含学生隐私信息，请勿随意传播。</div>
+                    <label class="checkbox-label" style="margin-top:10px;">
+                        <input type="checkbox" id="rd-export-privacy-ok">
+                        我已知晓并同意上述提示
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" type="button" data-rd-close="export">取消</button>
+                <button class="btn btn-primary" type="button" id="rd-export-ok">开始导出</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="rd-issue-modal">
+        <div class="modal-container large-modal">
+            <div class="modal-header">
+                <h3 id="rd-issue-title">发放报告</h3>
+                <button class="btn-icon" type="button" data-rd-close="issue"><i class="ri-close-line"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="filter-bar" style="padding:0;margin:0 0 10px;border:none;">
+                    <div class="search-input-wrapper" style="flex:1;">
+                        <i class="ri-search-line"></i>
+                        <input type="text" id="rd-issue-search" placeholder="搜索学生...">
+                    </div>
+                    <label class="checkbox-label" style="margin-left:auto;">
+                        <input type="checkbox" id="rd-issue-all">
+                        全选
+                    </label>
+                </div>
+                <div class="table-container" style="max-height:44vh;overflow:auto;">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th style="width:44px;"></th>
+                                <th>姓名</th>
+                                <th>班级</th>
+                                <th>学号</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rd-issue-tbody"></tbody>
+                    </table>
+                </div>
+                <div class="paper-library-msg msg-info" id="rd-issue-msg" style="margin-top:10px;">仅个人报告可发放，群体报告不允许发放。</div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" type="button" data-rd-close="issue">取消</button>
+                <button class="btn btn-primary" type="button" id="rd-issue-ok">确认发放</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="rd-delete-modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3>删除确认</h3>
+                <button class="btn-icon" type="button" data-rd-close="delete"><i class="ri-close-line"></i></button>
+            </div>
+            <div class="modal-body">
+                <div style="color:rgba(17,17,17,.78);line-height:1.8;">删除后不可恢复，是否确认删除？</div>
+                <div style="margin-top:10px;color:rgba(17,17,17,.55);font-size:12px;">
+                    当前报告：<span id="rd-delete-name" style="font-weight:900;color:rgba(17,17,17,.82);"></span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" type="button" data-rd-close="delete">取消</button>
+                <button class="btn btn-primary" type="button" id="rd-delete-ok">确认删除</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/ui-dialog.js"></script>
+    <script src="js/authz.js"></script>
+    <script src="js/report-renderer.js"></script>
+    <script src="js/report-detail.js"></script>
+</body>
+</html>

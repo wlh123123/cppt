@@ -1,0 +1,113 @@
+{
+  "tabBar": {
+    "color": "#1E293B",
+    "selectedColor": "#4F46E5",
+    "borderStyle": "white",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "首页",
+        "iconPath": "/static/tabs/lectern.png",
+        "selectedIconPath": "/static/tabs/lectern-fill.png"
+      },
+      {
+        "pagePath": "pages/course/index",
+        "text": "课程",
+        "iconPath": "/static/tabs/book.png",
+        "selectedIconPath": "/static/tabs/book-fill.png"
+      },
+      {
+        "pagePath": "pages/lesson/index",
+        "text": "微课",
+        "iconPath": "/static/tabs/book-bookmark.png",
+        "selectedIconPath": "/static/tabs/book-bookmark-fill.png"
+      },
+      {
+        "pagePath": "pages/notes/index",
+        "text": "笔记",
+        "iconPath": "/static/tabs/pencil-simple.png",
+        "selectedIconPath": "/static/tabs/pencil-simple-fill.png"
+      }
+    ]
+  },
+	"pages": [ //pages数组中第一项表示应用启动页，参考：https://uniapp.dcloud.io/collocation/pages
+		{
+		  "path": "pages/index/index",
+		  "style": {
+		    "navigationBarTitleText": ""
+		  }
+		},
+    {
+			"path": "pages/course/index",
+			"style": {
+				"navigationBarTitleText": "课程中心",
+		    "enablePullDownRefresh": true,
+        "onReachBottomDistance": 50
+			}
+		},
+    {
+    	"path": "pages/course/detail"
+    },
+    {
+    	"path": "pages/course/study"
+    },
+    {
+      "path": "pages/lesson/index",
+      "style": {
+        "navigationBarTitleText": "微课中心",
+        "enablePullDownRefresh": true,
+        "onReachBottomDistance": 50
+      }
+    },
+    {
+      "path": "pages/user/index",
+      "style": {
+        "navigationBarTitleText": "用户中心"
+      }
+    },
+    {
+      "path": "pages/user/login",
+      "style": {
+        "navigationBarTitleText": "登录",
+        "navigationStyle": "custom"
+      }
+    },
+    {
+      "path": "pages/course/exam",
+      "style": {
+        "navigationBarTitleText": ""
+      }
+    },
+    {
+      "path": "pages/notes/index",
+      "style": {
+				"navigationBarTitleText": "笔记中心",
+		    "enablePullDownRefresh": true,
+        "onReachBottomDistance": 50
+      }
+    }
+	],
+	"globalStyle": {
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "数智微课",
+		"navigationBarBackgroundColor": "#E0E7FF",
+		"backgroundColor": "#E0E7FF",
+		"backgroundColorTop": "#E0E7FF",
+		"backgroundColorBottom": "#E0E7FF",
+    "transparentTitle": "always",
+    "h5": {
+      "titleNView": false,
+      "pullToRefresh": {
+        "color": "#4F46E5"
+      }
+    }
+	},
+	"uniIdRouter": {},
+  
+  "easycom": {
+    "autoscan": true,
+    "custom": {
+      "^uni-(.*)": "uni_modules/uni-$1/uni-$1.vue"
+      }
+  }
+}

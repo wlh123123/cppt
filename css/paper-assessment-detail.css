@@ -1,0 +1,13 @@
+.paper-assessment-detail-compact {
+    margin-top: 12px;
+    max-width: 760px;
+}
+
+.paper-assessment-detail-compact .paper-detail-table-compact {
+    font-size: 12px;
+}
+
+.paper-assessment-detail-compact .paper-detail-table-compact .paper-table-row {
+    padding: 5px 0;
+    border-bottom-style: dashed;
+}

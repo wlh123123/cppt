@@ -1,0 +1,18 @@
+/www/server/java/jdk1.8.0_371/bin/java -jar -Xmx1024M -Xms256M /data/zjq/server/server1/airp-admin-server.jar --server.port=8089 --spring.profiles.active=dev
+
+/www/server/java/jdk1.8.0_371/bin/java -jar -Xmx1024M -Xms256M /data/zjq/server/server2/airp-admin-server2.jar --server.port=8090 --spring.profiles.active=dev2
+
+/www/server/java/jdk1.8.0_371/bin/java -jar -Xmx1024M -Xms256M /data/zjq/server/server3/airp-admin-server3.jar --server.port=8091 --spring.profiles.active=dev3
+
+/www/server/java/jdk1.8.0_371/bin/java -jar -Xmx1024M -Xms256M /data/zjq/server/server4/airp-admin-server4.jar --server.port=8092 --spring.profiles.active=dev4
+
+/www/server/java/jdk1.8.0_371/bin/java -jar -Xmx1024M -Xms256M /data/zjq/server/server5/airp-admin-server5.jar --server.port=8093 --spring.profiles.active=dev5
+
+/www/server/java/jdk1.8.0_371/bin/java -jar -Xmx1024M -Xms256M /data/zjq/server/server6/airp-admin-server6.jar --server.port=8094 --spring.profiles.active=dev6
+
+/www/server/java/jdk1.8.0_371/bin/java -jar -Xmx1024M -Xms256M /data/zjq/server/server7/airp-admin-server7.jar --server.port=8095 --spring.profiles.active=dev7
+
+/www/server/java/jdk1.8.0_371/bin/java -jar -Xmx1024M -Xms256M /data/zjq/server/server8/airp-admin-server8.jar --server.port=8096 --spring.profiles.active=dev8
+
+/www/server/java/jdk1.8.0_371/bin/java -jar -Xmx1024M -Xms256M /data/zjq/server/server9/airp-admin-server9.jar --server.port=8097 --spring.profiles.active=dev9
+

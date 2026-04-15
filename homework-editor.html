@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>作业编辑 - 资源库平台</title>
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/content.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body class="hw-editor-page">
+    <div class="modal-overlay hw-mode" id="paper-library-editor-modal">
+        <div class="modal-container fullscreen-modal paper-library-editor">
+            <div class="modal-header">
+                <div class="header-left">
+                    <button class="btn-icon" type="button" id="hw-editor-back"><i class="ri-arrow-left-line"></i> 返回</button>
+                    <h3 style="margin-left: 12px" id="paper-library-editor-title">作业编辑</h3>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-outline" type="button" id="paper-library-copy" style="display:none">复制编辑</button>
+                    <button class="btn btn-outline" type="button" id="paper-library-save">保存草稿</button>
+                    <button class="btn btn-primary" type="button" id="paper-library-publish">发布作业</button>
+                </div>
+            </div>
+            <div class="modal-body scrollable-body paper-library-editor-body">
+                <div class="paper-library-shell">
+                    <aside class="paper-library-tree">
+                        <div class="paper-library-tree-head">
+                            <div class="paper-library-side-tabs" style="display:flex;align-items:center;gap:10px;">
+                                <div class="paper-library-tree-title">作业目录</div>
+                                <div style="margin-left:auto;" id="paper-library-side-actions"></div>
+                            </div>
+                        </div>
+                        <div id="paper-library-type-tree"></div>
+                    </aside>
+                    <main class="paper-library-main">
+                        <div class="paper-library-toolbar-wrap">
+                            <div class="paper-library-toolbar">
+                                <div class="paper-library-toolbar-left">
+                                    <button class="btn btn-primary btn-sm" type="button" id="paper-library-add-question"><i class="ri-add-line"></i> 新建题目</button>
+                                    <button class="btn btn-outline btn-sm" type="button" id="paper-library-ai-generate"><i class="ri-robot-line"></i> AI出题</button>
+                                    <button class="btn btn-outline btn-sm" type="button" id="paper-library-import-bank"><i class="ri-download-2-line"></i> 从题库导入</button>
+                                </div>
+                                <div class="paper-library-toolbar-right" id="paper-library-score-panel"></div>
+                            </div>
+                            <div class="paper-library-toolbar-panels">
+                                <div id="paper-library-cover-panel"></div>
+                            </div>
+                        </div>
+                        <div class="paper-library-editor-grid">
+                            <div class="paper-library-question-editor" id="paper-library-question-editor"></div>
+                            <div class="paper-library-side hw-settings-card" id="hw-paper-settings">
+                                <div class="hw-settings-tabs" style="margin-bottom:12px;">
+                                    <div class="hw-settings-tab">作业设置</div>
+                                </div>
+                                <div class="form-group">
+                                    <label>作业名称 <span class="required">*</span></label>
+                                    <input type="text" class="form-input" id="hw-paper-name" placeholder="请输入作业名称">
+                                </div>
+                                <div class="form-group">
+                                    <label>作业说明</label>
+                                    <textarea class="form-input" id="hw-paper-desc" style="min-height:220px;resize:vertical;" placeholder="请输入作业说明"></textarea>
+                                </div>
+                                <div class="form-group">
+                                    <label>阅卷人</label>
+                                    <div class="hw-grader-picker">
+                                        <input type="text" class="form-input" id="hw-paper-grader" placeholder="请选择阅卷人..." readonly>
+                                        <button class="btn btn-outline btn-sm" type="button" id="hw-paper-grader-pick">选人</button>
+                                    </div>
+                                    <div class="hw-grader-tip" id="hw-paper-grader-tip">未选择</div>
+                                </div>
+                            </div>
+                        </div>
+                    </main>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="paper-library-addtype-modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3>新增题目</h3>
+                <button class="btn-icon" type="button" data-close-paper-library-addtype><i class="ri-close-line"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="paper-addtype-grid">
+                    <button class="btn btn-outline" type="button" data-paper-addtype="single">单选题</button>
+                    <button class="btn btn-outline" type="button" data-paper-addtype="multi">多选题</button>
+                    <button class="btn btn-outline" type="button" data-paper-addtype="judge">判断题</button>
+                    <button class="btn btn-outline" type="button" data-paper-addtype="blank">填空题</button>
+                    <button class="btn btn-outline" type="button" data-paper-addtype="essay">问答题</button>
+                    <button class="btn btn-outline" type="button" data-paper-addtype="material">材料题</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="paper-library-score-config-modal">
+        <div class="modal-container large-modal paper-library-modal">
+            <div class="modal-header">
+                <h3>分值设置</h3>
+                <button class="btn-icon" type="button" data-close-paper-library-score-config><i class="ri-close-line"></i></button>
+            </div>
+            <div class="modal-body">
+                <div id="paper-library-score-config-panel"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" type="button" data-close-paper-library-score-config>关闭</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="paper-library-ai-modal">
+        <div class="modal-container large-modal paper-library-modal">
+            <div class="modal-header">
+                <h3>AI 出题</h3>
+                <button class="btn-icon" type="button" data-close-paper-library-ai><i class="ri-close-line"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="paper-ai-card">
+                    <div class="form-row" style="gap:16px;align-items:flex-start;">
+                        <div class="form-group" style="flex:1;margin:0;">
+                            <label>出题依据（可多选） <span class="required">*</span></label>
+                            <div class="radio-group" id="paper-ai-mode">
+                                <label class="checkbox-label"><input type="checkbox" value="ability" data-paper-ai-source checked> 按能力点出题</label>
+                                <label class="checkbox-label"><input type="checkbox" value="material" data-paper-ai-source> 按素材出题</label>
+                                <label class="checkbox-label"><input type="checkbox" value="upload" data-paper-ai-source> 上传材料出题</label>
+                            </div>
+                            <div class="help-text">至少选择一种出题依据。</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="paper-ai-card" id="paper-ai-ability-wrap">
+                    <div class="paper-ai-card-title">能力点设置</div>
+                    <div class="form-group" style="margin:0 0 10px 0;">
+                        <label>岗位模型（含版本） <span class="required">*</span></label>
+                        <select class="form-select" id="paper-ai-ability-model-select"></select>
+                        <div class="help-text">先选择岗位模型，再选择能力点。</div>
+                    </div>
+                    <div class="form-group" style="margin:0;">
+                        <label>能力点（可多选） <span class="required">*</span></label>
+                        <div class="competency-selector-wrapper paper-ai-ability-selector">
+                            <input type="text" class="form-input" id="paper-ai-ability-input" placeholder="请选择能力点..." readonly>
+                            <div class="dropdown-panel hidden" id="paper-ai-ability-dropdown">
+                                <div class="cascading-container">
+                                    <div class="cascading-column" id="paper-ai-ability-dim"></div>
+                                    <div class="cascading-column" id="paper-ai-ability-list"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="qb-ai-selected" id="paper-ai-ability-selected"></div>
+                    </div>
+                </div>
+
+                <div class="paper-ai-card" id="paper-ai-material-wrap" style="display:none">
+                    <div class="paper-ai-card-title">素材设置</div>
+                    <div class="form-group" style="margin:0;">
+                        <label>素材选择（PDF/Word/PPT） <span class="required">*</span></label>
+                        <div class="competency-selector-wrapper paper-ai-material-selector">
+                            <input type="text" class="form-input" id="paper-ai-material-input" placeholder="请选择素材..." readonly>
+                            <div class="dropdown-panel hidden" id="paper-ai-material-dropdown">
+                                <div class="dropdown-search" style="padding:10px;">
+                                    <input type="text" class="form-input" id="paper-ai-material-search" placeholder="搜索素材名称..." style="width:100%;">
+                                </div>
+                                <div class="cascading-container">
+                                    <div class="cascading-column" id="paper-ai-material-course"></div>
+                                    <div class="cascading-column" id="paper-ai-material-list"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="qb-ai-selected" id="paper-ai-material-selected"></div>
+                    </div>
+                </div>
+
+                <div class="paper-ai-card" id="paper-ai-upload-wrap" style="display:none">
+                    <div class="paper-ai-card-title">上传材料</div>
+                    <div class="form-group" style="margin:0;">
+                        <label>上传材料（PDF/Word/PPT/图片/文本） <span class="required">*</span></label>
+                        <input type="file" class="form-input" id="paper-ai-upload-input" multiple>
+                        <div class="help-text">支持多文件；材料越清晰，题目质量越好。</div>
+                        <div class="qb-ai-selected" id="paper-ai-upload-selected"></div>
+                    </div>
+                </div>
+
+                <div class="paper-ai-card">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <label class="switch" style="margin:0;">
+                            <input type="checkbox" id="paper-ai-advanced-toggle">
+                            <span class="slider"></span>
+                        </label>
+                        <div style="font-weight:900;">按要求出题（高级）</div>
+                    </div>
+                    <div class="help-text">开启后可在一张表中精确设置：素材/上传题量，以及每个能力点的题型数量。</div>
+                </div>
+
+                <div class="paper-ai-card" id="paper-ai-advanced-wrap" style="display:none">
+                    <div class="paper-ai-card-title">按要求出题（高级）</div>
+                    <div id="paper-ai-advanced-table"></div>
+                </div>
+
+                <div class="paper-ai-card" id="paper-ai-default-wrap">
+                    <div class="paper-ai-card-title">题型与数量</div>
+                    <div class="form-group" style="margin:0;">
+                        <label>题型与数量 <span class="required">*</span></label>
+                        <div class="qb-ai-qty-grid">
+                            <div class="qb-ai-qty-row"><span>单选题</span><input type="number" class="form-input" id="paper-ai-qty-single" value="" min="0"></div>
+                            <div class="qb-ai-qty-row"><span>多选题</span><input type="number" class="form-input" id="paper-ai-qty-multi" value="" min="0"></div>
+                            <div class="qb-ai-qty-row"><span>判断题</span><input type="number" class="form-input" id="paper-ai-qty-judge" value="" min="0"></div>
+                            <div class="qb-ai-qty-row"><span>填空题</span><input type="number" class="form-input" id="paper-ai-qty-blank" value="" min="0"></div>
+                            <div class="qb-ai-qty-row"><span>问答题</span><input type="number" class="form-input" id="paper-ai-qty-essay" value="" min="0"></div>
+                        </div>
+                    </div>
+                    <div class="form-row" id="paper-ai-essay-k-wrap" style="display:none;margin-top:10px;">
+                        <div class="form-group col-half" style="margin:0;">
+                            <label>问答题考察点数量</label>
+                            <select class="form-select" id="paper-ai-essay-k">
+                                <option value="1">1 个</option>
+                                <option value="2" selected>2 个（推荐）</option>
+                                <option value="3">3 个</option>
+                            </select>
+                            <div class="help-text">仅对“按能力点出题”的问答题生效。</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="paper-ai-card">
+                    <div class="paper-ai-card-title">难度比例</div>
+                    <div class="form-group" style="margin:0;">
+                        <label>难度比例 <span class="required">*</span></label>
+                        <div class="qb-ai-matrix-tip">按百分比设置难度比例（总和需为 100）。</div>
+                        <div class="qb-ai-qty-grid">
+                            <div class="qb-ai-qty-row"><span>简单</span><input type="number" class="form-input" id="paper-ai-ratio-easy" value="25" min="0" max="100"></div>
+                            <div class="qb-ai-qty-row"><span>中等</span><input type="number" class="form-input" id="paper-ai-ratio-medium" value="25" min="0" max="100"></div>
+                            <div class="qb-ai-qty-row"><span>难</span><input type="number" class="form-input" id="paper-ai-ratio-hard" value="25" min="0" max="100"></div>
+                            <div class="qb-ai-qty-row"><span>较难</span><input type="number" class="form-input" id="paper-ai-ratio-veryhard" value="25" min="0" max="100"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="paper-library-msg" id="paper-ai-msg"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" type="button" data-close-paper-library-ai>取消</button>
+                <button class="btn btn-outline" type="button" id="paper-ai-generate-background">后台生成</button>
+                <button class="btn btn-primary" type="button" id="paper-ai-generate-confirm">生成题目</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="paper-ai-review-modal">
+        <div class="modal-container large-modal paper-library-modal">
+            <div class="modal-header">
+                <h3 id="paper-ai-review-title">题目生成确认</h3>
+                <button class="btn-icon" type="button" data-close-paper-ai-review><i class="ri-close-line"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="paper-ai-review-loading hidden" id="paper-ai-review-loading">
+                    <div class="paper-ai-spinner"></div>
+                    <div class="paper-ai-review-loading-text" id="paper-ai-review-loading-text">正在生成题目...</div>
+                </div>
+                <div id="paper-ai-review-content">
+                    <div class="paper-ai-review-meta" id="paper-ai-review-meta"></div>
+                    <div class="paper-ai-review-list" id="paper-ai-review-list"></div>
+                    <div class="paper-ai-review-log" id="paper-ai-review-log"></div>
+                </div>
+                <div class="paper-library-msg" id="paper-ai-review-msg"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" type="button" id="paper-ai-review-regenerate">重新生成该能力点题目</button>
+                <button class="btn btn-primary" type="button" id="paper-ai-review-confirm">确认写入作业</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="paper-library-import-modal">
+        <div class="modal-container large-modal paper-library-modal">
+            <div class="modal-header">
+                <h3>从题库导入</h3>
+                <button class="btn-icon" type="button" data-close-paper-library-import><i class="ri-close-line"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="paper-import-tabs">
+                    <button class="paper-tab active" type="button" data-paper-import-tab="manual">手动选题</button>
+                    <button class="paper-tab" type="button" data-paper-import-tab="system">系统抽题</button>
+                </div>
+
+                <div id="paper-import-manual">
+                    <div class="filter-bar" style="padding: 0; margin-bottom: 10px;">
+                        <select class="filter-select" id="paper-import-type-filter">
+                            <option value="">全部题型</option>
+                            <option value="single">单选题</option>
+                            <option value="multi">多选题</option>
+                            <option value="judge">判断题</option>
+                            <option value="blank">填空题</option>
+                            <option value="essay">问答题</option>
+                        </select>
+                        <select class="filter-select" id="paper-import-diff-filter">
+                            <option value="">全部难度</option>
+                            <option value="easy">简单</option>
+                            <option value="medium">中等</option>
+                            <option value="hard">难</option>
+                            <option value="veryhard">较难</option>
+                        </select>
+                        <div class="search-input-wrapper" style="margin-left:auto; width: 320px;">
+                            <i class="ri-search-line"></i>
+                            <input type="text" id="paper-import-keyword" placeholder="搜索题干/标题...">
+                        </div>
+                    </div>
+                    <div class="paper-import-list" id="paper-import-list"></div>
+                    <div class="paper-library-msg" id="paper-import-manual-msg"></div>
+                </div>
+
+                <div id="paper-import-system" style="display:none">
+                    <div class="form-row" id="paper-draw-eval-row">
+                        <div class="form-group col-half">
+                            <label>题库范围 <span class="required">*</span></label>
+                            <div class="competency-selector-wrapper paper-draw-group-selector">
+                                <input type="text" class="form-input" id="paper-draw-group-input" placeholder="请选择题库范围（可多选）..." readonly>
+                                <div class="dropdown-panel hidden" id="paper-draw-group-dropdown">
+                                    <div class="dropdown-search">
+                                        <input type="text" class="form-input" id="paper-draw-group-search" placeholder="搜索题库分组...">
+                                    </div>
+                                    <div class="cascading-container">
+                                        <div class="cascading-column" id="paper-draw-group-l1"></div>
+                                        <div class="cascading-column" id="paper-draw-group-l2"></div>
+                                        <div class="cascading-column" id="paper-draw-group-l3"></div>
+                                        <div class="cascading-column" id="paper-draw-group-l4"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="paper-import-relax" id="paper-draw-stats"></div>
+                    <div class="form-row">
+                        <div class="form-group col-half">
+                            <label>按题型设置数量 <span class="required">*</span></label>
+                            <div class="qb-ai-qty-grid">
+                                <div class="qb-ai-qty-row"><span>单选题</span><input type="number" class="form-input" id="paper-draw-qty-single" value="" min="0"></div>
+                                <div class="qb-ai-qty-row"><span>多选题</span><input type="number" class="form-input" id="paper-draw-qty-multi" value="" min="0"></div>
+                                <div class="qb-ai-qty-row"><span>判断题</span><input type="number" class="form-input" id="paper-draw-qty-judge" value="" min="0"></div>
+                                <div class="qb-ai-qty-row"><span>填空题</span><input type="number" class="form-input" id="paper-draw-qty-blank" value="" min="0"></div>
+                                <div class="qb-ai-qty-row"><span>问答题</span><input type="number" class="form-input" id="paper-draw-qty-essay" value="" min="0"></div>
+                                <div class="qb-ai-qty-row"><span>材料题</span><input type="number" class="form-input" id="paper-draw-qty-material" value="" min="0"></div>
+                            </div>
+                        </div>
+                        <div class="form-group col-half">
+                            <label>难度比例 <span class="required">*</span></label>
+                            <div class="qb-ai-matrix-tip">按百分比设置难度比例（总和需为 100）。</div>
+                            <div class="qb-ai-qty-grid">
+                                <div class="qb-ai-qty-row"><span>简单</span><input type="number" class="form-input" id="paper-draw-ratio-easy" value="25" min="0" max="100"></div>
+                                <div class="qb-ai-qty-row"><span>中等</span><input type="number" class="form-input" id="paper-draw-ratio-medium" value="25" min="0" max="100"></div>
+                                <div class="qb-ai-qty-row"><span>难</span><input type="number" class="form-input" id="paper-draw-ratio-hard" value="25" min="0" max="100"></div>
+                                <div class="qb-ai-qty-row"><span>较难</span><input type="number" class="form-input" id="paper-draw-ratio-veryhard" value="25" min="0" max="100"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="paper-import-relax" id="paper-import-relax-log"></div>
+                    <div class="paper-library-msg" id="paper-import-system-msg"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" type="button" data-close-paper-library-import>取消</button>
+                <button class="btn btn-primary" type="button" id="paper-import-confirm">导入</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="paper-library-savebank-modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3>回存题库确认</h3>
+                <button class="btn-icon" type="button" data-close-paper-library-savebank><i class="ri-close-line"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="paper-savebank-summary" id="paper-savebank-summary"></div>
+                <div class="form-group">
+                    <label>保存到题库分组 <span class="required">*</span></label>
+                    <div class="competency-selector-wrapper paper-savebank-group-selector">
+                        <input type="text" class="form-input" id="paper-savebank-group-input" placeholder="请选择分组..." readonly>
+                        <div class="dropdown-panel hidden" id="paper-savebank-group-dropdown">
+                            <div class="cascading-container">
+                                <div class="cascading-column" id="paper-savebank-group-l1"></div>
+                                <div class="cascading-column" id="paper-savebank-group-l2"></div>
+                                <div class="cascading-column" id="paper-savebank-group-l3"></div>
+                                <div class="cascading-column" id="paper-savebank-group-l4"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="paper-library-msg" id="paper-savebank-msg"></div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" type="button" data-close-paper-library-savebank>不回存，仅保存试卷</button>
+                <button class="btn btn-primary" type="button" id="paper-savebank-confirm">确认回存</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/ui-dialog.js"></script>
+    <script src="js/paper-library.js"></script>
+    <script src="js/paper-org-picker.js"></script>
+    <script src="js/homework-editor-page.js"></script>
+</body>
+</html>

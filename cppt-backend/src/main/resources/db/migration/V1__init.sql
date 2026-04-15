@@ -1,0 +1,4 @@
+CREATE TABLE IF NOT EXISTS cppt_migration_probe (
+  id BIGINT NOT NULL PRIMARY KEY,
+  created_at DATETIME NOT NULL
+);

@@ -1,0 +1,1 @@
+import{_ as o}from"./searchInput-nsWx81xA.js";import{_ as t,d as _,a,bD as n,bE as c,o as r}from"./index-ClIPytxX.js";const p={class:"search"},i=Object.assign({inheritAttrs:!1},{__name:"searchBox",setup(m){return(s,l)=>{const e=o;return r(),_("div",p,[a(e,n(c(s.$attrs)),null,16)])}}}),h=t(i,[["__scopeId","data-v-0650c296"]]);export{h as _};

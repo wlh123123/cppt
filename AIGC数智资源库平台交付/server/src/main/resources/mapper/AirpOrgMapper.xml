@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpOrgMapper">
+
+    <!-- teacher -->
+    <delete id="deleteAllTeachers">
+        DELETE FROM airp_org_teacher
+    </delete>
+    <insert id="insertTeacher">
+        INSERT INTO airp_org_teacher
+        (user_id, name, username, phone, email, dept_name, faculty_no, role_name, post_name, type, head_url, dept_list, role_list, post_list, user_info, job_title, position, user_type, tenant_code, deleted, gmt_create, gmt_update, create_time, update_time)
+        VALUES
+        (#{userId}, #{name}, #{username}, #{phone}, #{email}, #{deptName}, #{facultyNo}, #{roleName}, #{postName}, #{type}, #{headUrl}, #{deptList}, #{roleList}, #{postList}, #{userInfo}, #{jobTitle}, #{position}, #{userType}, #{tenantCode}, #{deleted}, #{gmtCreate}, #{gmtUpdate}, #{createTime}, #{updateTime})
+    </insert>
+
+    <select id="selectActiveTeachers" resultType="map">
+        SELECT user_id AS userId, name, username, phone, email, dept_name AS deptName,
+               faculty_no AS facultyNo, role_name AS roleName, post_name AS postName,
+               type, head_url AS headUrl, dept_list AS deptList, role_list AS roleList, post_list AS postList,
+               user_info AS userInfo, job_title AS jobTitle, position,
+               deleted, gmt_create AS gmtCreate, gmt_update AS gmtUpdate
+        FROM airp_org_teacher
+        WHERE deleted = 1 and type = 1
+    </select>
+
+    <!-- 根据部门ID列表查询有效教师（使用JSON函数在数据库层面过滤，支持分页） -->
+    <select id="selectActiveTeachersByDeptIds" resultType="map">
+        SELECT user_id AS userId, name, username, phone, email, dept_name AS deptName,
+               faculty_no AS facultyNo, role_name AS roleName, post_name AS postName,
+               type, head_url AS headUrl, dept_list AS deptList, role_list AS roleList, post_list AS postList,
+               user_info AS userInfo, job_title AS jobTitle, position,
+               deleted, gmt_create AS gmtCreate, gmt_update AS gmtUpdate
+        FROM airp_org_teacher
+        WHERE deleted = 1 and type = 1
+        <if test="deptIds != null and deptIds.size() > 0">
+            AND (
+            <foreach collection="deptIds" item="deptId" separator=" OR ">
+                JSON_SEARCH(dept_list, 'one', #{deptId}, NULL, '$[*].id') IS NOT NULL
+            </foreach>
+            )
+        </if>
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 统计根据部门ID列表查询的有效教师总数 -->
+    <select id="countActiveTeachersByDeptIds" resultType="int">
+        SELECT COUNT(*)
+        FROM airp_org_teacher
+        WHERE deleted = 1 and type = 1
+        <if test="deptIds != null and deptIds.size() > 0">
+            AND (
+            <foreach collection="deptIds" item="deptId" separator=" OR ">
+                JSON_SEARCH(dept_list, 'one', #{deptId}, NULL, '$[*].id') IS NOT NULL
+            </foreach>
+            )
+        </if>
+    </select>
+
+    <!-- student -->
+    <delete id="deleteAllStudents">
+        DELETE FROM airp_org_student
+    </delete>
+    <insert id="insertStudent">
+        INSERT INTO airp_org_student
+        (user_id, name, username, phone, email, dept_name, faculty_no, role_name, post_name, type, head_url, dept_list, role_list, post_list, user_info, job_title, position, user_type, tenant_code, deleted, gmt_create, gmt_update, create_time, update_time)
+        VALUES
+        (#{userId}, #{name}, #{username}, #{phone}, #{email}, #{deptName}, #{facultyNo}, #{roleName}, #{postName}, #{type}, #{headUrl}, #{deptList}, #{roleList}, #{postList}, #{userInfo}, #{jobTitle}, #{position}, #{userType}, #{tenantCode}, #{deleted}, #{gmtCreate}, #{gmtUpdate}, #{createTime}, #{updateTime})
+    </insert>
+
+    <select id="selectActiveStudents" resultType="map">
+        SELECT user_id AS userId, name, username, phone, email, dept_name AS deptName,
+               faculty_no AS facultyNo, role_name AS roleName, post_name AS postName,
+               type, head_url AS headUrl, dept_list AS deptList, role_list AS roleList, post_list AS postList,
+               user_info AS userInfo, job_title AS jobTitle, position,
+               deleted, gmt_create AS gmtCreate, gmt_update AS gmtUpdate
+        FROM airp_org_student
+        WHERE deleted = 1 and type = 1
+    </select>
+
+    <!-- 根据部门ID列表查询有效学生（使用JSON函数在数据库层面过滤，支持分页） -->
+    <select id="selectActiveStudentsByDeptIds" resultType="map">
+        SELECT user_id AS userId, name, username, phone, email, dept_name AS deptName,
+               faculty_no AS facultyNo, role_name AS roleName, post_name AS postName,
+               type, head_url AS headUrl, dept_list AS deptList, role_list AS roleList, post_list AS postList,
+               user_info AS userInfo, job_title AS jobTitle, position,
+               deleted, gmt_create AS gmtCreate, gmt_update AS gmtUpdate
+        FROM airp_org_student
+        WHERE deleted = 1 and type = 1
+        <if test="deptIds != null and deptIds.size() > 0">
+            AND (
+            <foreach collection="deptIds" item="deptId" separator=" OR ">
+                JSON_SEARCH(dept_list, 'one', #{deptId}, NULL, '$[*].id') IS NOT NULL
+            </foreach>
+            )
+        </if>
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 统计根据部门ID列表查询的有效学生总数 -->
+    <select id="countActiveStudentsByDeptIds" resultType="int">
+        SELECT COUNT(*)
+        FROM airp_org_student
+        WHERE deleted = 1 and type = 1
+        <if test="deptIds != null and deptIds.size() > 0">
+            AND (
+            <foreach collection="deptIds" item="deptId" separator=" OR ">
+                JSON_SEARCH(dept_list, 'one', #{deptId}, NULL, '$[*].id') IS NOT NULL
+            </foreach>
+            )
+        </if>
+    </select>
+
+    <!-- org structure -->
+    <delete id="deleteOrgStructureByType">
+        DELETE FROM airp_org_structure
+        WHERE tenant_code = #{tenantCode}
+        <if test="deptType != null and deptType != ''">
+            AND dept_type = #{deptType}
+        </if>
+        <if test="latitude != null and latitude != ''">
+            AND latitude = #{latitude}
+        </if>
+    </delete>
+
+    <insert id="insertOrgStructure" parameterType="com.airp.model.entity.org.AirpOrgStructure">
+        INSERT INTO airp_org_structure
+        (dept_id, tenant_code, parent_id, name, dept_type, latitude, type, type_name,
+         source_dept_id, user_dept_id, number, secret_key, deleted, gmt_create, gmt_update,
+         create_by, create_user, create_time, update_by, update_user, update_time, remark)
+        VALUES
+        (#{deptId}, #{tenantCode}, #{parentId}, #{name}, #{deptType}, #{latitude}, #{type}, #{typeName},
+         #{sourceDeptId}, #{userDeptId}, #{number}, #{secretKey}, #{deleted}, #{gmtCreate}, #{gmtUpdate},
+         #{createBy}, #{createUser}, #{createTime}, #{updateBy}, #{updateUser}, #{updateTime}, #{remark})
+    </insert>
+
+    <select id="selectActiveOrgStructures" resultType="com.airp.model.entity.org.AirpOrgStructure">
+        SELECT id, dept_id AS deptId, tenant_code AS tenantCode, parent_id AS parentId, name,
+               dept_type AS deptType, latitude, type, type_name AS typeName,
+               source_dept_id AS sourceDeptId, user_dept_id AS userDeptId, number,
+               secret_key AS secretKey, deleted, gmt_create AS gmtCreate, gmt_update AS gmtUpdate,
+               create_by AS createBy, create_user AS createUser, create_time AS createTime,
+               update_by AS updateBy, update_user AS updateUser, update_time AS updateTime, remark
+        FROM airp_org_structure
+        WHERE deleted = 1
+        <if test="tenantCode != null and tenantCode != ''">
+            AND tenant_code = #{tenantCode}
+        </if>
+        <if test="deptType != null and deptType != ''">
+            AND dept_type = #{deptType}
+        </if>
+        <if test="latitude != null and latitude != ''">
+            AND latitude = #{latitude}
+        </if>
+        ORDER BY number, create_time
+    </select>
+
+    <select id="selectOrgStructureByDeptId" resultType="com.airp.model.entity.org.AirpOrgStructure">
+        SELECT id, dept_id AS deptId, tenant_code AS tenantCode, parent_id AS parentId, name,
+               dept_type AS deptType, latitude, type, type_name AS typeName,
+               source_dept_id AS sourceDeptId, user_dept_id AS userDeptId, number,
+               secret_key AS secretKey, deleted, gmt_create AS gmtCreate, gmt_update AS gmtUpdate,
+               create_by AS createBy, create_user AS createUser, create_time AS createTime,
+               update_by AS updateBy, update_user AS updateUser, update_time AS updateTime, remark
+        FROM airp_org_structure
+        WHERE deleted = 1 AND dept_id = #{deptId}
+        LIMIT 1
+    </select>
+
+    <select id="selectOrgStructuresByDeptIds" resultType="com.airp.model.entity.org.AirpOrgStructure">
+        SELECT id, dept_id AS deptId, tenant_code AS tenantCode, parent_id AS parentId, name,
+               dept_type AS deptType, latitude, type, type_name AS typeName,
+               source_dept_id AS sourceDeptId, user_dept_id AS userDeptId, number,
+               secret_key AS secretKey, deleted, gmt_create AS gmtCreate, gmt_update AS gmtUpdate,
+               create_by AS createBy, create_user AS createUser, create_time AS createTime,
+               update_by AS updateBy, update_user AS updateUser, update_time AS updateTime, remark
+        FROM airp_org_structure
+        WHERE deleted = 1
+        <if test="deptIds != null and deptIds.size() > 0">
+            AND dept_id IN
+            <foreach collection="deptIds" item="deptId" open="(" separator="," close=")">
+                #{deptId}
+            </foreach>
+        </if>
+        ORDER BY number, create_time
+    </select>
+
+</mapper>
+
+

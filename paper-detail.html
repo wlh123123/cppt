@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>试卷详情</title>
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/content.css">
+    <link rel="stylesheet" href="css/paper-ai.css">
+    <link rel="stylesheet" href="css/paper-detail.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body>
+    <div class="app-container">
+        <div class="main-content">
+            <header class="content-header">
+                <div class="breadcrumb">
+                    <a href="index.html">测评中心</a>
+                    <i class="ri-arrow-right-s-line"></i>
+                    <span class="active">组卷管理</span>
+                    <i class="ri-arrow-right-s-line"></i>
+                    <span class="active">试卷详情</span>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-outline btn-sm" id="paper-detail-back"><i class="ri-arrow-left-line"></i> 返回</button>
+                </div>
+            </header>
+
+            <div class="content-body">
+                <div class="paper-detail-page">
+                    <div class="paper-detail-head">
+                        <div class="paper-detail-title-wrap">
+                            <div class="paper-detail-title" id="paper-detail-title">试卷详情</div>
+                            <div class="paper-detail-sub">
+                                <span class="paper-detail-pill" id="paper-detail-status">-</span>
+                            </div>
+                        </div>
+                        <div class="paper-detail-actions">
+                            <button class="btn btn-outline btn-sm" type="button" id="paper-detail-edit">编辑试卷</button>
+                            <button class="btn btn-outline btn-sm" type="button" id="paper-detail-copy">复制为未发布</button>
+                            <button class="btn btn-primary btn-sm" type="button" id="paper-detail-export">导出试卷</button>
+                        </div>
+                    </div>
+
+                    <section class="paper-detail-section" id="paper-detail-base">
+                        <div class="paper-detail-section-title">基础信息</div>
+                        <div class="paper-detail-kv" id="paper-detail-base-kv"></div>
+                    </section>
+
+                    <section class="paper-detail-section hidden" id="paper-detail-coverage">
+                        <div class="paper-detail-section-title">覆盖度</div>
+                        <div class="paper-detail-kpi-row" id="paper-detail-coverage-kpis"></div>
+                    </section>
+
+                    <section class="paper-detail-section" id="paper-detail-questions-section">
+                        <div class="paper-detail-section-head">
+                            <div class="paper-detail-section-title">题目列表</div>
+                        </div>
+                        <div class="paper-detail-q-layout">
+                            <div class="paper-detail-q-main">
+                                <div class="table-container paper-detail-table-wrap">
+                                    <table class="data-table">
+                                        <thead>
+                                            <tr>
+                                                <th style="width:60px;">序号</th>
+                                                <th style="width:110px;">题型</th>
+                                                <th>题干</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="paper-detail-questions-body"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+                            <aside class="paper-detail-answer-card">
+                                <div class="paper-detail-answer-title">答题卡</div>
+                                <div class="paper-detail-answer-body" id="paper-detail-answer-card"></div>
+                            </aside>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/ui-dialog.js"></script>
+    <script src="js/paper-detail.js"></script>
+</body>
+</html>

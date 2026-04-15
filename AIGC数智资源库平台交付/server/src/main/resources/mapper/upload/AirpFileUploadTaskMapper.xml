@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.upload.AirpFileUploadTaskMapper">
+
+    <resultMap id="TaskResult" type="com.airp.model.entity.upload.AirpFileUploadTask">
+        <id property="taskId" column="task_id"/>
+        <result property="taskCode" column="task_code"/>
+        <result property="fileName" column="file_name"/>
+        <result property="fileSize" column="file_size"/>
+        <result property="fileHash" column="file_hash"/>
+        <result property="fileType" column="file_type"/>
+        <result property="contentType" column="content_type"/>
+        <result property="chunkSize" column="chunk_size"/>
+        <result property="chunkCount" column="chunk_count"/>
+        <result property="uploadedChunkCount" column="uploaded_chunk_count"/>
+        <result property="uploadProgress" column="upload_progress"/>
+        <result property="businessType" column="business_type"/>
+        <result property="businessId" column="business_id"/>
+        <result property="folderId" column="folder_id"/>
+        <result property="tempPath" column="temp_path"/>
+        <result property="tempFilePath" column="temp_file_path"/>
+        <result property="ossPath" column="oss_path"/>
+        <result property="ossBucket" column="oss_bucket"/>
+        <result property="ossKey" column="oss_key"/>
+        <result property="ossEtag" column="oss_etag"/>
+        <result property="resourceId" column="resource_id"/>
+        <result property="taskStatus" column="task_status"/>
+        <result property="errorMessage" column="error_message"/>
+        <result property="errorCode" column="error_code"/>
+        <result property="startTime" column="start_time"/>
+        <result property="completeTime" column="complete_time"/>
+        <result property="expireTime" column="expire_time"/>
+        <result property="extraData" column="extra_data"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createUser" column="create_user"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateUser" column="update_user"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="remark" column="remark"/>
+    </resultMap>
+
+    <select id="selectByTaskCode" resultMap="TaskResult">
+        SELECT * FROM airp_file_upload_task WHERE task_code = #{taskCode}
+    </select>
+
+    <select id="selectByFileHash" resultMap="TaskResult">
+        SELECT * FROM airp_file_upload_task WHERE file_hash = #{fileHash} ORDER BY create_time DESC
+    </select>
+
+    <update id="updateTaskStatus">
+        UPDATE airp_file_upload_task 
+        SET task_status = #{taskStatus}, update_time = NOW()
+        WHERE task_id = #{taskId}
+    </update>
+
+    <update id="updateTaskStatusIfIn">
+        UPDATE airp_file_upload_task
+        SET task_status = #{taskStatus}, update_time = NOW()
+        WHERE task_id = #{taskId}
+          AND task_status IN
+          <foreach collection="allowed" item="s" open="(" separator="," close=")">
+            #{s}
+          </foreach>
+    </update>
+
+    <update id="updateUploadProgress">
+        UPDATE airp_file_upload_task 
+        SET uploaded_chunk_count = #{uploadedChunkCount},
+            upload_progress = #{uploadProgress},
+            update_time = NOW()
+        WHERE task_id = #{taskId}
+    </update>
+    
+    <select id="selectByTaskStatus" resultMap="TaskResult">
+        SELECT * FROM airp_file_upload_task 
+        WHERE task_status = #{taskStatus} 
+        ORDER BY create_time ASC
+        LIMIT 100
+    </select>
+
+</mapper>
+
+

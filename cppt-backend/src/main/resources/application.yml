@@ -1,0 +1,60 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: cppt-backend
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/cppt?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+  redis:
+    host: localhost
+    port: 6379
+    database: 0
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+
+sa-token:
+  token-name: satoken
+  is-log: false
+
+cppt:
+  security:
+    seed-users: true
+    cors-origins: "*"
+  org:
+    seed: true
+  storage:
+    type: minio
+    minio:
+      endpoint: http://localhost:9000
+      accessKey: minioadmin
+      secretKey: minioadmin
+      bucket: cppt
+
+  # AI（阶段 A/B）：OpenAI-compatible 配置。未配置时前端可继续走 mock 流程。
+  ai:
+    enabled: false
+    baseUrl: ""
+    apiKey: ""
+    model: ""
+    timeoutMs: 60000
+    maxRetries: 1
+
+  # 素材中心（阶段 C，路线 1）：上传入口在素材中心，题库只选择素材（refId）。
+  material-center:
+    enabled: false
+    baseUrl: ""
+    authType: none
+    bearerToken: ""
+    searchPath: ""
+    downloadUrlBatchPath: ""
+    extractedTextBatchPath: ""
+    timeoutMs: 15000

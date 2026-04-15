@@ -1,0 +1,45 @@
+// 表头样式
+.t-table thead td, .t-table th {
+  --td-text-color-placeholder : var(--td-text-color-secondary);
+  font-weight: 600 !important;
+  background: var(--td-gray-color-1) !important;
+}
+// 分割线颜色
+.t-table td {
+  --td-component-border: var(--td-component-stroke);
+}
+
+// 选中高亮
+.t-table__row--selected {
+  background-color: var(--td-brand-color-1) !important;
+  // .table-cell-title-action {
+  //   visibility: visible !important;
+  // }
+}
+// hover时显示自定义的操作区
+.t-table--hoverable tbody tr:hover {
+  .s-cell-title-action {
+    // width: auto;
+    // display: block;
+    visibility: visible !important;
+  }
+}
+
+// 表格树状结构末端节点样式
+.t-table__tree-leaf-node {
+  display: flex;
+  align-items: center;
+}
+
+// 页码
+.t-pagination {
+  &:before {
+    content: "";
+    flex: 1;
+  }
+  .t-pagination__total {
+    flex: 0 0 auto;
+    order: 99;
+    margin-left: var(--td-comp-margin-xxl);
+  }
+}

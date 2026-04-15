@@ -1,0 +1,14 @@
+CREATE TABLE IF NOT EXISTS user_account (
+  id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(64) NOT NULL,
+  password_hash VARCHAR(256) NOT NULL,
+  password_salt VARCHAR(256) NOT NULL,
+  role VARCHAR(32) NOT NULL DEFAULT 'student',
+  name VARCHAR(200) NULL,
+  enabled TINYINT NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_user_account_username (username),
+  KEY idx_user_account_role (role)
+);
+

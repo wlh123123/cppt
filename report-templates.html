@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>报告库 · 模板管理</title>
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/content.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body>
+    <div class="content-body" id="report-template-page">
+        <div class="toolbar-container" style="margin-bottom: 12px;">
+            <div class="left-actions" style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button class="btn btn-primary" type="button" id="rt-create"><i class="ri-add-line"></i> 新建模板</button>
+            </div>
+            <div class="right-search">
+                <div class="search-input-wrapper">
+                    <i class="ri-search-line"></i>
+                    <input type="text" id="rt-search" placeholder="搜索模板名称...">
+                </div>
+                <button class="btn btn-primary" type="button" id="rt-search-btn">搜索</button>
+            </div>
+        </div>
+
+        <div class="filter-bar">
+            <select class="filter-select" id="rt-filter-type">
+                <option value="all">全部测评类型</option>
+                <option value="personality">性格测评</option>
+                <option value="job">岗位技能测评</option>
+                <option value="normal">常规测评</option>
+            </select>
+            <select class="filter-select" id="rt-filter-dimension">
+                <option value="all">全部适用维度</option>
+                <option value="personal">个人</option>
+                <option value="group">群体</option>
+            </select>
+            <button class="btn btn-outline btn-sm" type="button" id="rt-reset">重置筛选</button>
+        </div>
+
+        <div class="paper-card" style="margin-top: 12px;">
+            <div class="paper-card-title">模板列表</div>
+            <div class="paper-card-content">
+                <div id="rt-empty" class="hidden" style="padding:22px 10px;color:rgba(17,17,17,.55);text-align:center;">暂无模板</div>
+                <div class="table-container" id="rt-table-wrap">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>模板名称</th>
+                                <th>绑定测评类型</th>
+                                <th>适用维度</th>
+                                <th>创建时间</th>
+                                <th>更新时间</th>
+                                <th style="width:110px;">默认</th>
+                                <th style="width:340px;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="rt-tbody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="rt-preview-modal">
+        <div class="modal-container large-modal">
+            <div class="modal-header">
+                <h3 id="rt-preview-title">模板预览</h3>
+                <button class="btn-icon" type="button" data-rt-close="preview"><i class="ri-close-line"></i></button>
+            </div>
+            <div class="modal-body" style="max-height:72vh;overflow:auto;">
+                <div class="paper-card" style="margin:0;">
+                    <div class="paper-card-title" id="rt-preview-meta"></div>
+                    <div class="paper-card-content" id="rt-preview-content"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" type="button" data-rt-close="preview">我知道了</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="rt-delete-modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3>删除确认</h3>
+                <button class="btn-icon" type="button" data-rt-close="delete"><i class="ri-close-line"></i></button>
+            </div>
+            <div class="modal-body">
+                <div style="color:rgba(17,17,17,.78);line-height:1.8;">
+                    删除模板后不可恢复，是否确认删除？
+                </div>
+                <div style="margin-top:10px;color:rgba(17,17,17,.55);font-size:12px;">
+                    当前模板：<span id="rt-delete-name" style="font-weight:900;color:rgba(17,17,17,.82);"></span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" type="button" data-rt-close="delete">取消</button>
+                <button class="btn btn-primary" type="button" id="rt-delete-ok">确认删除</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay hidden" id="rt-create-modal">
+        <div class="modal-container">
+            <div class="modal-header">
+                <h3>新建模板</h3>
+                <button class="btn-icon" type="button" data-rt-close="create"><i class="ri-close-line"></i></button>
+            </div>
+            <div class="modal-body">
+                <div style="color:rgba(17,17,17,.55);font-size:12px;line-height:1.7;margin-bottom:10px;">
+                    请选择模板类型与适用维度（用于过滤可用组件与保存校验）。
+                </div>
+                <div class="form-group" style="margin-bottom:12px;">
+                    <label>模板名称 <span class="required">*</span></label>
+                    <input type="text" class="form-input" id="rt-create-name" placeholder="请输入模板名称">
+                </div>
+                <div class="rt-create-grid" id="rt-create-grid">
+                    <label class="rt-create-option">
+                        <input type="radio" name="rt-create-kind" value="personality::personal">
+                        <div class="rt-create-label">性格测评-个人模板</div>
+                    </label>
+                    <label class="rt-create-option">
+                        <input type="radio" name="rt-create-kind" value="personality::group">
+                        <div class="rt-create-label">性格测评-群体模板</div>
+                    </label>
+                    <label class="rt-create-option">
+                        <input type="radio" name="rt-create-kind" value="job::personal">
+                        <div class="rt-create-label">岗位技能测评-个人模板</div>
+                    </label>
+                    <label class="rt-create-option">
+                        <input type="radio" name="rt-create-kind" value="job::group">
+                        <div class="rt-create-label">岗位技能测评-群体模板</div>
+                    </label>
+                    <label class="rt-create-option">
+                        <input type="radio" name="rt-create-kind" value="normal::personal">
+                        <div class="rt-create-label">常规测评-个人模板</div>
+                    </label>
+                    <label class="rt-create-option">
+                        <input type="radio" name="rt-create-kind" value="normal::group">
+                        <div class="rt-create-label">常规测评-群体模板</div>
+                    </label>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" type="button" data-rt-close="create">取消</button>
+                <button class="btn btn-primary" type="button" id="rt-create-ok">下一步</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/ui-dialog.js"></script>
+    <script src="js/authz.js"></script>
+    <script src="js/report-renderer.js"></script>
+    <script src="js/report-templates.js"></script>
+</body>
+</html>

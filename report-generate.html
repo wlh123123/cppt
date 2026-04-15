@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>报告库 · 生成中</title>
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/layout.css">
+    <link rel="stylesheet" href="css/content.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body>
+    <div class="content-body" id="report-generate-page">
+        <div class="paper-detail-header" style="margin-bottom: 12px;">
+            <div>
+                <div class="paper-detail-title">报告生成中</div>
+                <div class="paper-detail-meta" id="rg-meta" style="color:rgba(17,17,17,.55);">报告生成中，请稍候…</div>
+            </div>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+                <button class="btn btn-outline btn-sm" type="button" id="rg-back"><i class="ri-arrow-left-line"></i> 返回</button>
+                <button class="btn btn-outline btn-sm" type="button" id="rg-to-list"><i class="ri-list-check-2"></i> 返回列表</button>
+            </div>
+        </div>
+
+        <div class="paper-card">
+            <div class="paper-card-title">生成进度</div>
+            <div class="paper-card-content">
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <div style="flex:1;height:10px;border-radius:999px;background:rgba(0,0,0,.06);overflow:hidden;">
+                        <div id="rg-bar" style="height:100%;width:10%;background:rgba(108,93,211,.95);"></div>
+                    </div>
+                    <div id="rg-pct" style="width:52px;text-align:right;color:rgba(17,17,17,.55);font-weight:900;">10%</div>
+                </div>
+                <div class="paper-library-msg" id="rg-msg" style="margin-top:10px;"></div>
+                <div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;">
+                    <button class="btn btn-primary btn-sm" type="button" id="rg-retry">重新生成</button>
+                    <button class="btn btn-primary btn-sm" type="button" id="rg-open-detail">查看详情</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/ui-dialog.js"></script>
+    <script src="js/authz.js"></script>
+    <script src="js/report-generate.js"></script>
+</body>
+</html>

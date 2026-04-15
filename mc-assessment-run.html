@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>在线测评</title>
+    <link rel="stylesheet" href="css/reset.css">
+    <link rel="stylesheet" href="css/variables.css">
+    <link rel="stylesheet" href="css/mc-assessment-run.css">
+    <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+</head>
+<body class="mc-run-page">
+    <div class="mc-run-layout">
+        <aside class="mc-run-side">
+            <a class="mc-run-back" href="microcourse-home.html?tab=diagnosis">
+                <i class="ri-arrow-left-line"></i>
+                <span>返回</span>
+            </a>
+
+            <div class="mc-run-side-card">
+                <div class="mc-run-side-label">剩余时间</div>
+                <div class="mc-run-side-time">
+                    <i class="ri-timer-line"></i>
+                    <span id="mc-run-time-text">--:--</span>
+                </div>
+            </div>
+
+            <div class="mc-run-side-card">
+                <div class="mc-run-side-title">答题卡</div>
+                <div class="mc-run-sheet" id="mc-run-sheet" aria-label="答题卡"></div>
+                <div class="mc-run-sheet-legend">
+                    <span class="mc-run-legend-item"><i class="mc-run-legend-dot answered"></i>已答</span>
+                    <span class="mc-run-legend-item"><i class="mc-run-legend-dot"></i>未答</span>
+                </div>
+                <div class="mc-run-side-actions">
+                    <button class="mc-run-btn primary" type="button" id="mc-run-submit">提交</button>
+                </div>
+                <div class="mc-run-tip" id="mc-run-tip"></div>
+            </div>
+        </aside>
+
+        <main class="mc-run-content">
+            <header class="mc-run-paper-head">
+                <div class="mc-run-paper-title" id="mc-run-title">在线测评</div>
+                <div class="mc-run-paper-meta" id="mc-run-progress-meta"></div>
+            </header>
+            <div class="mc-run-question-list" id="mc-run-question-list" aria-label="题目"></div>
+            <div class="mc-run-nav">
+                <button class="mc-run-btn" type="button" id="mc-run-prev">上一题</button>
+                <button class="mc-run-btn primary" type="button" id="mc-run-next">下一题</button>
+            </div>
+        </main>
+    </div>
+
+    <div class="mc-run-modal" id="mc-run-submit-modal" aria-hidden="true">
+        <div class="mc-run-modal-card mc-run-modal-card-sm" role="dialog" aria-modal="true" aria-label="提交提示">
+            <div class="mc-run-modal-head">
+                <div class="mc-run-modal-title">已提交</div>
+                <button class="mc-run-modal-close" type="button" id="mc-run-submit-close"><i class="ri-close-line"></i></button>
+            </div>
+            <div class="mc-run-modal-body">
+                <div class="mc-run-submit-msg" id="mc-run-submit-msg">报告正在生成中，请返回测评中心查看报告。</div>
+                <div class="mc-run-modal-actions">
+                    <a class="mc-run-btn primary" id="mc-run-back-diagnosis" href="microcourse-home.html?tab=diagnosis">返回测评中心</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/attachment-utils.js"></script>
+    <script src="js/mc-assessment-run.js"></script>
+</body>
+</html>

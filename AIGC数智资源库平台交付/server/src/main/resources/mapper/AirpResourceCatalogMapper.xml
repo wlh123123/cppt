@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpResourceCatalogMapper">
+
+    <!-- 结果映射，只包含数据库表中存在的字段 -->
+    <resultMap id="BaseResultMap" type="com.airp.model.entity.resource.AirpResourceCatalog">
+        <id property="relationId" column="relation_id" />
+        <result property="resourceId" column="resource_id" />
+        <result property="catalogId" column="catalog_id" />
+        <result property="relationTime" column="relation_time" />
+        <result property="status" column="status" />
+        <result property="createBy" column="create_by" />
+        <result property="createUser" column="create_user" />
+        <result property="createTime" column="create_time" />
+        <result property="updateBy" column="update_by" />
+        <result property="updateUser" column="update_user" />
+        <result property="updateTime" column="update_time" />
+        <result property="remark" column="remark" />
+    </resultMap>
+
+    <select id="countResourcesByCatalogId" parameterType="Long" resultType="Long">
+        SELECT COUNT(*)
+        FROM airp_resource_catalog
+        WHERE catalog_id = #{catalogId} AND status = '0'
+    </select>
+
+    <select id="existsRelation" resultType="Boolean">
+        SELECT COUNT(*) > 0
+        FROM airp_resource_catalog
+        WHERE resource_id = #{resourceId} AND catalog_id = #{catalogId} AND status = '0'
+    </select>
+
+    <delete id="deleteByResourceId" parameterType="Long">
+        DELETE FROM airp_resource_catalog
+        WHERE resource_id = #{resourceId}
+    </delete>
+
+    <delete id="deleteByResourceIdAndCatalogId">
+        DELETE FROM airp_resource_catalog
+        WHERE resource_id = #{resourceId} AND catalog_id = #{catalogId}
+    </delete>
+
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO airp_resource_catalog (resource_id, catalog_id, relation_time, status, create_by, create_user, create_time)
+        VALUES
+        <foreach collection="relations" item="item" separator=",">
+            (#{item.resourceId}, #{item.catalogId}, #{item.relationTime}, #{item.status}, #{item.createBy}, #{item.createUser}, #{item.createTime})
+        </foreach>
+    </insert>
+
+    <select id="selectCatalogIdsByResourceId" parameterType="Long" resultType="Long">
+        SELECT catalog_id
+        FROM airp_resource_catalog
+        WHERE resource_id = #{resourceId} AND status = '0'
+        ORDER BY create_time ASC
+    </select>
+
+    <!-- 新增：获取资源关联的所有编目信息 -->
+    <select id="selectByResourceId" parameterType="Long" resultType="com.airp.model.entity.resource.AirpResourceCatalog">
+        SELECT relation_id, resource_id, catalog_id, relation_time, status, 
+               create_by, create_user, create_time, update_by, update_user, update_time, remark
+        FROM airp_resource_catalog
+        WHERE resource_id = #{resourceId} AND status = '0'
+        ORDER BY create_time ASC
+    </select>
+
+    <!-- 新增：更新关联状态 -->
+    <update id="updateStatus">
+        UPDATE airp_resource_catalog
+        SET status = #{status}, update_by = #{updateBy}, update_user = #{updateUser}, update_time = NOW()
+        WHERE relation_id = #{relationId}
+    </update>
+
+    <!-- 新增：软删除关联 -->
+    <update id="softDelete">
+        UPDATE airp_resource_catalog
+        SET status = '1', update_by = #{updateBy}, update_user = #{updateUser}, update_time = NOW()
+        WHERE relation_id = #{relationId}
+    </update>
+
+</mapper>

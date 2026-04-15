@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpCatalogAttributeMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="AirpCatalogAttributeResult" type="com.airp.model.entity.resource.AirpCatalogAttribute">
+        <id property="attributeId" column="attribute_id"/>
+        <result property="catalogId" column="catalog_id"/>
+        <result property="attributeName" column="attribute_name"/>
+        <result property="attributeType" column="attribute_type"/>
+        <result property="attributeValue" column="attribute_value"/>
+        <result property="attributeColor" column="attribute_color"/>
+        <result property="sortOrder" column="sort_order"/>
+        <result property="status" column="status"/>
+        <result property="createBy" column="create_by"/>
+        <result property="createUser" column="create_user"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateBy" column="update_by"/>
+        <result property="updateUser" column="update_user"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <!-- 通用查询结果列 -->
+    <sql id="selectAirpCatalogAttributeVo">
+        select attribute_id, catalog_id, attribute_name, attribute_type, attribute_value, 
+               attribute_color, sort_order, status, create_by, create_user, create_time, update_by, update_user, update_time
+        from airp_catalog_attribute
+    </sql>
+
+    <!-- 根据编目ID查询属性列表 -->
+    <select id="selectAttributesByCatalogId" parameterType="Long" resultMap="AirpCatalogAttributeResult">
+        <include refid="selectAirpCatalogAttributeVo"/>
+        where catalog_id = #{catalogId} 
+        and status = '0'
+        order by sort_order, attribute_id
+    </select>
+
+    <!-- 根据编目ID删除属性 -->
+    <delete id="deleteAttributesByCatalogId" parameterType="Long">
+        delete from airp_catalog_attribute 
+        where catalog_id = #{catalogId}
+    </delete>
+
+    <!-- 批量插入属性 -->
+    <insert id="batchInsertAttributes" parameterType="java.util.List">
+        insert into airp_catalog_attribute
+        (catalog_id, attribute_name, attribute_type, attribute_value, attribute_color, 
+         sort_order, status, create_by, create_user, create_time)
+        values
+        <foreach collection="attributes" item="item" index="index" separator=",">
+            (#{item.catalogId}, #{item.attributeName}, #{item.attributeType}, #{item.attributeValue}, 
+             #{item.attributeColor}, #{item.sortOrder}, #{item.status}, #{item.createBy}, #{item.createUser}, now())
+        </foreach>
+    </insert>
+
+</mapper>

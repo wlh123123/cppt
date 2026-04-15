@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpAiSearchDocumentMapper">
+    
+    <resultMap type="AirpAiSearchDocument" id="AirpAiSearchDocumentResult">
+        <result property="documentId"    column="document_id"    />
+        <result property="messageId"    column="message_id"    />
+        <result property="resourceId"    column="resource_id"    />
+        <result property="knowledgeBaseId"    column="knowledge_base_id"    />
+        <result property="documentName"    column="document_name"    />
+        <result property="storagePath"    column="storage_path"    />
+        <result property="matchScore"    column="match_score"    />
+        <result property="matchKeywords"    column="match_keywords"    />
+        <result property="createBy"    column="create_by"    />
+        <result property="createUser"    column="create_user"    />
+        <result property="createTime"    column="create_time"    />
+        <result property="updateBy"    column="update_by"    />
+        <result property="updateUser"    column="update_user"    />
+        <result property="updateTime"    column="update_time"    />
+    </resultMap>
+
+    <sql id="selectAirpAiSearchDocumentVo">
+        select document_id, message_id, resource_id, knowledge_base_id, document_name, storage_path, match_score, match_keywords, create_by, create_user, create_time, update_by, update_user, update_time from airp_ai_search_document
+    </sql>
+
+    <select id="selectAirpAiSearchDocumentList" parameterType="AirpAiSearchDocument" resultMap="AirpAiSearchDocumentResult">
+        <include refid="selectAirpAiSearchDocumentVo"/>
+        <where>  
+            <if test="messageId != null "> and message_id = #{messageId}</if>
+            <if test="resourceId != null "> and resource_id = #{resourceId}</if>
+            <if test="knowledgeBaseId != null  and knowledgeBaseId != ''"> and knowledge_base_id = #{knowledgeBaseId}</if>
+            <if test="documentName != null  and documentName != ''"> and document_name like concat('%', #{documentName}, '%')</if>
+            <if test="matchScore != null  and matchScore != ''"> and match_score = #{matchScore}</if>
+            <if test="createBy != null  and createBy != ''"> and create_by = #{createBy}</if>
+            <if test="createUser != null  and createUser != ''"> and create_user = #{createUser}</if>
+        </where>
+        order by create_time desc
+    </select>
+    
+    <select id="selectDocumentsByMessageId" parameterType="Long" resultMap="AirpAiSearchDocumentResult">
+        <include refid="selectAirpAiSearchDocumentVo"/>
+        where message_id = #{messageId}
+        order by create_time asc
+    </select>
+    
+    <select id="selectResourceIdByKnowledgeBaseId" parameterType="String" resultType="Long">
+        select resource_id from airp_resource where knowledge_base_id = #{knowledgeBaseId} limit 1
+    </select>
+    
+    <select id="selectAirpAiSearchDocumentById" parameterType="Long" resultMap="AirpAiSearchDocumentResult">
+        <include refid="selectAirpAiSearchDocumentVo"/>
+        where document_id = #{documentId}
+    </select>
+        
+    <insert id="insertAirpAiSearchDocument" parameterType="AirpAiSearchDocument" useGeneratedKeys="true" keyProperty="documentId">
+        insert into airp_ai_search_document
+        <trim prefix="(" suffix=")" suffixOverrides=",">
+            <if test="messageId != null">message_id,</if>
+            <if test="resourceId != null">resource_id,</if>
+            <if test="knowledgeBaseId != null">knowledge_base_id,</if>
+            <if test="documentName != null and documentName != ''">document_name,</if>
+            <if test="storagePath != null">storage_path,</if>
+            <if test="matchScore != null">match_score,</if>
+            <if test="matchKeywords != null">match_keywords,</if>
+            <if test="createBy != null">create_by,</if>
+            <if test="createUser != null">create_user,</if>
+            <if test="createTime != null">create_time,</if>
+            <if test="updateBy != null">update_by,</if>
+            <if test="updateUser != null">update_user,</if>
+            <if test="updateTime != null">update_time,</if>
+         </trim>
+        <trim prefix="values (" suffix=")" suffixOverrides=",">
+            <if test="messageId != null">#{messageId},</if>
+            <if test="resourceId != null">#{resourceId},</if>
+            <if test="knowledgeBaseId != null">#{knowledgeBaseId},</if>
+            <if test="documentName != null and documentName != ''">#{documentName},</if>
+            <if test="storagePath != null">#{storagePath},</if>
+            <if test="matchScore != null">#{matchScore},</if>
+            <if test="matchKeywords != null">#{matchKeywords},</if>
+            <if test="createBy != null">#{createBy},</if>
+            <if test="createUser != null">#{createUser},</if>
+            <if test="createTime != null">#{createTime},</if>
+            <if test="updateBy != null">#{updateBy},</if>
+            <if test="updateUser != null">#{updateUser},</if>
+            <if test="updateTime != null">#{updateTime},</if>
+         </trim>
+    </insert>
+
+    <insert id="batchInsertAirpAiSearchDocument" parameterType="java.util.List">
+        insert into airp_ai_search_document (message_id, resource_id, knowledge_base_id, document_name, storage_path, match_score, match_keywords, create_by, create_user, create_time, update_by, update_user, update_time)
+        values
+        <foreach collection="documents" item="item" separator=",">
+            (#{item.messageId}, #{item.resourceId}, #{item.knowledgeBaseId}, #{item.documentName}, #{item.storagePath}, #{item.matchScore}, #{item.matchKeywords}, #{item.createBy}, #{item.createUser}, #{item.createTime}, #{item.updateBy}, #{item.updateUser}, #{item.updateTime})
+        </foreach>
+    </insert>
+
+    <update id="updateAirpAiSearchDocument" parameterType="AirpAiSearchDocument">
+        update airp_ai_search_document
+        <trim prefix="SET" suffixOverrides=",">
+            <if test="messageId != null">message_id = #{messageId},</if>
+            <if test="resourceId != null">resource_id = #{resourceId},</if>
+            <if test="knowledgeBaseId != null">knowledge_base_id = #{knowledgeBaseId},</if>
+            <if test="documentName != null and documentName != ''">document_name = #{documentName},</if>
+            <if test="storagePath != null">storage_path = #{storagePath},</if>
+            <if test="matchScore != null">match_score = #{matchScore},</if>
+            <if test="matchKeywords != null">match_keywords = #{matchKeywords},</if>
+            <if test="createBy != null">create_by = #{createBy},</if>
+            <if test="createUser != null">create_user = #{createUser},</if>
+            <if test="createTime != null">create_time = #{createTime},</if>
+            <if test="updateBy != null">update_by = #{updateBy},</if>
+            <if test="updateUser != null">update_user = #{updateUser},</if>
+            <if test="updateTime != null">update_time = #{updateTime},</if>
+        </trim>
+        where document_id = #{documentId}
+    </update>
+
+    <delete id="deleteAirpAiSearchDocumentById" parameterType="Long">
+        delete from airp_ai_search_document where document_id = #{documentId}
+    </delete>
+
+    <delete id="deleteAirpAiSearchDocumentByMessageId" parameterType="Long">
+        delete from airp_ai_search_document where message_id = #{messageId}
+    </delete>
+</mapper>
+
+
+

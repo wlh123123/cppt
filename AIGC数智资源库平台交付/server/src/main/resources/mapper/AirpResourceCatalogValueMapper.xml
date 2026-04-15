@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+"http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.airp.mapper.AirpResourceCatalogValueMapper">
+
+    <!-- 结果映射 -->
+    <resultMap id="ResourceCatalogValueResult" type="com.airp.model.entity.resource.AirpResourceCatalogValue">
+        <id column="value_id" property="valueId" />
+        <result column="relation_id" property="relationId" />
+        <result column="resource_id" property="resourceId" />
+        <result column="catalog_id" property="catalogId" />
+        <result column="attribute_id" property="attributeId" />
+        <result column="attribute_value" property="attributeValue" />
+        <result column="status" property="status" />
+        <result column="create_by" property="createBy" />
+        <result column="create_user" property="createUser" />
+        <result column="create_time" property="createTime" />
+        <result column="update_by" property="updateBy" />
+        <result column="update_user" property="updateUser" />
+        <result column="update_time" property="updateTime" />
+        <result column="remark" property="remark" />
+        <!-- 冗余字段 -->
+        <result column="attribute_name" property="attributeName" />
+        <result column="attribute_type" property="attributeType" />
+        <result column="catalog_name" property="catalogName" />
+    </resultMap>
+
+    <!-- 根据关联ID查询所有属性值 -->
+    <select id="selectByRelationId" parameterType="Long" resultMap="ResourceCatalogValueResult">
+        SELECT 
+            v.value_id, v.relation_id, v.resource_id, v.catalog_id, v.attribute_id,
+            v.attribute_value, v.status, v.create_by, v.create_user, v.create_time, v.update_by, v.update_user, v.update_time, v.remark,
+            a.attribute_name, a.attribute_type
+        FROM airp_resource_catalog_value v
+        LEFT JOIN airp_catalog_attribute a ON v.attribute_id = a.attribute_id
+        WHERE v.relation_id = #{relationId} AND v.status = '0'
+        ORDER BY a.sort_order ASC, a.attribute_name ASC
+    </select>
+
+    <!-- 根据资源ID查询所有编目属性值（带编目和属性信息） -->
+    <select id="selectByResourceIdWithDetails" parameterType="Long" resultMap="ResourceCatalogValueResult">
+        SELECT 
+            v.value_id, v.relation_id, v.resource_id, v.catalog_id, v.attribute_id,
+            v.attribute_value, v.status, v.create_by, v.create_user, v.create_time, v.update_by, v.update_user, v.update_time, v.remark,
+            a.attribute_name, a.attribute_type,
+            c.catalog_name
+        FROM airp_resource_catalog_value v
+        LEFT JOIN airp_catalog_attribute a ON v.attribute_id = a.attribute_id
+        LEFT JOIN airp_catalog c ON v.catalog_id = c.catalog_id
+        WHERE v.resource_id = #{resourceId} AND v.status = '0'
+        ORDER BY c.catalog_name ASC, a.sort_order ASC, a.attribute_name ASC
+    </select>
+
+    <!-- 根据资源ID和编目ID查询属性值 -->
+    <select id="selectByResourceIdAndCatalogId" resultMap="ResourceCatalogValueResult">
+        SELECT 
+            v.value_id, v.relation_id, v.resource_id, v.catalog_id, v.attribute_id,
+            v.attribute_value, v.status, v.create_by, v.create_user, v.create_time, v.update_by, v.update_user, v.update_time, v.remark,
+            a.attribute_name, a.attribute_type
+        FROM airp_resource_catalog_value v
+        LEFT JOIN airp_catalog_attribute a ON v.attribute_id = a.attribute_id
+        WHERE v.resource_id = #{resourceId} AND v.catalog_id = #{catalogId} AND v.status = '0'
+        ORDER BY a.sort_order ASC, a.attribute_name ASC
+    </select>
+
+    <!-- 批量插入属性值 -->
+    <insert id="batchInsert" parameterType="java.util.List">
+        INSERT INTO airp_resource_catalog_value 
+        (relation_id, resource_id, catalog_id, attribute_id, attribute_value, status, create_by, create_user, create_time, update_by, update_user, update_time)
+        VALUES
+        <foreach collection="values" item="item" separator=",">
+            (#{item.relationId}, #{item.resourceId}, #{item.catalogId}, #{item.attributeId}, 
+             #{item.attributeValue}, #{item.status}, #{item.createBy}, #{item.createUser}, #{item.createTime}, 
+             #{item.updateBy}, #{item.updateUser}, #{item.updateTime})
+        </foreach>
+    </insert>
+
+    <!-- 根据关联ID删除所有属性值 -->
+    <delete id="deleteByRelationId" parameterType="Long">
+        DELETE FROM airp_resource_catalog_value
+        WHERE relation_id = #{relationId}
+    </delete>
+
+    <!-- 根据资源ID删除所有属性值 -->
+    <delete id="deleteByResourceId" parameterType="Long">
+        DELETE FROM airp_resource_catalog_value
+        WHERE resource_id = #{resourceId}
+    </delete>
+
+    <!-- 软删除关联的所有属性值 -->
+    <update id="softDeleteByRelationId">
+        UPDATE airp_resource_catalog_value
+        SET status = '1', update_by = #{updateBy}, update_user = #{updateUser}, update_time = NOW()
+        WHERE relation_id = #{relationId}
+    </update>
+
+    <!-- 更新属性值 -->
+    <update id="updateAttributeValue">
+        UPDATE airp_resource_catalog_value
+        SET attribute_value = #{attributeValue}, update_by = #{updateBy}, update_user = #{updateUser}, update_time = NOW()
+        WHERE value_id = #{valueId}
+    </update>
+
+    <!-- 检查属性值是否存在 -->
+    <select id="existsValue" resultType="Boolean">
+        SELECT COUNT(*) > 0
+        FROM airp_resource_catalog_value
+        WHERE relation_id = #{relationId} AND attribute_id = #{attributeId} AND status = '0'
+    </select>
+
+    <!-- 根据编目ID统计使用该编目的资源数量 -->
+    <select id="countResourcesByCatalogId" parameterType="Long" resultType="Long">
+        SELECT COUNT(DISTINCT resource_id)
+        FROM airp_resource_catalog_value
+        WHERE catalog_id = #{catalogId} AND status = '0'
+    </select>
+
+    <!-- 根据属性ID查询所有用户设置过的属性值（去重） -->
+    <select id="selectDistinctValuesByAttributeId" parameterType="Long" resultType="String">
+        SELECT DISTINCT attribute_value
+        FROM airp_resource_catalog_value
+        WHERE attribute_id = #{attributeId} 
+        AND status = '0'
+        AND attribute_value IS NOT NULL 
+        AND attribute_value != ''
+        AND TRIM(attribute_value) != ''
+        ORDER BY attribute_value ASC
+    </select>
+
+    <!-- 根据编目ID和属性ID查询所有用户设置过的属性值（去重） -->
+    <select id="selectDistinctValuesByCatalogIdAndAttributeId" resultType="String">
+        SELECT DISTINCT attribute_value
+        FROM airp_resource_catalog_value
+        WHERE catalog_id = #{catalogId}
+        AND attribute_id = #{attributeId} 
+        AND status = '0'
+        AND attribute_value IS NOT NULL 
+        AND attribute_value != ''
+        AND TRIM(attribute_value) != ''
+        ORDER BY attribute_value ASC
+    </select>
+
+</mapper>

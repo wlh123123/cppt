@@ -1129,32 +1129,20 @@
 
     const cloneDeep = (obj) => JSON.parse(JSON.stringify(obj));
 
-    const loadPaperLibraryPaperMap = () => {
-        try {
-            const raw = sessionStorage.getItem('paperLibraryPaperMap');
-            if (!raw) return {};
-            const parsed = JSON.parse(raw);
-            return parsed && typeof parsed === 'object' ? parsed : {};
-        } catch {
-            return {};
-        }
+    const paperCache = new Map();
+    const getCachedPaper = (id) => {
+        const pid = String(id || '').trim();
+        if (!pid) return null;
+        return paperCache.get(pid) || null;
     };
-
-    const persistPaperLibraryPaperMap = (map) => {
-        try {
-            sessionStorage.setItem('paperLibraryPaperMap', JSON.stringify(map || {}));
-        } catch {
-        }
+    const setCachedPaper = (paper) => {
+        const pid = String(paper?.id || '').trim();
+        if (!pid) return;
+        paperCache.set(pid, paper);
     };
-
     const upsertPaperToStore = (paper) => {
         if (!paper || !paper.id) return;
-        try {
-            const map = loadPaperLibraryPaperMap();
-            map[String(paper.id)] = paper;
-            persistPaperLibraryPaperMap(map);
-        } catch {
-        }
+        setCachedPaper(cloneDeep(paper));
     };
 
     const loadAssessmentsStore = () => {
@@ -6439,18 +6427,7 @@
         try {
             const params = new URLSearchParams(window.location.search || '');
             const openId = String(params.get('openPaperId') || '').trim();
-            if (openId) {
-                const map = loadPaperLibraryPaperMap();
-                const paper = map && map[openId];
-                if (paper) {
-                    state.paper = cloneDeep(paper);
-                    state.typeOrder = state.paper?.typeOrder?.slice?.() || typeDefs.map(t => t.key);
-                    state.selected = null;
-                    state.expandedId = null;
-                    setEditorPublishedUi();
-                    openEditor();
-                }
-            }
+            if (openId) window.PaperLibrary?.openEditorById?.(openId);
         } catch {
         }
     };
@@ -6459,19 +6436,10 @@
     window.PaperLibrary.openEditorById = async (paperId) => {
         const id = String(paperId || '');
         if (!id) return;
-        const map = loadPaperLibraryPaperMap();
-        let paper = map && map[id];
-        if (!paper) {
-            try {
-                paper = await apiRequest(`/api/papers/${encodeURIComponent(id)}`);
-                if (paper) {
-                    map[String(id)] = paper;
-                    persistPaperLibraryPaperMap(map);
-                }
-            } catch {
-                paper = null;
-            }
-        }
+        let paper = getCachedPaper(id);
+        if (!paper) paper = await apiRequest(`/api/papers/${encodeURIComponent(id)}`).catch(() => null);
+        if (!paper) return;
+        setCachedPaper(paper);
         if (!paper) return;
         state.paper = cloneDeep(paper);
         state.typeOrder = state.paper?.typeOrder?.slice?.() || typeDefs.map(t => t.key);

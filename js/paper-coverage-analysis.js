@@ -45,17 +45,6 @@ document.addEventListener('DOMContentLoaded', () => {
         return json;
     };
 
-    const getPaperMap = () => {
-        try {
-            const raw = sessionStorage.getItem('paperLibraryPaperMap');
-            if (!raw) return {};
-            const parsed = JSON.parse(raw);
-            return parsed && typeof parsed === 'object' ? parsed : {};
-        } catch {
-            return {};
-        }
-    };
-
     const getJobModels = () => {
         let models = [];
         try {
@@ -402,23 +391,8 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     const loadPaper = async () => {
-        const map = getPaperMap();
-        const p = map && map[paperId];
-        state.paper = p || null;
-        if (!state.paper && paperId) {
-            try {
-                const p2 = await apiRequest(`/api/papers/${encodeURIComponent(paperId)}`);
-                if (p2) {
-                    state.paper = p2;
-                    try {
-                        map[String(paperId)] = JSON.parse(JSON.stringify(p2));
-                        sessionStorage.setItem('paperLibraryPaperMap', JSON.stringify(map || {}));
-                    } catch {
-                    }
-                }
-            } catch {
-            }
-        }
+        state.paper = null;
+        if (paperId) state.paper = await apiRequest(`/api/papers/${encodeURIComponent(paperId)}`).catch(() => null);
         if (!state.paper) {
             if (treeEl) treeEl.innerHTML = '<div class="paper-empty">未找到试卷数据，请返回试卷编辑页重新进入</div>';
             return;

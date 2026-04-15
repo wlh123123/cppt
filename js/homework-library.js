@@ -109,6 +109,7 @@ class HomeworkLibraryManager {
             status: new Set(Array.isArray(cf?.status) ? cf.status.map(String) : [])
         };
         this._thFilterPopover = null;
+        this.paperDrafts = {};
     }
 
     // 统一的后端请求封装：解析 ApiResponse(code/message/data)
@@ -1644,21 +1645,12 @@ class HomeworkLibraryManager {
     }
 
     loadPaperMap() {
-        try {
-            const raw = sessionStorage.getItem('paperLibraryPaperMap');
-            if (!raw) return {};
-            const parsed = JSON.parse(raw);
-            return parsed && typeof parsed === 'object' ? parsed : {};
-        } catch {
-            return {};
-        }
+        const m = this.paperDrafts;
+        return m && typeof m === 'object' ? m : {};
     }
 
     savePaperMap(map) {
-        try {
-            sessionStorage.setItem('paperLibraryPaperMap', JSON.stringify(map || {}));
-        } catch {
-        }
+        this.paperDrafts = map && typeof map === 'object' ? map : {};
     }
 
     createNormalPaperDraft(name) {

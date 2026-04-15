@@ -88,7 +88,7 @@
 
     const STORAGE_ITEMS = 'homeworkLibraryItems:v1';
     const STORAGE_STATE = 'homeworkLibraryState:v1';
-    const STORAGE_PAPER_MAP = 'paperLibraryPaperMap';
+    const STORAGE_PAPER_MAP = 'hwEditorPaperDrafts:v1';
 
     const createNormalPaperDraft = (name) => {
         return {

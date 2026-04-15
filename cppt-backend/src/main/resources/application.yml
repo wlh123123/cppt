@@ -4,6 +4,11 @@ server:
 spring:
   application:
     name: cppt-backend
+  resources:
+    # 用于演示/联调：直接把仓库根目录下的原型页面（index.html、*.html、js/css 等）作为静态资源提供出来。
+    # 运行目录为 cppt-backend 时，file:../ 指向仓库根目录 cppt。
+    # 生产部署可改为 classpath:/static/ 或独立前端部署。
+    static-locations: classpath:/static/,file:../
   datasource:
     driver-class-name: com.mysql.cj.jdbc.Driver
     url: jdbc:mysql://localhost:3306/cppt?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
@@ -31,9 +36,6 @@ cppt:
     cors-origins: "*"
   org:
     seed: true
-  demo:
-    seed:
-      enabled: false
   storage:
     type: minio
     minio:
@@ -61,12 +63,3 @@ cppt:
     downloadUrlBatchPath: ""
     extractedTextBatchPath: ""
     timeoutMs: 15000
-
----
-spring:
-  profiles: demo
-
-cppt:
-  demo:
-    seed:
-      enabled: true

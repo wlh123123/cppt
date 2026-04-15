@@ -251,19 +251,7 @@
 
     const getAssessmentPaper = (it) => {
         if (it?.tmPaper && Array.isArray(it.tmPaper.questions) && it.tmPaper.questions.length) return it.tmPaper;
-        try {
-            const testId = String(it?.content?.testId || '').trim();
-            if (!testId) return null;
-            const raw = sessionStorage.getItem('paperLibraryPaperMap');
-            if (!raw) return null;
-            const map = JSON.parse(raw);
-            const paper = map && map[testId];
-            if (!paper) return null;
-            const tm = window.QuestionSchemaAdapter?.paperToMarkingPaper?.(paper);
-            return tm && Array.isArray(tm.questions) ? tm : null;
-        } catch {
-            return null;
-        }
+        return null;
     };
 
     const buildDemoRecord = () => {

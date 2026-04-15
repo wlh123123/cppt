@@ -158,6 +158,14 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
+    // 支持从 URL 直接打开某个子模块，便于从外部系统/管理端统一入口跳转：
+    // 示例：index.html?sub=paper-mgmt、index.html?sub=assessment-mgmt、index.html?sub=marking-tasks、index.html?sub=report-library
+    try {
+        const sub = String(new URLSearchParams(location.search || '').get('sub') || '').trim();
+        if (sub) window.dispatchEvent(new CustomEvent('subModuleChanged', { detail: { subModuleId: sub } }));
+    } catch {
+    }
+
     // Special handling for Personality Model if it's a separate menu item
     // Let's check sidebar-data structure. If Personality is part of Model Management (which it isn't in the provided data), we need to adjust.
     // The prompt says "Personality Model Configuration (Interface Integration)" is part of "Model Management Center".
@@ -7608,13 +7616,14 @@ function initReportCenter() {
 }
 
 function initPaperManagement() {
-    // 试卷库已升级为“分组/目录/筛选统一”（阶段 2）：优先使用独立模块，保留旧实现作为兜底
+    const view = document.getElementById('view-paper-management');
+    if (!view) return;
     if (window.PaperManagement && typeof window.PaperManagement.init === 'function') {
         window.PaperManagement.init();
         return;
     }
-    const view = document.getElementById('view-paper-management');
-    if (!view) return;
+    view.innerHTML = '<div style="padding:18px;color:rgba(17,17,17,.65);">试卷库模块未加载，请检查 paper-management.js 是否正确引入。</div>';
+    return;
 
     const defaultData = [
         {

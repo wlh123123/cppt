@@ -127,62 +127,12 @@ document.addEventListener('DOMContentLoaded', () => {
         return counts;
     };
 
-    const loadPaperLibraryPaperMap = () => {
-        try {
-            const raw = sessionStorage.getItem('paperLibraryPaperMap');
-            if (!raw) return {};
-            const parsed = JSON.parse(raw);
-            return parsed && typeof parsed === 'object' ? parsed : {};
-        } catch {
-            return {};
-        }
-    };
-
-    const persistPaperLibraryPaperMap = (map) => {
-        try {
-            sessionStorage.setItem('paperLibraryPaperMap', JSON.stringify(map || {}));
-        } catch {
-        }
-    };
-
-    const loadPaperLibraryStore = () => {
-        try {
-            const raw = sessionStorage.getItem('paperLibraryPapers');
-            if (!raw) return [];
-            const parsed = JSON.parse(raw);
-            return Array.isArray(parsed) ? parsed : [];
-        } catch {
-            return [];
-        }
-    };
-
-    const persistPaperLibraryStore = (items) => {
-        try {
-            sessionStorage.setItem('paperLibraryPapers', JSON.stringify(items || []));
-        } catch {
-        }
-    };
-
-    const loadLegacyPaperDetailPayload = () => {
-        const key = paperId ? `paperDetailPayload:${paperId}` : 'paperDetailPayload';
-        try {
-            const raw = sessionStorage.getItem(key);
-            if (!raw) return null;
-            const payload = JSON.parse(raw);
-            return payload?.paper || null;
-        } catch {
-            return null;
-        }
-    };
-
-    const loadPaper = () => {
-        if (paperId) {
-            const map = loadPaperLibraryPaperMap();
-            const paper = map && map[paperId];
-            if (paper) return JSON.parse(JSON.stringify(paper));
-        }
-        const legacy = loadLegacyPaperDetailPayload();
-        return legacy ? JSON.parse(JSON.stringify(legacy)) : null;
+    const fetchPaper = async (id) => {
+        const pid = String(id || '').trim();
+        if (!pid) return null;
+        const paper = await apiRequest(`/api/papers/${encodeURIComponent(pid)}`).catch(() => null);
+        if (!paper) return null;
+        return JSON.parse(JSON.stringify(paper));
     };
 
     const getPaperTypeKey = (paper) => {
@@ -660,7 +610,7 @@ document.addEventListener('DOMContentLoaded', () => {
         render();
     };
 
-    let paper = loadPaper();
+    let paper = null;
     let statusText = '';
 
     const renderAll = () => {
@@ -691,90 +641,92 @@ document.addEventListener('DOMContentLoaded', () => {
         if (statusText === '已发布' && editBtn) editBtn.style.display = 'none';
     };
 
-    renderAll();
-    if (!paper) return;
+    const normalizePaperForUpsert = (p) => {
+        const base = p && typeof p === 'object' ? p : {};
+        const next = JSON.parse(JSON.stringify(base));
+        if (!next.type) next.type = getPaperTypeKey(next) === 'evaluation' ? 'evaluation' : 'normal';
+        if (!Array.isArray(next.typeOrder)) next.typeOrder = ['single', 'multi', 'judge', 'blank', 'essay', 'material'];
+        if (!next.scoring) next.scoring = { mode: 'by_type', byType: { single: 2, multi: 2, judge: 1, blank: 2, essay: 5 }, targetByType: {} };
+        if (!Array.isArray(next.questions)) next.questions = [];
+        if (!next.status) next.status = 'draft';
+        if (!next.name) next.name = '未命名试卷';
+        return next;
+    };
 
-    const id = String(paper.id || paperId || '');
-    editBtn?.addEventListener('click', () => {
-        if (!id) return;
-        try {
-            const map = loadPaperLibraryPaperMap();
-            if (!map[id]) {
-                const next = JSON.parse(JSON.stringify(paper));
-                if (!next.type) next.type = getPaperTypeKey(next) === 'evaluation' ? 'evaluation' : 'normal';
-                if (!Array.isArray(next.typeOrder)) next.typeOrder = ['single', 'multi', 'judge', 'blank', 'essay', 'material'];
-                if (!next.scoring) {
-                    next.scoring = { mode: 'by_type', byType: { single: 2, multi: 2, judge: 1, blank: 2, essay: 5 }, targetByType: {} };
+    (async () => {
+        paper = await fetchPaper(paperId);
+        renderAll();
+        if (!paper) return;
+
+        const id = String(paper.id || paperId || '');
+        editBtn?.addEventListener('click', () => {
+            if (!id) return;
+            const url = new URL('index.html', window.location.href);
+            url.searchParams.set('sub', 'paper-mgmt');
+            url.searchParams.set('openPaperId', id);
+            window.location.href = url.toString();
+        });
+
+        copyBtn?.addEventListener('click', async () => {
+            if (!id) return;
+            const defaultName = `${String(paper?.name || '未命名试卷')}-副本`;
+            const enteredName = await (window.UiDialog?.prompt?.('请设置试卷名称', {
+                title: '复制为草稿',
+                defaultValue: defaultName,
+                placeholder: '请输入试卷名称',
+                validator: (v) => {
+                    const name = String(v || '').trim();
+                    if (!name) return '试卷名称不能为空';
+                    if (name.length > 60) return '试卷名称过长（最多 60 字）';
+                    return true;
                 }
-                if (!Array.isArray(next.questions)) next.questions = [];
-                map[id] = next;
-                persistPaperLibraryPaperMap(map);
-            }
-        } catch {
-        }
-        try {
-            sessionStorage.setItem('paperLibraryOpenEditorId', id);
-        } catch {
-        }
-        window.location.href = 'index.html';
-    });
-    copyBtn?.addEventListener('click', async () => {
-        if (!id) return;
-        const map = loadPaperLibraryPaperMap();
-        const base = map[id] ? JSON.parse(JSON.stringify(map[id])) : JSON.parse(JSON.stringify(paper));
-        const defaultName = `${String(base.name || '未命名试卷')}（副本）`;
-        const enteredName = await (window.UiDialog?.prompt?.('请设置试卷名称', {
-            title: '复制为未发布',
-            defaultValue: defaultName,
-            placeholder: '请输入试卷名称',
-            validator: (v) => {
-                const name = String(v || '').trim();
-                if (!name) return '试卷名称不能为空';
-                if (name.length > 60) return '试卷名称过长（最多 60 字）';
-                return true;
-            }
-        }) ?? Promise.resolve(prompt('请设置试卷名称', defaultName)));
-        if (enteredName == null) return;
-        const finalName = String(enteredName || '').trim();
-        if (!finalName) return;
+            }) ?? Promise.resolve(prompt('请设置试卷名称', defaultName)));
+            if (enteredName == null) return;
+            const finalName = String(enteredName || '').trim();
+            if (!finalName) return;
 
-        const newId = `paper-${Date.now()}`;
-        base.id = newId;
-        base.status = 'draft';
-        base.name = finalName;
-        if (!base.type) base.type = getPaperTypeKey(base) === 'evaluation' ? 'evaluation' : 'normal';
-        if (!Array.isArray(base.typeOrder)) base.typeOrder = ['single', 'multi', 'judge', 'blank', 'essay', 'material'];
-        if (!base.scoring) base.scoring = { mode: 'by_type', byType: { single: 2, multi: 2, judge: 1, blank: 2, essay: 5 }, targetByType: {} };
-        if (!Array.isArray(base.questions)) base.questions = [];
-        base.createdAt = fmtNow();
-        map[newId] = base;
-        persistPaperLibraryPaperMap(map);
+            const copied = await apiRequest('/api/papers/copy', {
+                method: 'POST',
+                body: JSON.stringify({
+                    ids: [id],
+                    groupId: paper.groupId == null ? 999999 : Number(paper.groupId),
+                    folderId: paper.folderId == null ? null : String(paper.folderId || '')
+                })
+            }).catch(() => []);
+            const newId = Array.isArray(copied) ? String(copied[0] || '').trim() : '';
+            if (!newId) return;
 
-        const stored = loadPaperLibraryStore();
-        const item = buildListItemFromPaper(base, { id: newId, name: base.name, createdAt: fmtNow() });
-        persistPaperLibraryStore([item, ...stored.filter(x => String(x?.id || '') !== newId)]);
-        window.location.href = 'index.html';
-    });
-    exportBtn?.addEventListener('click', () => {
-        const fileNameSafe = String(paper?.name || '试卷').replace(/[\\\/:*?"<>|]/g, '_');
-        const idSafe = String(id || 'paper').replace(/[\\\/:*?"<>|]/g, '_');
-        downloadJson(paper, `${fileNameSafe}-${idSafe}.json`);
-    });
+            const newPaperRaw = await fetchPaper(newId);
+            if (!newPaperRaw) return;
+            const newPaper = normalizePaperForUpsert(newPaperRaw);
+            newPaper.id = newId;
+            newPaper.name = finalName;
+            newPaper.status = 'draft';
 
-    // 若当前页面是通过 paperId 直接打开，补一轮后端拉取以确保数据真实可用。
-    if (paperId) {
-        apiRequest(`/api/papers/${encodeURIComponent(paperId)}`)
-            .then((p) => {
-                if (!p) return;
-                paper = p;
-                try {
-                    const map = loadPaperLibraryPaperMap();
-                    map[String(paperId)] = JSON.parse(JSON.stringify(p));
-                    persistPaperLibraryPaperMap(map);
-                } catch {
-                }
-                renderAll();
-            })
-            .catch(() => {});
-    }
+            const markingPaper = window.QuestionSchemaAdapter?.paperToMarkingPaper?.(newPaper) || null;
+            await apiRequest('/api/papers/upsert', {
+                method: 'POST',
+                body: JSON.stringify({
+                    id: String(newPaper.id),
+                    name: String(newPaper.name || ''),
+                    type: String(newPaper.type || ''),
+                    status: String(newPaper.status || 'draft'),
+                    groupId: newPaper.groupId == null ? undefined : Number(newPaper.groupId),
+                    folderId: newPaper.folderId == null ? null : String(newPaper.folderId || ''),
+                    paper: newPaper,
+                    markingPaper
+                })
+            }).catch(() => null);
+
+            const u = new URL(window.location.href);
+            u.searchParams.set('paperId', newId);
+            window.location.href = u.toString();
+        });
+
+        exportBtn?.addEventListener('click', () => {
+            const fileNameSafe = String(paper?.name || '试卷').replace(/[\\\/:*?"<>|]/g, '_');
+            const idSafe = String(id || 'paper').replace(/[\\\/:*?"<>|]/g, '_');
+            downloadJson(paper, `${fileNameSafe}-${idSafe}.json`);
+        });
+    })();
 });

@@ -3040,48 +3040,8 @@ class QuestionBankManager {
             }
         }
 
-        const paperMap = this.loadJson('paperLibraryPaperMap', {}) || {};
-        const papers = Object.values(paperMap || {}).filter(p => p && typeof p === 'object');
-        const hitPaperIds = new Set();
-        papers.forEach(p => {
-            const qs = Array.isArray(p.questions) ? p.questions : [];
-            if (qs.some(x => String(x?.bankId || '') === qid)) hitPaperIds.add(String(p.id || ''));
-        });
-
-        const homeworks = this.loadJson('homeworkLibraryItems:v1', []) || [];
-        const hwHits = (Array.isArray(homeworks) ? homeworks : []).filter(it => hitPaperIds.has(String(it?.paperId || '').trim()));
-        const rows = hwHits.map(it => ({
-            name: String(it?.name || ''),
-            typeBadge: '作业',
-            questionCount: Number(it?.questionCount) || 0,
-            updatedAt: String(it?.updatedAt || ''),
-            creator: String(it?.creator || '')
-        }));
-
-        const fillCount = Math.max(0, expected - rows.length);
-        const types = ['常规测评', '岗位测评', '性格测评'];
-        for (let i = 0; i < fillCount; i += 1) {
-            const t = types[i % types.length];
-            rows.push({
-                name: q ? String(q.title || q.content || '测评') : '测评',
-                typeBadge: t,
-                questionCount: 24,
-                updatedAt: q ? String(q.updatedAt || '') : '',
-                creator: 'admin'
-            });
-        }
-
-        this.openRefDetailModal({
-            title: '引用详情',
-            columns: [
-                { key: 'name', label: '作业名称' },
-                { key: 'typeBadge', label: '类型' },
-                { key: 'questionCount', label: '题目数量' },
-                { key: 'updatedAt', label: '最近修改' },
-                { key: 'creator', label: '创建者' }
-            ],
-            rows
-        });
+        this.toast('后端未就绪，无法获取引用详情', 'warning');
+        return;
     }
 
     async uiConfirm(message, opts) {
